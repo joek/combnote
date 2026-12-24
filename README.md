@@ -44,4 +44,4 @@ npx @redocly/cli lint api/openapi.yaml
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for the copyright holder.
