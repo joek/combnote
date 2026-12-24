@@ -1,0 +1,10 @@
+# Login provider for local development; started by "make dev".
+name: beekeeper-dev
+services:
+  issuary:
+    image: ghcr.io/tinyrack-net/issuary:0.37.0
+    init: true
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./issuary.yaml:/opt/issuary/data/config.yaml:ro

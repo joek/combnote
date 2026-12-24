@@ -1,0 +1,43 @@
+# Issuary for local development only. The secrets and passwords are public.
+server:
+  public_origin: http://localhost:8090
+  listen_port: 8090
+
+registration:
+  enabled: false
+
+database:
+  type: sqlite
+  path: /tmp/issuary.db
+
+security:
+  session_secret: "0000000000000000000000000000000000000000000000000000000000000000"
+  hash_secret: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+
+auth:
+  password:
+    enabled: true
+    two_factor:
+      enrollment_required: false
+
+clients:
+  - id: beekeeper
+    name: Beekeeper
+    client_id: beekeeper
+    client_secret: beekeeper-dev-secret
+    redirect_uris:
+      - http://localhost:8080/auth/callback
+    response_types: [code]
+    grant_types: [authorization_code]
+    scope: openid profile email
+    skip_consent: true
+
+users:
+  - sub: dev-admin
+    email: admin@example.com
+    password: beekeeper
+    role: user
+  - sub: dev-owner
+    email: owner@example.com
+    password: beekeeper
+    role: user

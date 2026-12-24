@@ -1,0 +1,14 @@
+services:
+  beekeeper:
+    build: .
+    image: beekeeper
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Put a reverse proxy with HTTPS in front of this port.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - beekeeper-data:/data
+
+volumes:
+  beekeeper-data:

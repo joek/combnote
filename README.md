@@ -2,7 +2,7 @@
 
 A self-hosted beekeeping toolkit. Keep records of your apiaries and hives on your own server, and use them at the hive even without mobile reception.
 
-> **Status: design phase.** The API and architecture are drafted. There is no runnable version yet.
+> **Status: early development.** The server handles login, tenants, members and API tokens. Hives, inspections and the web app do not exist yet.
 
 ## Planned features
 
@@ -35,6 +35,32 @@ Scripts and devices can use the same API with an API token.
 
 - [Architecture](docs/architecture.md): decisions, domain model and synchronisation
 - [API specification](api/openapi.yaml): all endpoints and data types
+
+## Running with Docker
+
+```sh
+cp .env.example .env   # then fill in the values
+docker compose up -d --build
+```
+
+Beekeeper needs an OpenID Connect provider and a reverse proxy with HTTPS. Data is stored in the volume `beekeeper-data`.
+
+## Development
+
+Requires Go 1.27, Docker and Make.
+
+```sh
+make dev       # server on http://localhost:8080 with a local Issuary on port 8090
+make test
+make generate  # after changing api/openapi.yaml or the SQL files
+```
+
+Open <http://localhost:8080/api/docs> to try the API in Swagger UI. Log in there with password `beekeeper` as:
+
+- `admin@example.com`: super admin, may create tenants
+- `owner@example.com`: ordinary user
+
+To add an operation, describe it in `api/openapi.yaml`, list it in `api/oapi-codegen.yaml`, run `make generate` and write the handler in `internal/server`.
 
 To check the API specification, with Node.js installed:
 

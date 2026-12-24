@@ -5,7 +5,7 @@ info:
   description: |-
     API for keeping beekeeping records.
 
-    **Access.** Reading tenant data requires the role viewer. Creating, changing and deleting beekeeping records requires editor. Operations marked "Owner only" require owner. Requests with the session cookie that change data must come from the same origin.
+    **Access.** Reading tenant data requires the role viewer. Creating, changing and deleting beekeeping records requires editor. Operations marked "Owner only" require owner. The extension `x-required-role` states the minimum role of each operation. Requests with the session cookie that change data must come from the same origin.
 
     **Creating.** Clients can choose the ID (UUIDv7). Repeating a create request with the same ID returns the existing record, so it is safe to retry.
 
@@ -22,8 +22,8 @@ info:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
 servers:
-  - url: /
-    description: The Beekeeper server.
+  - url: http://localhost:8080/
+    description: Local dev server.
 security:
   - session: []
   - apiToken: []
@@ -96,6 +96,8 @@ paths:
                 type: string
         '400':
           $ref: '#/components/responses/BadRequest'
+        '503':
+          $ref: '#/components/responses/LoginUnavailable'
   /auth/callback:
     get:
       operationId: loginCallback
@@ -166,6 +168,7 @@ paths:
   /api/v1/admin/tenants:
     get:
       operationId: adminListTenants
+      x-required-role: superAdmin
       tags:
         - Administration
       summary: List all tenants
@@ -188,6 +191,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
     post:
       operationId: adminCreateTenant
+      x-required-role: superAdmin
       tags:
         - Administration
       summary: Create a tenant and invite its first owner
@@ -220,6 +224,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     post:
       operationId: adminInviteOwner
+      x-required-role: superAdmin
       tags:
         - Administration
       summary: Invite an owner
@@ -256,6 +261,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: getTenant
+      x-required-role: viewer
       tags:
         - Tenant
       summary: Get the tenant
@@ -272,6 +278,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateTenant
+      x-required-role: owner
       tags:
         - Tenant
       summary: Replace the tenant details
@@ -304,6 +311,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listMembers
+      x-required-role: viewer
       tags:
         - Tenant
       summary: List members
@@ -326,6 +334,7 @@ paths:
       - $ref: '#/components/parameters/UserId'
     put:
       operationId: updateMember
+      x-required-role: owner
       tags:
         - Tenant
       summary: Change the role of a member
@@ -359,6 +368,7 @@ paths:
           $ref: '#/components/responses/Invalid'
     delete:
       operationId: removeMember
+      x-required-role: viewer
       tags:
         - Tenant
       summary: Remove a member
@@ -382,6 +392,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listInvitations
+      x-required-role: owner
       tags:
         - Tenant
       summary: List invitations
@@ -405,6 +416,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createInvitation
+      x-required-role: owner
       tags:
         - Tenant
       summary: Create an invitation
@@ -443,6 +455,7 @@ paths:
       - $ref: '#/components/parameters/InvitationId'
     delete:
       operationId: deleteInvitation
+      x-required-role: owner
       tags:
         - Tenant
       summary: Revoke an invitation
@@ -463,6 +476,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listApiTokens
+      x-required-role: owner
       tags:
         - Tenant
       summary: List API tokens
@@ -486,6 +500,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createApiToken
+      x-required-role: owner
       tags:
         - Tenant
       summary: Create an API token
@@ -521,6 +536,7 @@ paths:
       - $ref: '#/components/parameters/ApiTokenId'
     delete:
       operationId: deleteApiToken
+      x-required-role: owner
       tags:
         - Tenant
       summary: Revoke an API token
@@ -541,6 +557,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listApiaries
+      x-required-role: viewer
       tags:
         - Apiaries and hives
       summary: List apiaries
@@ -562,6 +579,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createApiary
+      x-required-role: editor
       tags:
         - Apiaries and hives
       summary: Create an apiary
@@ -608,6 +626,7 @@ paths:
       - $ref: '#/components/parameters/ApiaryId'
     get:
       operationId: getApiary
+      x-required-role: viewer
       tags:
         - Apiaries and hives
       summary: Get an apiary
@@ -627,6 +646,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateApiary
+      x-required-role: editor
       tags:
         - Apiaries and hives
       summary: Replace an apiary
@@ -666,6 +686,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteApiary
+      x-required-role: editor
       tags:
         - Apiaries and hives
       summary: Delete an apiary
@@ -692,6 +713,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listHives
+      x-required-role: viewer
       tags:
         - Apiaries and hives
       summary: List hives
@@ -724,6 +746,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createHive
+      x-required-role: editor
       tags:
         - Apiaries and hives
       summary: Create a hive
@@ -770,6 +793,7 @@ paths:
       - $ref: '#/components/parameters/HiveId'
     get:
       operationId: getHive
+      x-required-role: viewer
       tags:
         - Apiaries and hives
       summary: Get a hive
@@ -789,6 +813,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateHive
+      x-required-role: editor
       tags:
         - Apiaries and hives
       summary: Replace a hive
@@ -828,6 +853,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteHive
+      x-required-role: editor
       tags:
         - Apiaries and hives
       summary: Delete a hive
@@ -856,6 +882,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listTags
+      x-required-role: viewer
       tags:
         - Apiaries and hives
       summary: List tags
@@ -888,6 +915,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createTag
+      x-required-role: editor
       tags:
         - Apiaries and hives
       summary: Create a tag
@@ -935,6 +963,7 @@ paths:
       - $ref: '#/components/parameters/TagId'
     get:
       operationId: getTag
+      x-required-role: viewer
       tags:
         - Apiaries and hives
       summary: Get a tag
@@ -954,6 +983,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateTag
+      x-required-role: editor
       tags:
         - Apiaries and hives
       summary: Replace a tag
@@ -993,6 +1023,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteTag
+      x-required-role: editor
       tags:
         - Apiaries and hives
       summary: Delete a tag
@@ -1016,6 +1047,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listQueens
+      x-required-role: viewer
       tags:
         - Records
       summary: List queens
@@ -1038,6 +1070,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createQueen
+      x-required-role: editor
       tags:
         - Records
       summary: Create a queen
@@ -1084,6 +1117,7 @@ paths:
       - $ref: '#/components/parameters/QueenId'
     get:
       operationId: getQueen
+      x-required-role: viewer
       tags:
         - Records
       summary: Get a queen
@@ -1103,6 +1137,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateQueen
+      x-required-role: editor
       tags:
         - Records
       summary: Replace a queen
@@ -1142,6 +1177,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteQueen
+      x-required-role: editor
       tags:
         - Records
       summary: Delete a queen
@@ -1165,6 +1201,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listInspections
+      x-required-role: viewer
       tags:
         - Records
       summary: List inspections
@@ -1189,6 +1226,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createInspection
+      x-required-role: editor
       tags:
         - Records
       summary: Create an inspection
@@ -1238,6 +1276,7 @@ paths:
       - $ref: '#/components/parameters/InspectionId'
     get:
       operationId: getInspection
+      x-required-role: viewer
       tags:
         - Records
       summary: Get an inspection
@@ -1257,6 +1296,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateInspection
+      x-required-role: editor
       tags:
         - Records
       summary: Replace an inspection
@@ -1296,6 +1336,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteInspection
+      x-required-role: editor
       tags:
         - Records
       summary: Delete an inspection
@@ -1319,6 +1360,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listVarroaCounts
+      x-required-role: viewer
       tags:
         - Varroa
       summary: List varroa counts
@@ -1343,6 +1385,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createVarroaCount
+      x-required-role: editor
       tags:
         - Varroa
       summary: Create a varroa count
@@ -1389,6 +1432,7 @@ paths:
       - $ref: '#/components/parameters/VarroaCountId'
     get:
       operationId: getVarroaCount
+      x-required-role: viewer
       tags:
         - Varroa
       summary: Get a varroa count
@@ -1408,6 +1452,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateVarroaCount
+      x-required-role: editor
       tags:
         - Varroa
       summary: Replace a varroa count
@@ -1447,6 +1492,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteVarroaCount
+      x-required-role: editor
       tags:
         - Varroa
       summary: Delete a varroa count
@@ -1470,6 +1516,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listTreatmentProducts
+      x-required-role: viewer
       tags:
         - Varroa
       summary: List treatment products
@@ -1491,6 +1538,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createTreatmentProduct
+      x-required-role: editor
       tags:
         - Varroa
       summary: Create a treatment product
@@ -1537,6 +1585,7 @@ paths:
       - $ref: '#/components/parameters/TreatmentProductId'
     get:
       operationId: getTreatmentProduct
+      x-required-role: viewer
       tags:
         - Varroa
       summary: Get a treatment product
@@ -1556,6 +1605,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateTreatmentProduct
+      x-required-role: editor
       tags:
         - Varroa
       summary: Replace a treatment product
@@ -1595,6 +1645,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteTreatmentProduct
+      x-required-role: editor
       tags:
         - Varroa
       summary: Delete a treatment product
@@ -1621,6 +1672,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listTreatments
+      x-required-role: viewer
       tags:
         - Varroa
       summary: List treatments
@@ -1645,6 +1697,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createTreatment
+      x-required-role: editor
       tags:
         - Varroa
       summary: Create a treatment
@@ -1691,6 +1744,7 @@ paths:
       - $ref: '#/components/parameters/TreatmentId'
     get:
       operationId: getTreatment
+      x-required-role: viewer
       tags:
         - Varroa
       summary: Get a treatment
@@ -1710,6 +1764,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateTreatment
+      x-required-role: editor
       tags:
         - Varroa
       summary: Replace a treatment
@@ -1749,6 +1804,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteTreatment
+      x-required-role: editor
       tags:
         - Varroa
       summary: Delete a treatment
@@ -1773,6 +1829,7 @@ paths:
       - $ref: '#/components/parameters/TreatmentId'
     get:
       operationId: getTreatmentEvaluation
+      x-required-role: viewer
       tags:
         - Varroa
       summary: Varroa counts before, during and after a treatment
@@ -1801,6 +1858,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listFeedings
+      x-required-role: viewer
       tags:
         - Records
       summary: List feedings
@@ -1825,6 +1883,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createFeeding
+      x-required-role: editor
       tags:
         - Records
       summary: Create a feeding
@@ -1871,6 +1930,7 @@ paths:
       - $ref: '#/components/parameters/FeedingId'
     get:
       operationId: getFeeding
+      x-required-role: viewer
       tags:
         - Records
       summary: Get a feeding
@@ -1890,6 +1950,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateFeeding
+      x-required-role: editor
       tags:
         - Records
       summary: Replace a feeding
@@ -1929,6 +1990,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteFeeding
+      x-required-role: editor
       tags:
         - Records
       summary: Delete a feeding
@@ -1952,6 +2014,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listHarvests
+      x-required-role: viewer
       tags:
         - Records
       summary: List harvests
@@ -1976,6 +2039,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createHarvest
+      x-required-role: editor
       tags:
         - Records
       summary: Create a harvest
@@ -2022,6 +2086,7 @@ paths:
       - $ref: '#/components/parameters/HarvestId'
     get:
       operationId: getHarvest
+      x-required-role: viewer
       tags:
         - Records
       summary: Get a harvest
@@ -2041,6 +2106,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateHarvest
+      x-required-role: editor
       tags:
         - Records
       summary: Replace a harvest
@@ -2080,6 +2146,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteHarvest
+      x-required-role: editor
       tags:
         - Records
       summary: Delete a harvest
@@ -2103,6 +2170,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listTasks
+      x-required-role: viewer
       tags:
         - Records
       summary: List tasks
@@ -2130,6 +2198,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createTask
+      x-required-role: editor
       tags:
         - Records
       summary: Create a task
@@ -2176,6 +2245,7 @@ paths:
       - $ref: '#/components/parameters/TaskId'
     get:
       operationId: getTask
+      x-required-role: viewer
       tags:
         - Records
       summary: Get a task
@@ -2195,6 +2265,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateTask
+      x-required-role: editor
       tags:
         - Records
       summary: Replace a task
@@ -2234,6 +2305,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deleteTask
+      x-required-role: editor
       tags:
         - Records
       summary: Delete a task
@@ -2257,6 +2329,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listPhotos
+      x-required-role: viewer
       tags:
         - Photos
       summary: List photos
@@ -2289,6 +2362,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: createPhoto
+      x-required-role: editor
       tags:
         - Photos
       summary: Create a photo
@@ -2336,6 +2410,7 @@ paths:
       - $ref: '#/components/parameters/PhotoId'
     get:
       operationId: getPhoto
+      x-required-role: viewer
       tags:
         - Photos
       summary: Get a photo
@@ -2355,6 +2430,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updatePhoto
+      x-required-role: editor
       tags:
         - Photos
       summary: Replace a photo
@@ -2394,6 +2470,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
     delete:
       operationId: deletePhoto
+      x-required-role: editor
       tags:
         - Photos
       summary: Delete a photo
@@ -2418,6 +2495,7 @@ paths:
       - $ref: '#/components/parameters/PhotoId'
     put:
       operationId: uploadPhotoContent
+      x-required-role: editor
       tags:
         - Photos
       summary: Upload the image
@@ -2454,6 +2532,7 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
     get:
       operationId: getPhotoContent
+      x-required-role: viewer
       tags:
         - Photos
       summary: Download the image
@@ -2485,6 +2564,7 @@ paths:
       - $ref: '#/components/parameters/TenantId'
     get:
       operationId: listChanges
+      x-required-role: viewer
       tags:
         - Synchronisation
       summary: Changes since the last synchronisation
@@ -2702,6 +2782,12 @@ components:
         type: string
         example: '"3"'
   responses:
+    LoginUnavailable:
+      description: The OIDC provider cannot be reached.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     BadRequest:
       description: Malformed request.
       content:
@@ -2769,6 +2855,22 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    FieldError:
+      type: object
+      required:
+        - pointer
+        - code
+        - detail
+      properties:
+        pointer:
+          type: string
+          description: JSON pointer to the invalid field.
+        code:
+          type: string
+          description: Stable, machine-readable error code, such as `required`.
+        detail:
+          type: string
+          description: What is wrong, in English.
     Problem:
       type: object
       description: Error in RFC 9457 format.
@@ -2797,21 +2899,7 @@ components:
           type: array
           description: Invalid fields.
           items:
-            type: object
-            required:
-              - pointer
-              - code
-              - detail
-            properties:
-              pointer:
-                type: string
-                description: JSON pointer to the invalid field.
-              code:
-                type: string
-                description: Stable, machine-readable error code, such as `required`.
-              detail:
-                type: string
-                description: What is wrong, in English.
+            $ref: '#/components/schemas/FieldError'
     Role:
       type: string
       description: Role within a tenant.
@@ -2833,6 +2921,16 @@ components:
         email:
           type: string
           format: email
+    Membership:
+      type: object
+      required:
+        - tenant
+        - role
+      properties:
+        tenant:
+          $ref: '#/components/schemas/Tenant'
+        role:
+          $ref: '#/components/schemas/Role'
     Me:
       type: object
       required:
@@ -2848,15 +2946,7 @@ components:
         memberships:
           type: array
           items:
-            type: object
-            required:
-              - tenant
-              - role
-            properties:
-              tenant:
-                $ref: '#/components/schemas/Tenant'
-              role:
-                $ref: '#/components/schemas/Role'
+            $ref: '#/components/schemas/Membership'
     TenantInput:
       type: object
       required:

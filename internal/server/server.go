@@ -1,0 +1,124 @@
+// Package server implements the HTTP API.
+package server
+
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"runtime/debug"
+	"time"
+
+	"beekeeper/internal/api"
+	"beekeeper/internal/apidocs"
+	"beekeeper/internal/auth"
+	"beekeeper/internal/config"
+	"beekeeper/internal/store"
+)
+
+// Server implements api.StrictServerInterface.
+type Server struct {
+	config config.Config
+	store  *store.Store
+	oidc   *auth.OIDC
+	now    func() time.Time
+}
+
+var _ api.StrictServerInterface = (*Server)(nil)
+
+func New(c config.Config, s *store.Store) *Server {
+	return &Server{
+		config: c, store: s, now: time.Now,
+		oidc: auth.NewOIDC(c.OIDCIssuer, c.OIDCClientID, c.OIDCClientSecret, c.PublicURL+"/auth/callback"),
+	}
+}
+
+// Handler returns the handler for all requests.
+func (s *Server) Handler() (http.Handler, error) {
+	malformed := func(w http.ResponseWriter, r *http.Request, err error) {
+		writeError(w, r, newProblem(http.StatusBadRequest, "bad_request", "The request is malformed."))
+	}
+	handlers := api.HandlerWithOptions(
+		api.NewStrictHandlerWithOptions(s, nil, api.StrictHTTPServerOptions{
+			RequestErrorHandlerFunc:  malformed,
+			ResponseErrorHandlerFunc: writeError,
+		}),
+		api.StdHTTPServerOptions{ErrorHandlerFunc: malformed},
+	)
+	checked, err := newAccess(s, handlers)
+	if err != nil {
+		return nil, err
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/", checked)
+	if s.config.APIDocs {
+		// The generated spec contains only the operations that are implemented.
+		spec, err := api.GetSpecJSON()
+		if err != nil {
+			return nil, err
+		}
+		mux.Handle(apidocs.Path, apidocs.Handler(spec)) // also redirects from the path without a slash
+	}
+	return logRequests(mux), nil
+}
+
+// CleanUp removes expired sessions until ctx ends.
+func (s *Server) CleanUp(ctx context.Context) {
+	ticker := time.NewTicker(time.Hour)
+	defer ticker.Stop()
+	for {
+		if err := s.store.DeleteExpiredSessions(ctx, store.Millis(s.now())); err != nil && ctx.Err() == nil {
+			slog.Error("could not delete expired sessions", "error", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
+}
+
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *statusRecorder) WriteHeader(status int) {
+	if w.status == 0 {
+		w.status = status
+	}
+	w.ResponseWriter.WriteHeader(status)
+}
+
+func (w *statusRecorder) Write(b []byte) (int, error) {
+	if w.status == 0 {
+		w.status = http.StatusOK
+	}
+	return w.ResponseWriter.Write(b)
+}
+
+func (w *statusRecorder) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+
+// logRequests logs requests, sets common headers and turns panics into errors.
+// It does not log the query, which contains the authorization code during login.
+func logRequests(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		rec := &statusRecorder{ResponseWriter: w}
+		defer func() {
+			if v := recover(); v != nil {
+				slog.Error("panic", "value", v, "stack", string(debug.Stack()))
+				if rec.status == 0 {
+					writeError(rec, r, newProblem(http.StatusInternalServerError, "internal", "An unexpected error occurred."))
+				}
+			}
+			level := slog.LevelInfo
+			if r.URL.Path == "/healthz" || r.URL.Path == "/readyz" {
+				level = slog.LevelDebug
+			}
+			slog.Log(r.Context(), level, "request", "method", r.Method, "path", r.URL.Path, "status", rec.status, "duration", time.Since(start))
+		}()
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		next.ServeHTTP(rec, r)
+	})
+}

@@ -28,7 +28,9 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 
 - `api/openapi.yaml` (OpenAPI 3.0) is the source of truth. Go server interfaces and TypeScript types are generated from it; CI fails if they are out of date.
 - Order of work for every feature: spec, server, frontend.
+- The server checks every request against the spec before it reaches a handler: login, role (`x-required-role`), parameters and body. An operation without a declared role prevents the server from starting.
 - Base path `/api/v1`. Tenant data is under `/api/v1/tenants/{tenantId}/...`.
+- The server offers Swagger UI at `/api/docs`, limited to the operations it implements. It uses the normal login and can be turned off with `BEEKEEPER_API_DOCS=false`.
 - Errors use RFC 9457 problem details. Lists use cursor pagination.
 - Timestamps are UTC in RFC 3339 format.
 
@@ -84,6 +86,7 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 
 - Memberships and roles are stored in Beekeeper, not in Issuary. A user can belong to several tenants.
 - Every tenant has at least one owner.
+- Removing a member also deletes the API tokens that person created for the tenant.
 - Non-members receive 404, so tenant IDs are not revealed.
 - The super admin is a system role configured by issuer and `sub`. It creates tenants and assigns the first owner. It gives no access to beekeeping data.
 - **(proposed)** Members are added by email. The invitation is linked to the user at first login, and only if the provider reports the email as verified.
@@ -222,7 +225,8 @@ A hive that has treatments cannot be deleted. Exporting the register is not part
 ## Operations
 
 - One Docker image contains the server and the React build. The database and photos are on a mounted volume.
-- Configuration is through environment variables.
+- Configuration is through environment variables; see `.env.example`.
+- Migrations are applied when the server starts.
 - `/healthz`: the process is running; no dependency checks.
 - `/readyz`: the database is reachable and migrations are applied. Issuary is not checked, so its outage does not stop existing sessions.
 - `/metrics`: optional Prometheus metrics, not exposed publicly.

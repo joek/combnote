@@ -1,0 +1,32 @@
+# Generates the Go server interface, types and embedded spec from openapi.yaml.
+package: api
+output: internal/api/api.gen.go
+generate:
+  std-http-server: true
+  strict-server: true
+  models: true
+  embedded-spec: true
+output-options:
+  # Operations the server implements. Add an operation here when its handler is written;
+  # until then the server answers 404 for it.
+  include-operation-ids:
+    - getHealth
+    - getReadiness
+    - login
+    - loginCallback
+    - logout
+    - getMe
+    - adminListTenants
+    - adminCreateTenant
+    - adminInviteOwner
+    - getTenant
+    - updateTenant
+    - listMembers
+    - updateMember
+    - removeMember
+    - listInvitations
+    - createInvitation
+    - deleteInvitation
+    - listApiTokens
+    - createApiToken
+    - deleteApiToken
