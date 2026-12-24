@@ -1,0 +1,4189 @@
+openapi: 3.0.3
+info:
+  title: Beekeeper API
+  version: 0.1.0
+  description: |-
+    API for keeping beekeeping records.
+
+    **Access.** Reading tenant data requires the role viewer. Creating, changing and deleting beekeeping records requires editor. Operations marked "Owner only" require owner. Requests with the session cookie that change data must come from the same origin.
+
+    **Creating.** Clients can choose the ID (UUIDv7). Repeating a create request with the same ID returns the existing record, so it is safe to retry.
+
+    **Changing.** `PUT` replaces all writable fields; an omitted optional field is cleared. `If-Match` must contain the current ETag, otherwise the server returns 412. If the content already equals the stored record, the request succeeds even with an old ETag, so it is safe to retry.
+
+    **Deleting.** Deleting a deleted record succeeds. Deleting a record also deletes its photos. Creating a record with the ID of a deleted one returns 409.
+
+    **Optional fields.** Fields without a value are omitted, never `null`.
+
+    **Language.** Texts in responses are English. Clients translate error codes and enum values.
+
+    **Times.** Requests accept any UTC offset. Responses use UTC.
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+servers:
+  - url: /
+    description: The Beekeeper server.
+security:
+  - session: []
+  - apiToken: []
+tags:
+  - name: Operations
+    description: Health checks.
+  - name: Authentication
+    description: Login and current user.
+  - name: Administration
+    description: Tenant creation by the super admin.
+  - name: Tenant
+    description: Tenant settings, members, invitations and API tokens.
+  - name: Apiaries and hives
+    description: Locations, colonies and tags.
+  - name: Records
+    description: Queens, inspections, feedings, harvests and tasks.
+  - name: Varroa
+    description: Counts, products and treatments.
+  - name: Photos
+    description: Images attached to other records.
+  - name: Synchronisation
+    description: Offline clients.
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      tags:
+        - Operations
+      summary: Liveness
+      description: Checks no dependencies.
+      security: []
+      responses:
+        '200':
+          description: The process is running.
+  /readyz:
+    get:
+      operationId: getReadiness
+      tags:
+        - Operations
+      summary: Readiness
+      description: Does not check the OIDC provider.
+      security: []
+      responses:
+        '200':
+          description: Ready to serve requests.
+        '503':
+          description: The database is unreachable or migrations are missing.
+  /auth/login:
+    get:
+      operationId: login
+      tags:
+        - Authentication
+      summary: Start the OIDC login
+      security: []
+      parameters:
+        - name: returnTo
+          in: query
+          description: Path in the app to open after login. Only relative paths are accepted.
+          schema:
+            type: string
+            default: /
+            pattern: ^/([^/\\].*)?$
+      responses:
+        '302':
+          description: Redirect to the OIDC provider.
+          headers:
+            Location:
+              description: Redirect target.
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /auth/callback:
+    get:
+      operationId: loginCallback
+      tags:
+        - Authentication
+      summary: Finish the OIDC login
+      description: Called by the OIDC provider. Open invitations for the verified email address are accepted here.
+      security: []
+      parameters:
+        - name: code
+          in: query
+          description: Authorization code.
+          schema:
+            type: string
+        - name: state
+          in: query
+          description: Login state.
+          schema:
+            type: string
+        - name: error
+          in: query
+          description: Error code from the provider.
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Session cookie set; redirect to the app.
+          headers:
+            Location:
+              description: Redirect target.
+              schema:
+                type: string
+            Set-Cookie:
+              description: Session cookie.
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /auth/logout:
+    post:
+      operationId: logout
+      tags:
+        - Authentication
+      summary: End the session
+      security:
+        - session: []
+      responses:
+        '204':
+          description: Session ended.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/me:
+    get:
+      operationId: getMe
+      tags:
+        - Authentication
+      summary: Current user and tenants
+      description: With an API token, only the tenant of the token is listed, with the effective role.
+      responses:
+        '200':
+          description: The current user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/admin/tenants:
+    get:
+      operationId: adminListTenants
+      tags:
+        - Administration
+      summary: List all tenants
+      description: Super admin only.
+      security:
+        - session: []
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of tenants.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      operationId: adminCreateTenant
+      tags:
+        - Administration
+      summary: Create a tenant and invite its first owner
+      description: Super admin only. The tenant has no owner until the invited person logs in.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantCreate'
+      responses:
+        '201':
+          description: Tenant created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/admin/tenants/{tenantId}/owner-invitations:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    post:
+      operationId: adminInviteOwner
+      tags:
+        - Administration
+      summary: Invite an owner
+      description: Super admin only. For example, to correct a wrong email address.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnerInvitationCreate'
+      responses:
+        '201':
+          description: Invitation created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: getTenant
+      tags:
+        - Tenant
+      summary: Get the tenant
+      responses:
+        '200':
+          description: The tenant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTenant
+      tags:
+        - Tenant
+      summary: Replace the tenant details
+      description: Owner only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantInput'
+      responses:
+        '200':
+          description: The updated tenant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/members:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listMembers
+      tags:
+        - Tenant
+      summary: List members
+      responses:
+        '200':
+          description: All members.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/tenants/{tenantId}/members/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/UserId'
+    put:
+      operationId: updateMember
+      tags:
+        - Tenant
+      summary: Change the role of a member
+      description: Owner only. Returns 409 if the tenant would have no owner left.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberInput'
+      responses:
+        '200':
+          description: The updated member.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+    delete:
+      operationId: removeMember
+      tags:
+        - Tenant
+      summary: Remove a member
+      description: Owners can remove anyone; other members only themselves. Returns 409 if the tenant would have
+        no owner left.
+      security:
+        - session: []
+      responses:
+        '204':
+          description: Member removed.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/tenants/{tenantId}/invitations:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listInvitations
+      tags:
+        - Tenant
+      summary: List invitations
+      description: Owner only.
+      security:
+        - session: []
+      responses:
+        '200':
+          description: All invitations.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invitation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createInvitation
+      tags:
+        - Tenant
+      summary: Create an invitation
+      description: Owner only. The invitation is accepted when a user with this verified email address logs in.
+        No email is sent.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationCreate'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/invitations/{invitationId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/InvitationId'
+    delete:
+      operationId: deleteInvitation
+      tags:
+        - Tenant
+      summary: Revoke an invitation
+      description: Owner only.
+      security:
+        - session: []
+      responses:
+        '204':
+          description: Revoked.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/tenants/{tenantId}/api-tokens:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listApiTokens
+      tags:
+        - Tenant
+      summary: List API tokens
+      description: Owner only.
+      security:
+        - session: []
+      responses:
+        '200':
+          description: All API tokens.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApiToken'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createApiToken
+      tags:
+        - Tenant
+      summary: Create an API token
+      description: Owner only. The secret is returned only in this response.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiTokenCreate'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiTokenCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/api-tokens/{apiTokenId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ApiTokenId'
+    delete:
+      operationId: deleteApiToken
+      tags:
+        - Tenant
+      summary: Revoke an API token
+      description: Owner only.
+      security:
+        - session: []
+      responses:
+        '204':
+          description: Revoked.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/tenants/{tenantId}/apiaries:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listApiaries
+      tags:
+        - Apiaries and hives
+      summary: List apiaries
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of apiaries, by name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiaryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createApiary
+      tags:
+        - Apiaries and hives
+      summary: Create an apiary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiaryCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Apiary'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Apiary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/apiaries/{apiaryId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ApiaryId'
+    get:
+      operationId: getApiary
+      tags:
+        - Apiaries and hives
+      summary: Get an apiary
+      responses:
+        '200':
+          description: The apiary.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Apiary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateApiary
+      tags:
+        - Apiaries and hives
+      summary: Replace an apiary
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiaryInput'
+      responses:
+        '200':
+          description: The updated apiary.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Apiary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteApiary
+      tags:
+        - Apiaries and hives
+      summary: Delete an apiary
+      description: Returns 409 while a hive refers to the apiary, including in its placement history.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/hives:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listHives
+      tags:
+        - Apiaries and hives
+      summary: List hives
+      parameters:
+        - name: apiaryId
+          in: query
+          description: Only hives currently in this apiary.
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          description: Only hives with this status.
+          schema:
+            $ref: '#/components/schemas/HiveStatus'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of hives, by name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HivePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createHive
+      tags:
+        - Apiaries and hives
+      summary: Create a hive
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HiveCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hive'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hive'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/hives/{hiveId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/HiveId'
+    get:
+      operationId: getHive
+      tags:
+        - Apiaries and hives
+      summary: Get a hive
+      responses:
+        '200':
+          description: The hive.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hive'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateHive
+      tags:
+        - Apiaries and hives
+      summary: Replace a hive
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HiveInput'
+      responses:
+        '200':
+          description: The updated hive.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hive'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteHive
+      tags:
+        - Apiaries and hives
+      summary: Delete a hive
+      description: For records created by mistake; use the status when a colony ends. Returns 409 while the hive
+        has treatments, because medicine records must be kept. Also deletes the queens, inspections, varroa counts,
+        feedings, harvests, tasks and photos of the hive, and releases its tags.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/tags:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listTags
+      tags:
+        - Apiaries and hives
+      summary: List tags
+      parameters:
+        - $ref: '#/components/parameters/HiveFilter'
+        - name: type
+          in: query
+          description: Only tags of this type.
+          schema:
+            $ref: '#/components/schemas/TagType'
+        - name: value
+          in: query
+          description: Only tags with this value. Combine with `type` to look up a scanned tag.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of tags, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTag
+      tags:
+        - Apiaries and hives
+      summary: Create a tag
+      description: Returns 409 with the code `tag_in_use` if type and value are already registered.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/tags/{tagId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/TagId'
+    get:
+      operationId: getTag
+      tags:
+        - Apiaries and hives
+      summary: Get a tag
+      responses:
+        '200':
+          description: The tag.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTag
+      tags:
+        - Apiaries and hives
+      summary: Replace a tag
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagInput'
+      responses:
+        '200':
+          description: The updated tag.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteTag
+      tags:
+        - Apiaries and hives
+      summary: Delete a tag
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/queens:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listQueens
+      tags:
+        - Records
+      summary: List queens
+      parameters:
+        - $ref: '#/components/parameters/HiveFilter'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of queens, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueenPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createQueen
+      tags:
+        - Records
+      summary: Create a queen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueenCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Queen'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Queen'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/queens/{queenId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/QueenId'
+    get:
+      operationId: getQueen
+      tags:
+        - Records
+      summary: Get a queen
+      responses:
+        '200':
+          description: The queen.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Queen'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateQueen
+      tags:
+        - Records
+      summary: Replace a queen
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueenInput'
+      responses:
+        '200':
+          description: The updated queen.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Queen'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteQueen
+      tags:
+        - Records
+      summary: Delete a queen
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/inspections:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listInspections
+      tags:
+        - Records
+      summary: List inspections
+      parameters:
+        - $ref: '#/components/parameters/HiveFilter'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of inspections, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InspectionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createInspection
+      tags:
+        - Records
+      summary: Create an inspection
+      description: A frame count that does not match the layers is accepted and reported in the `status` of the
+        section on the hive. Clients should ask the user to correct it or give a reason. Changes the calculated
+        layers and frames of the hive, which then appears in the changes feed, but not its version.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inspection'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inspection'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/inspections/{inspectionId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/InspectionId'
+    get:
+      operationId: getInspection
+      tags:
+        - Records
+      summary: Get an inspection
+      responses:
+        '200':
+          description: The inspection.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inspection'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateInspection
+      tags:
+        - Records
+      summary: Replace an inspection
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionInput'
+      responses:
+        '200':
+          description: The updated inspection.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inspection'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteInspection
+      tags:
+        - Records
+      summary: Delete an inspection
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/varroa-counts:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listVarroaCounts
+      tags:
+        - Varroa
+      summary: List varroa counts
+      parameters:
+        - $ref: '#/components/parameters/HiveFilter'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of varroa counts, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VarroaCountPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createVarroaCount
+      tags:
+        - Varroa
+      summary: Create a varroa count
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VarroaCountCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VarroaCount'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VarroaCount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/VarroaCountId'
+    get:
+      operationId: getVarroaCount
+      tags:
+        - Varroa
+      summary: Get a varroa count
+      responses:
+        '200':
+          description: The varroa count.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VarroaCount'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateVarroaCount
+      tags:
+        - Varroa
+      summary: Replace a varroa count
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VarroaCountInput'
+      responses:
+        '200':
+          description: The updated varroa count.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VarroaCount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteVarroaCount
+      tags:
+        - Varroa
+      summary: Delete a varroa count
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/treatment-products:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listTreatmentProducts
+      tags:
+        - Varroa
+      summary: List treatment products
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of treatment products, by name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentProductPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTreatmentProduct
+      tags:
+        - Varroa
+      summary: Create a treatment product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TreatmentProductCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentProduct'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentProduct'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/TreatmentProductId'
+    get:
+      operationId: getTreatmentProduct
+      tags:
+        - Varroa
+      summary: Get a treatment product
+      responses:
+        '200':
+          description: The treatment product.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentProduct'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTreatmentProduct
+      tags:
+        - Varroa
+      summary: Replace a treatment product
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TreatmentProductInput'
+      responses:
+        '200':
+          description: The updated treatment product.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentProduct'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteTreatmentProduct
+      tags:
+        - Varroa
+      summary: Delete a treatment product
+      description: Returns 409 if a treatment uses the product.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/treatments:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listTreatments
+      tags:
+        - Varroa
+      summary: List treatments
+      parameters:
+        - $ref: '#/components/parameters/HiveFilter'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of treatments, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTreatment
+      tags:
+        - Varroa
+      summary: Create a treatment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TreatmentCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Treatment'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Treatment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/treatments/{treatmentId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/TreatmentId'
+    get:
+      operationId: getTreatment
+      tags:
+        - Varroa
+      summary: Get a treatment
+      responses:
+        '200':
+          description: The treatment.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Treatment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTreatment
+      tags:
+        - Varroa
+      summary: Replace a treatment
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TreatmentInput'
+      responses:
+        '200':
+          description: The updated treatment.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Treatment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteTreatment
+      tags:
+        - Varroa
+      summary: Delete a treatment
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/treatments/{treatmentId}/evaluation:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/TreatmentId'
+    get:
+      operationId: getTreatmentEvaluation
+      tags:
+        - Varroa
+      summary: Varroa counts before, during and after a treatment
+      description: |-
+        The phase is calculated from the times. A count covers `periodStart` to `countedAt`, or only `countedAt` for samples.
+
+        - **before**: ends at or before `startedAt`
+        - **after**: starts at or after `effectUntil`
+        - **during**: everything else
+
+        A sample taken exactly at `startedAt` is "before". While `effectUntil` is absent, no count is "after".
+        "Before" reaches back to the `effectUntil` of the previous treatment of the hive, and "after" ends at the `startedAt` of the next one. Counts overlapping those limits are left out.
+      responses:
+        '200':
+          description: Counts by phase.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentEvaluation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/tenants/{tenantId}/feedings:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listFeedings
+      tags:
+        - Records
+      summary: List feedings
+      parameters:
+        - $ref: '#/components/parameters/HiveFilter'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of feedings, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedingPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createFeeding
+      tags:
+        - Records
+      summary: Create a feeding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedingCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feeding'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feeding'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/feedings/{feedingId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/FeedingId'
+    get:
+      operationId: getFeeding
+      tags:
+        - Records
+      summary: Get a feeding
+      responses:
+        '200':
+          description: The feeding.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feeding'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateFeeding
+      tags:
+        - Records
+      summary: Replace a feeding
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedingInput'
+      responses:
+        '200':
+          description: The updated feeding.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feeding'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteFeeding
+      tags:
+        - Records
+      summary: Delete a feeding
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/harvests:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listHarvests
+      tags:
+        - Records
+      summary: List harvests
+      parameters:
+        - $ref: '#/components/parameters/HiveFilter'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of harvests, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HarvestPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createHarvest
+      tags:
+        - Records
+      summary: Create a harvest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HarvestCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Harvest'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Harvest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/harvests/{harvestId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/HarvestId'
+    get:
+      operationId: getHarvest
+      tags:
+        - Records
+      summary: Get a harvest
+      responses:
+        '200':
+          description: The harvest.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Harvest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateHarvest
+      tags:
+        - Records
+      summary: Replace a harvest
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HarvestInput'
+      responses:
+        '200':
+          description: The updated harvest.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Harvest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteHarvest
+      tags:
+        - Records
+      summary: Delete a harvest
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/tasks:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listTasks
+      tags:
+        - Records
+      summary: List tasks
+      parameters:
+        - $ref: '#/components/parameters/HiveFilter'
+        - name: open
+          in: query
+          description: '`true` for open tasks, `false` for completed ones.'
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of tasks, by due date.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTask
+      tags:
+        - Records
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/tasks/{taskId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      operationId: getTask
+      tags:
+        - Records
+      summary: Get a task
+      responses:
+        '200':
+          description: The task.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTask
+      tags:
+        - Records
+      summary: Replace a task
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+      responses:
+        '200':
+          description: The updated task.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deleteTask
+      tags:
+        - Records
+      summary: Delete a task
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/photos:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listPhotos
+      tags:
+        - Photos
+      summary: List photos
+      parameters:
+        - name: ownerType
+          in: query
+          description: Only photos of this kind of record.
+          schema:
+            $ref: '#/components/schemas/PhotoOwnerType'
+        - name: ownerId
+          in: query
+          description: Only photos of this record.
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of photos, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createPhoto
+      tags:
+        - Photos
+      summary: Create a photo
+      description: Creates the metadata. Upload the image afterwards with `PUT .../content`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhotoCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+        '200':
+          description: A record with this ID already exists in the tenant and is returned unchanged.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/tenants/{tenantId}/photos/{photoId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/PhotoId'
+    get:
+      operationId: getPhoto
+      tags:
+        - Photos
+      summary: Get a photo
+      responses:
+        '200':
+          description: The photo.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updatePhoto
+      tags:
+        - Photos
+      summary: Replace a photo
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhotoInput'
+      responses:
+        '200':
+          description: The updated photo.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+    delete:
+      operationId: deletePhoto
+      tags:
+        - Photos
+      summary: Delete a photo
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Deleted, or already deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /api/v1/tenants/{tenantId}/photos/{photoId}/content:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/PhotoId'
+    put:
+      operationId: uploadPhotoContent
+      tags:
+        - Photos
+      summary: Upload the image
+      description: 'Accepts JPEG, PNG and WebP. Location data embedded in the image is removed. An uploaded image
+        cannot be replaced: sending a different one returns 409. Create a new photo instead.'
+      requestBody:
+        required: true
+        content:
+          image/*:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Uploaded, or the same image was already uploaded.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+    get:
+      operationId: getPhotoContent
+      tags:
+        - Photos
+      summary: Download the image
+      description: Returns 404 while the photo is pending.
+      parameters:
+        - name: variant
+          in: query
+          description: Size of the image.
+          schema:
+            type: string
+            enum:
+              - full
+              - thumbnail
+            default: full
+      responses:
+        '200':
+          description: The image.
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/tenants/{tenantId}/changes:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+    get:
+      operationId: listChanges
+      tags:
+        - Synchronisation
+      summary: Changes since the last synchronisation
+      description: |-
+        Without a cursor, returns all current records page by page. Afterwards, send the last `nextCursor` to receive only newer changes.
+
+        Each record appears in its latest state. A record can refer to one that arrives on a later page. Apply a page and store its cursor in one local transaction.
+
+        Returns 410 if the cursor is too old. The client then sends its unsent changes, discards its local copy and starts again without a cursor.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The next changes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Changes'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/Gone'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: beekeeper_session
+      description: Set by the OIDC login.
+    apiToken:
+      type: http
+      scheme: bearer
+      description: API token created in the app. Bound to one tenant.
+  parameters:
+    TenantId:
+      name: tenantId
+      in: path
+      required: true
+      description: ID of the tenant.
+      schema:
+        type: string
+        format: uuid
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: ID of the user.
+      schema:
+        type: string
+        format: uuid
+    InvitationId:
+      name: invitationId
+      in: path
+      required: true
+      description: ID of the invitation.
+      schema:
+        type: string
+        format: uuid
+    ApiTokenId:
+      name: apiTokenId
+      in: path
+      required: true
+      description: ID of the API token.
+      schema:
+        type: string
+        format: uuid
+    ApiaryId:
+      name: apiaryId
+      in: path
+      required: true
+      description: ID of the apiary.
+      schema:
+        type: string
+        format: uuid
+    HiveId:
+      name: hiveId
+      in: path
+      required: true
+      description: ID of the hive.
+      schema:
+        type: string
+        format: uuid
+    TagId:
+      name: tagId
+      in: path
+      required: true
+      description: ID of the tag.
+      schema:
+        type: string
+        format: uuid
+    QueenId:
+      name: queenId
+      in: path
+      required: true
+      description: ID of the queen.
+      schema:
+        type: string
+        format: uuid
+    InspectionId:
+      name: inspectionId
+      in: path
+      required: true
+      description: ID of the inspection.
+      schema:
+        type: string
+        format: uuid
+    VarroaCountId:
+      name: varroaCountId
+      in: path
+      required: true
+      description: ID of the varroa count.
+      schema:
+        type: string
+        format: uuid
+    TreatmentProductId:
+      name: treatmentProductId
+      in: path
+      required: true
+      description: ID of the treatment product.
+      schema:
+        type: string
+        format: uuid
+    TreatmentId:
+      name: treatmentId
+      in: path
+      required: true
+      description: ID of the treatment.
+      schema:
+        type: string
+        format: uuid
+    FeedingId:
+      name: feedingId
+      in: path
+      required: true
+      description: ID of the feeding.
+      schema:
+        type: string
+        format: uuid
+    HarvestId:
+      name: harvestId
+      in: path
+      required: true
+      description: ID of the harvest.
+      schema:
+        type: string
+        format: uuid
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      description: ID of the task.
+      schema:
+        type: string
+        format: uuid
+    PhotoId:
+      name: photoId
+      in: path
+      required: true
+      description: ID of the photo.
+      schema:
+        type: string
+        format: uuid
+    Cursor:
+      name: cursor
+      in: query
+      description: '`nextCursor` of the previous response.'
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      description: Maximum number of records.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 500
+        default: 100
+    HiveFilter:
+      name: hiveId
+      in: query
+      description: Only records of this hive.
+      schema:
+        type: string
+        format: uuid
+    From:
+      name: from
+      in: query
+      description: Only records at or after this time. For treatments, compares the start.
+      schema:
+        type: string
+        format: date-time
+    To:
+      name: to
+      in: query
+      description: Only records before this time. For treatments, compares the start.
+      schema:
+        type: string
+        format: date-time
+    IfMatch:
+      name: If-Match
+      in: header
+      description: ETag of the version the change is based on. Without it, the server returns 428.
+      schema:
+        type: string
+        example: '"3"'
+  headers:
+    ETag:
+      description: Current version of the record.
+      schema:
+        type: string
+        example: '"3"'
+  responses:
+    BadRequest:
+      description: Malformed request.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: Not logged in, or the API token is invalid or expired.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: The role does not allow this.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Not found, or the user is not a member of the tenant.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Conflicts with existing data.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Gone:
+      description: The cursor is too old.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PreconditionFailed:
+      description: The record was changed since the given version.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooLarge:
+      description: The image is too large.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedMediaType:
+      description: Not a supported image.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Invalid:
+      description: One or more fields are invalid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PreconditionRequired:
+      description: The If-Match header is missing.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Problem:
+      type: object
+      description: Error in RFC 9457 format.
+      required:
+        - type
+        - title
+        - status
+        - code
+      properties:
+        type:
+          type: string
+          description: URI of the problem type.
+        title:
+          type: string
+          description: Short summary.
+        status:
+          type: integer
+          description: HTTP status code.
+        detail:
+          type: string
+          description: Explanation of this occurrence.
+        code:
+          type: string
+          description: Stable, machine-readable error code, such as `tag_in_use`.
+        errors:
+          type: array
+          description: Invalid fields.
+          items:
+            type: object
+            required:
+              - pointer
+              - code
+              - detail
+            properties:
+              pointer:
+                type: string
+                description: JSON pointer to the invalid field.
+              code:
+                type: string
+                description: Stable, machine-readable error code, such as `required`.
+              detail:
+                type: string
+                description: What is wrong, in English.
+    Role:
+      type: string
+      description: Role within a tenant.
+      enum:
+        - viewer
+        - editor
+        - owner
+    User:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+    Me:
+      type: object
+      required:
+        - user
+        - superAdmin
+        - memberships
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        superAdmin:
+          type: boolean
+          description: Whether the user can create tenants.
+        memberships:
+          type: array
+          items:
+            type: object
+            required:
+              - tenant
+              - role
+            properties:
+              tenant:
+                $ref: '#/components/schemas/Tenant'
+              role:
+                $ref: '#/components/schemas/Role'
+    TenantInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        address:
+          type: string
+          description: Shown on the treatment register.
+          maxLength: 500
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          maxLength: 50
+        registrationNumber:
+          type: string
+          description: Official number of the operation.
+          maxLength: 50
+    TenantCreate:
+      type: object
+      required:
+        - name
+        - ownerEmail
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        ownerEmail:
+          type: string
+          description: Invited as the first owner.
+          format: email
+    Tenant:
+      type: object
+      required:
+        - id
+        - name
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        address:
+          type: string
+          description: Shown on the treatment register.
+          maxLength: 500
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          maxLength: 50
+        registrationNumber:
+          type: string
+          description: Official number of the operation.
+          maxLength: 50
+        createdAt:
+          type: string
+          format: date-time
+    TenantPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tenant'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    Member:
+      type: object
+      required:
+        - user
+        - role
+        - joinedAt
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        role:
+          $ref: '#/components/schemas/Role'
+        joinedAt:
+          type: string
+          format: date-time
+    MemberInput:
+      type: object
+      required:
+        - role
+      properties:
+        role:
+          $ref: '#/components/schemas/Role'
+    InvitationCreate:
+      type: object
+      required:
+        - email
+        - role
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+    OwnerInvitationCreate:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+    Invitation:
+      type: object
+      required:
+        - id
+        - email
+        - role
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+        createdAt:
+          type: string
+          format: date-time
+    ApiTokenCreate:
+      type: object
+      required:
+        - name
+        - role
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        role:
+          $ref: '#/components/schemas/Role'
+        expiresAt:
+          type: string
+          description: Omit for a token without expiry.
+          format: date-time
+    ApiToken:
+      type: object
+      description: The effective role is the lower of this role and the creator's current role.
+      required:
+        - id
+        - name
+        - role
+        - createdBy
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        role:
+          $ref: '#/components/schemas/Role'
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+    ApiTokenCreated:
+      allOf:
+        - $ref: '#/components/schemas/ApiToken'
+        - type: object
+          required:
+            - secret
+          properties:
+            secret:
+              type: string
+              description: The token itself. It cannot be retrieved again.
+    ClientId:
+      type: object
+      properties:
+        id:
+          type: string
+          description: UUIDv7 created by the client. If omitted, the server creates one.
+          format: uuid
+    Record:
+      type: object
+      description: Fields shared by all beekeeping records.
+      required:
+        - id
+        - version
+        - createdAt
+        - updatedAt
+        - createdBy
+        - updatedBy
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          description: Increases with every change. The ETag is this number in quotes.
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+          description: User ID.
+          format: uuid
+        updatedBy:
+          type: string
+          description: User ID.
+          format: uuid
+    ApiaryInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        address:
+          type: string
+          maxLength: 500
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    ApiaryCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/ApiaryInput'
+    Apiary:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/ApiaryInput'
+    ApiaryPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Apiary'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    HiveStatus:
+      type: string
+      description: State of the colony.
+      enum:
+        - active
+        - merged
+        - sold
+        - dead
+    HiveKind:
+      type: string
+      description: Production colony or nucleus.
+      enum:
+        - production
+        - nucleus
+    FrameStatus:
+      type: string
+      description: '`ok`: frames equal layers times `framesPerLayer`. `explained`: they differ, and the latest inspection
+        that changed this section gives a reason. `unexplained`: they differ without a reason.'
+      enum:
+        - ok
+        - explained
+        - unexplained
+    SectionSetup:
+      type: object
+      required:
+        - initialLayers
+        - initialFrames
+      properties:
+        framesPerLayer:
+          type: integer
+          description: Frames that fit in one layer.
+          minimum: 1
+          maximum: 20
+          default: 10
+        initialLayers:
+          type: integer
+          description: Layers when record-keeping started.
+          minimum: 0
+        initialFrames:
+          type: integer
+          description: Frames when record-keeping started.
+          minimum: 0
+    SectionState:
+      type: object
+      description: Calculated from the setup and all inspections.
+      required:
+        - layers
+        - frames
+        - status
+      properties:
+        layers:
+          type: integer
+          description: Initial layers plus all layers added.
+        frames:
+          type: integer
+          description: Initial frames plus all frames added.
+        status:
+          $ref: '#/components/schemas/FrameStatus'
+    Placement:
+      type: object
+      required:
+        - apiaryId
+        - since
+      properties:
+        apiaryId:
+          type: string
+          format: uuid
+        since:
+          type: string
+          description: When the hive arrived.
+          format: date-time
+    HiveInput:
+      type: object
+      description: A hive is the colony. The physical box is not tracked.
+      required:
+        - name
+        - status
+        - placements
+      properties:
+        name:
+          type: string
+          description: Name or number. Does not have to be unique, because numbers are reused.
+          minLength: 1
+          maxLength: 200
+        kind:
+          $ref: '#/components/schemas/HiveKind'
+        status:
+          $ref: '#/components/schemas/HiveStatus'
+        statusChangedAt:
+          type: string
+          description: When the colony was merged, sold or died. Required unless the status is `active`.
+          format: date-time
+        placements:
+          type: array
+          description: History of locations. To move a hive, add an entry.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Placement'
+        broodSetup:
+          allOf:
+            - $ref: '#/components/schemas/SectionSetup'
+          description: Brood section, below the queen excluder.
+        honeySetup:
+          allOf:
+            - $ref: '#/components/schemas/SectionSetup'
+          description: Honey section, above the queen excluder. If omitted while `broodSetup` is set, it starts
+            empty with 10 frames per layer.
+        splitFromHiveId:
+          type: string
+          description: Hive this colony was split from.
+          format: uuid
+        mergedIntoHiveId:
+          type: string
+          description: Required if the status is `merged`, otherwise not allowed.
+          format: uuid
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    HiveCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/HiveInput'
+    Hive:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/HiveInput'
+        - type: object
+          required:
+            - apiaryId
+          properties:
+            apiaryId:
+              type: string
+              description: 'Current location: the latest placement.'
+              format: uuid
+              readOnly: true
+            broodState:
+              allOf:
+                - $ref: '#/components/schemas/SectionState'
+              readOnly: true
+              description: Absent without `broodSetup`.
+            honeyState:
+              allOf:
+                - $ref: '#/components/schemas/SectionState'
+              readOnly: true
+              description: Absent without `broodSetup`.
+    HivePage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hive'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    TagType:
+      type: string
+      description: Kind of tag.
+      enum:
+        - nfc
+        - qr
+        - rfid
+        - manual
+    TagInput:
+      type: object
+      description: Type and value are unique within a tenant.
+      required:
+        - type
+        - value
+      properties:
+        type:
+          $ref: '#/components/schemas/TagType'
+        value:
+          type: string
+          description: Identifier read from the tag. NFC and RFID identifiers are upper-case hexadecimal without
+            separators.
+          minLength: 1
+          maxLength: 200
+        hiveId:
+          type: string
+          description: Hive carrying the tag. Omit to release the tag.
+          format: uuid
+    TagCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/TagInput'
+    Tag:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/TagInput'
+    TagPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    QueenInput:
+      type: object
+      properties:
+        hiveId:
+          type: string
+          description: Hive she heads. Omit if she is not in a hive.
+          format: uuid
+        year:
+          type: integer
+          description: Year of hatching.
+          minimum: 2000
+          maximum: 2100
+        markColor:
+          type: string
+          enum:
+            - white
+            - yellow
+            - red
+            - green
+            - blue
+        markNumber:
+          type: string
+          maxLength: 20
+        studbookNumber:
+          type: string
+          maxLength: 50
+        origin:
+          type: string
+          description: Breeder, line or own breeding.
+          maxLength: 500
+        introducedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: string
+          description: When she died, was replaced or was given away.
+          format: date-time
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    QueenCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/QueenInput'
+    Queen:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/QueenInput'
+    QueenPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Queen'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    BroodSectionChange:
+      type: object
+      description: Layers and frames added to or removed from the brood section. Omit if unchanged.
+      properties:
+        layersAdded:
+          type: integer
+          description: Negative if removed.
+        foundationFramesAdded:
+          type: integer
+          description: Frames with foundation. Negative if removed.
+        drawnFramesAdded:
+          type: integer
+          description: Drawn frames. Negative if removed.
+        broodFramesAdded:
+          type: integer
+          description: Frames with brood. Negative if removed.
+        foodFramesAdded:
+          type: integer
+          description: Frames with food. Negative if removed.
+        deviationReason:
+          type: string
+          description: Why the number of frames does not fill the layers, for example an extra frame hung in on
+            purpose.
+          maxLength: 500
+    HoneySectionChange:
+      type: object
+      description: Layers and frames added to or removed from the honey section. Omit if unchanged.
+      properties:
+        layersAdded:
+          type: integer
+          description: Negative if removed.
+        foundationFramesAdded:
+          type: integer
+          description: Frames with foundation. Negative if removed.
+        drawnFramesAdded:
+          type: integer
+          description: Drawn frames. Negative if removed.
+        honeyFramesAdded:
+          type: integer
+          description: Frames with honey. Negative if removed.
+        deviationReason:
+          type: string
+          description: Why the number of frames does not fill the layers, for example an extra frame hung in on
+            purpose.
+          maxLength: 500
+    SwarmCells:
+      type: string
+      description: Most advanced stage found. Omit if not checked.
+      enum:
+        - none
+        - cups
+        - open
+        - capped
+    Rating:
+      type: number
+      description: From 0 to 4 in steps of 0.5. Omit if not assessed.
+      minimum: 0
+      maximum: 4
+      multipleOf: 0.5
+    InspectionInput:
+      type: object
+      required:
+        - hiveId
+        - inspectedAt
+      properties:
+        hiveId:
+          type: string
+          description: Hive this record belongs to.
+          format: uuid
+        inspectedAt:
+          type: string
+          format: date-time
+        queenSeen:
+          type: boolean
+          description: Omit if not checked.
+        eggs:
+          allOf:
+            - $ref: '#/components/schemas/Rating'
+          description: Amount of eggs. From 0 to 4 in steps of 0.5; omit if not assessed.
+        openBrood:
+          allOf:
+            - $ref: '#/components/schemas/Rating'
+          description: Amount of open brood. From 0 to 4 in steps of 0.5; omit if not assessed.
+        cappedBrood:
+          allOf:
+            - $ref: '#/components/schemas/Rating'
+          description: Amount of capped brood. From 0 to 4 in steps of 0.5; omit if not assessed.
+        broodSection:
+          $ref: '#/components/schemas/BroodSectionChange'
+        honeySection:
+          $ref: '#/components/schemas/HoneySectionChange'
+        swarmCells:
+          $ref: '#/components/schemas/SwarmCells'
+        swarmCellsRemoved:
+          type: boolean
+          description: Whether swarm cells were removed.
+        strength:
+          allOf:
+            - $ref: '#/components/schemas/Rating'
+          description: Colony strength. From 0 to 4 in steps of 0.5; omit if not assessed.
+        combCalmness:
+          allOf:
+            - $ref: '#/components/schemas/Rating'
+          description: How calmly the bees stay on the comb; 4 is calmest. From 0 to 4 in steps of 0.5; omit if
+            not assessed.
+        gentleness:
+          allOf:
+            - $ref: '#/components/schemas/Rating'
+          description: 4 is gentlest. From 0 to 4 in steps of 0.5; omit if not assessed.
+        weather:
+          type: string
+          maxLength: 100
+        temperatureC:
+          type: number
+          description: Outside temperature in degrees Celsius.
+        droneBroodCut:
+          type: boolean
+          description: Whether drone brood was cut out.
+        hiveWeightKg:
+          type: number
+          description: Total weight of the hive in kilograms. Basis for estimating food stores. Omit if not weighed.
+          minimum: 0
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    InspectionCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/InspectionInput'
+    Inspection:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/InspectionInput'
+    InspectionPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Inspection'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    VarroaMethod:
+      type: string
+      description: Counting method.
+      enum:
+        - mite_drop
+        - sugar_roll
+        - alcohol_wash
+        - co2
+    VarroaResult:
+      type: object
+      description: Only results with the same unit are comparable.
+      required:
+        - value
+        - unit
+      properties:
+        value:
+          type: number
+        unit:
+          type: string
+          enum:
+            - mites_per_day
+            - mites_per_100_bees
+    VarroaCountInput:
+      type: object
+      required:
+        - hiveId
+        - method
+        - mites
+        - countedAt
+      properties:
+        hiveId:
+          type: string
+          description: Hive this record belongs to.
+          format: uuid
+        method:
+          $ref: '#/components/schemas/VarroaMethod'
+        mites:
+          type: integer
+          description: Number of mites counted.
+          minimum: 0
+        countedAt:
+          type: string
+          description: Time of the count. For `mite_drop`, the end of the period.
+          format: date-time
+        periodStart:
+          type: string
+          description: When the board was inserted. Required for `mite_drop`, otherwise not allowed. Must be before
+            `countedAt`.
+          format: date-time
+        bees:
+          type: integer
+          description: Number of bees in the sample. Required for all methods except `mite_drop`, otherwise not
+            allowed.
+          minimum: 1
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    VarroaCountCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/VarroaCountInput'
+    VarroaCount:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/VarroaCountInput'
+        - type: object
+          required:
+            - result
+          properties:
+            result:
+              allOf:
+                - $ref: '#/components/schemas/VarroaResult'
+              readOnly: true
+    VarroaCountPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/VarroaCount'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    TreatmentProductInput:
+      type: object
+      required:
+        - name
+        - defaultWithdrawalDays
+        - defaultEffectDays
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        activeSubstance:
+          type: string
+          maxLength: 200
+        defaultWithdrawalDays:
+          type: integer
+          description: Withdrawal period from the package leaflet. 0 if there is none.
+          minimum: 0
+        defaultEffectDays:
+          type: integer
+          description: Suggested `effectDays` for new treatments.
+          minimum: 0
+          maximum: 365
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    TreatmentProductCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/TreatmentProductInput'
+    TreatmentProduct:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/TreatmentProductInput'
+    TreatmentProductPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TreatmentProduct'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    Application:
+      type: object
+      description: One dose. Supplier, batch and receipt are optional so that a dose can be recorded in the field,
+        but the treatment register is incomplete without them.
+      required:
+        - appliedAt
+        - amount
+        - unit
+      properties:
+        appliedAt:
+          type: string
+          format: date-time
+        amount:
+          type: number
+          description: Dose.
+          minimum: 0
+        unit:
+          type: string
+          enum:
+            - ml
+            - g
+            - strip
+            - piece
+        batchNumber:
+          type: string
+          description: Batch (lot) number of the medicine.
+          maxLength: 100
+        supplierName:
+          type: string
+          maxLength: 200
+        supplierAddress:
+          type: string
+          maxLength: 500
+        receiptNumber:
+          type: string
+          description: Evidence of purchase.
+          maxLength: 100
+        durationDays:
+          type: integer
+          description: Duration to show in the treatment register.
+          minimum: 0
+        treatedBy:
+          type: string
+          description: Name of the person who applied it.
+          maxLength: 200
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    TreatmentMethod:
+      type: string
+      description: How the product is applied.
+      enum:
+        - vaporisation
+        - trickling
+        - spraying
+        - evaporation
+        - strips
+        - other
+    TreatmentType:
+      type: string
+      description: '`single`: one dose. `repeated`: one or more doses over time. `continuous`: stays in the hive
+        until removed.'
+      enum:
+        - single
+        - repeated
+        - continuous
+    TreatmentInput:
+      type: object
+      description: A course of one product on one hive.
+      required:
+        - hiveId
+        - productId
+        - type
+        - method
+        - applications
+        - effectDays
+        - withdrawalDays
+      properties:
+        hiveId:
+          type: string
+          description: Hive this record belongs to.
+          format: uuid
+        productId:
+          type: string
+          description: Treatment product.
+          format: uuid
+        type:
+          $ref: '#/components/schemas/TreatmentType'
+        method:
+          $ref: '#/components/schemas/TreatmentMethod'
+        applications:
+          type: array
+          description: Exactly one entry for `single` and `continuous`.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Application'
+        removedAt:
+          type: string
+          description: Only for `continuous`. Omit while the product is still in the hive.
+          format: date-time
+        effectDays:
+          type: integer
+          description: Days after the end during which the treatment still kills mites.
+          minimum: 0
+          maximum: 365
+        withdrawalDays:
+          type: integer
+          description: Withdrawal period in days. 0 if there is none.
+          minimum: 0
+        veterinarian:
+          type: string
+          description: Name and contact details of the prescribing veterinarian, if any.
+          maxLength: 500
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    TreatmentCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/TreatmentInput'
+    Treatment:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/TreatmentInput'
+        - type: object
+          required:
+            - startedAt
+          properties:
+            startedAt:
+              type: string
+              description: First application.
+              format: date-time
+              readOnly: true
+            endedAt:
+              type: string
+              description: Last application, or removal for `continuous`. Absent while a continuous treatment is
+                running.
+              format: date-time
+              readOnly: true
+            effectUntil:
+              type: string
+              description: '`endedAt` plus `effectDays`. Absent while a continuous treatment is running.'
+              format: date-time
+              readOnly: true
+    TreatmentPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Treatment'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    TreatmentEvaluation:
+      type: object
+      description: Varroa counts of the same hive, oldest first.
+      required:
+        - before
+        - during
+        - after
+      properties:
+        before:
+          type: array
+          items:
+            $ref: '#/components/schemas/VarroaCount'
+        during:
+          type: array
+          items:
+            $ref: '#/components/schemas/VarroaCount'
+        after:
+          type: array
+          items:
+            $ref: '#/components/schemas/VarroaCount'
+    FeedingInput:
+      type: object
+      required:
+        - hiveId
+        - fedAt
+        - type
+        - amount
+        - unit
+      properties:
+        hiveId:
+          type: string
+          description: Hive this record belongs to.
+          format: uuid
+        fedAt:
+          type: string
+          format: date-time
+        type:
+          type: string
+          enum:
+            - syrup
+            - fondant
+            - honey
+            - pollen
+            - other
+        amount:
+          type: number
+          minimum: 0
+        unit:
+          type: string
+          enum:
+            - kg
+            - l
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    FeedingCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/FeedingInput'
+    Feeding:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/FeedingInput'
+    FeedingPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Feeding'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    HarvestInput:
+      type: object
+      required:
+        - hiveId
+        - harvestedAt
+        - weightKg
+      properties:
+        hiveId:
+          type: string
+          description: Hive this record belongs to.
+          format: uuid
+        harvestedAt:
+          type: string
+          format: date-time
+        weightKg:
+          type: number
+          minimum: 0
+        honeyType:
+          type: string
+          description: For example spring or summer honey.
+          maxLength: 100
+        waterContentPercent:
+          type: number
+          description: Omit if not measured.
+          minimum: 0
+          maximum: 100
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    HarvestCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/HarvestInput'
+    Harvest:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/HarvestInput'
+    HarvestPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Harvest'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    TaskInput:
+      type: object
+      description: Set `hiveId`, `apiaryId` or neither, but not both.
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        hiveId:
+          type: string
+          description: Hive the task is about.
+          format: uuid
+        apiaryId:
+          type: string
+          description: Apiary the task is about.
+          format: uuid
+        dueOn:
+          type: string
+          format: date
+        completedAt:
+          type: string
+          description: Omit while the task is open.
+          format: date-time
+        notes:
+          type: string
+          description: Free text.
+          maxLength: 10000
+    TaskCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/TaskInput'
+    Task:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/TaskInput'
+    TaskPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    PhotoOwnerType:
+      type: string
+      description: Kind of record the photo belongs to.
+      enum:
+        - apiary
+        - hive
+        - inspection
+        - varroa_count
+        - treatment
+    PhotoState:
+      type: string
+      description: Whether the image has been uploaded.
+      enum:
+        - pending
+        - uploaded
+    PhotoInput:
+      type: object
+      required:
+        - ownerType
+        - ownerId
+      properties:
+        ownerType:
+          $ref: '#/components/schemas/PhotoOwnerType'
+        ownerId:
+          type: string
+          description: ID of the record the photo belongs to.
+          format: uuid
+        takenAt:
+          type: string
+          format: date-time
+        caption:
+          type: string
+          maxLength: 1000
+    PhotoCreate:
+      allOf:
+        - $ref: '#/components/schemas/ClientId'
+        - $ref: '#/components/schemas/PhotoInput'
+    Photo:
+      allOf:
+        - $ref: '#/components/schemas/Record'
+        - $ref: '#/components/schemas/PhotoInput'
+        - type: object
+          required:
+            - state
+          properties:
+            state:
+              allOf:
+                - $ref: '#/components/schemas/PhotoState'
+              readOnly: true
+            contentType:
+              type: string
+              readOnly: true
+            size:
+              type: integer
+              description: Bytes.
+              format: int64
+              readOnly: true
+            sha256:
+              type: string
+              description: Checksum of the stored image.
+              readOnly: true
+    PhotoPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Photo'
+        nextCursor:
+          type: string
+          description: Absent on the last page.
+    Changes:
+      type: object
+      required:
+        - apiaries
+        - hives
+        - tags
+        - queens
+        - inspections
+        - varroaCounts
+        - treatmentProducts
+        - treatments
+        - feedings
+        - harvests
+        - tasks
+        - photos
+        - deleted
+        - nextCursor
+        - hasMore
+      properties:
+        apiaries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Apiary'
+        hives:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hive'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        queens:
+          type: array
+          items:
+            $ref: '#/components/schemas/Queen'
+        inspections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Inspection'
+        varroaCounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/VarroaCount'
+        treatmentProducts:
+          type: array
+          items:
+            $ref: '#/components/schemas/TreatmentProduct'
+        treatments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Treatment'
+        feedings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Feeding'
+        harvests:
+          type: array
+          items:
+            $ref: '#/components/schemas/Harvest'
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Photo'
+        deleted:
+          type: array
+          description: Records deleted since the cursor.
+          items:
+            type: object
+            required:
+              - type
+              - id
+            properties:
+              type:
+                type: string
+                enum:
+                  - apiary
+                  - hive
+                  - tag
+                  - queen
+                  - inspection
+                  - varroa_count
+                  - treatment_product
+                  - treatment
+                  - feeding
+                  - harvest
+                  - task
+                  - photo
+              id:
+                type: string
+                format: uuid
+        nextCursor:
+          type: string
+          description: Send with the next request, also after the last page.
+        hasMore:
+          type: boolean
+          description: Whether more changes are available now.

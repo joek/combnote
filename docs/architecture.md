@@ -1,0 +1,233 @@
+# Beekeeper architecture
+
+Status: draft, 2026-12-24. Items marked **(proposed)** still need confirmation.
+
+## Goals
+
+- Keep records for one or more beekeeping operations, including at apiaries without mobile reception.
+- Run as a single self-hosted container.
+- Offer one documented API for the web app, scripts and devices.
+
+Not in the first version: AI features, audio uploads, iOS, PostgreSQL, sharing single apiaries, equipment tracking.
+
+## Overview
+
+```
+Android phone / desktop browser        Scripts, Home Assistant, sensors
+  React PWA + local database                     |
+        | session cookie                         | API token
+        +-------------------+--------------------+
+                            v
+              Go server (API + embedded React build)
+                    |                    |
+       SQLite and photo files     Issuary (OIDC)
+            on a volume
+```
+
+## API
+
+- `api/openapi.yaml` (OpenAPI 3.0) is the source of truth. Go server interfaces and TypeScript types are generated from it; CI fails if they are out of date.
+- Order of work for every feature: spec, server, frontend.
+- Base path `/api/v1`. Tenant data is under `/api/v1/tenants/{tenantId}/...`.
+- Errors use RFC 9457 problem details. Lists use cursor pagination.
+- Timestamps are UTC in RFC 3339 format.
+
+## Persistence
+
+- SQLite in WAL mode, using a driver without CGO (`modernc.org/sqlite`).
+- Data access sits behind Go repository interfaces, with `sqlc` for queries and `goose` for migrations.
+- IDs are UUIDv7. SQLite-specific SQL is avoided where practical, so that PostgreSQL can be added later.
+- SQLite means one running server instance. Needing several is the trigger for adding PostgreSQL.
+- Backups must use SQLite's backup mechanism, not a plain copy of the live file.
+
+## Photos
+
+- A photo belongs to exactly one record: an apiary, hive, inspection, varroa count or treatment.
+- SQLite stores the metadata: owning record, content type, size, checksum, time taken and upload state. The image itself is a file on the same volume, at `blobs/{tenantId}/{photoId}`.
+- File access sits behind a `BlobStore` interface, so S3-compatible storage can be added later. It becomes necessary if several server instances are needed.
+- Files never change after upload; replacing a photo creates a new one. The server writes to a temporary file, renames it, and only then marks the photo as uploaded.
+- Upload has two steps: create the metadata, then `PUT` the image. Both can be repeated safely. The app sends records first and photos afterwards, so a slow photo does not hold up inspection data.
+- The app scales photos down before storing them locally. The server enforces a size limit, checks the actual file type, creates a thumbnail and removes embedded location data.
+- Photos are served only through the API, with the same tenant check as other data. Offline, the app keeps thumbnails and loads full images on demand.
+- Deleting a photo hides it immediately; the file is removed after a grace period.
+- Back up the database first and the files second. With the grace period, every photo in the database backup then has its file.
+
+## Authentication
+
+| Client | Method |
+|---|---|
+| Web app / PWA | The server performs the OIDC login and sets a session cookie |
+| Scripts and devices | API token as `Authorization: Bearer ...` |
+
+### OIDC login
+
+- Issuary is the reference provider. Only standard OIDC is used, so another provider can replace it.
+- The server is a confidential client using authorization code flow with PKCE (S256), `state` and `nonce`.
+- Scopes are `openid profile email`. `offline_access` is not needed, because the server keeps its own session.
+- Users are identified by issuer and `sub`, never by email.
+- The cookie is `HttpOnly`, `Secure` and `SameSite=Lax`. State-changing requests also check the `Origin` header.
+- Disabling a user in Issuary does not end an existing Beekeeper session. Sessions therefore have a limited lifetime and can be revoked in Beekeeper.
+
+### API tokens
+
+- Shown once and stored only as a hash.
+- Revocable, with an optional expiry.
+- Bound to one tenant and one role. The effective role is the lower of the token's role and its creator's current role.
+
+## Authorization
+
+| Role | Permissions |
+|---|---|
+| Viewer | Read beekeeping data |
+| Editor | Viewer, plus create, change and delete beekeeping data |
+| Owner | Editor, plus manage members, API tokens and tenant settings |
+
+- Memberships and roles are stored in Beekeeper, not in Issuary. A user can belong to several tenants.
+- Every tenant has at least one owner.
+- Non-members receive 404, so tenant IDs are not revealed.
+- The super admin is a system role configured by issuer and `sub`. It creates tenants and assigns the first owner. It gives no access to beekeeping data.
+- **(proposed)** Members are added by email. The invitation is linked to the user at first login, and only if the provider reports the email as verified.
+
+## Mobile and offline
+
+The Android client is the web app installed as a PWA in Chrome. Chrome on Android offers NFC and Bluetooth LE to web apps, so no separate app build or login flow is needed. The app requires HTTPS.
+
+If the browser proves too limiting, or iOS is needed, the same React code can be packaged with Capacitor. Local storage and scanning are kept behind interfaces for this reason. That step would add a login flow for native apps.
+
+### Synchronisation
+
+- The app reads from and writes to a local database (IndexedDB).
+- Local changes go into an outbox and are sent through the normal API. IDs are created on the client, so a repeated request has no additional effect.
+- `GET /api/v1/tenants/{tenantId}/changes?cursor=...` returns changes since the last sync. The cursor is a per-tenant sequence number, not a timestamp.
+- Deleted records remain as markers so that deletions reach every device.
+- Each record has a version, exposed as an ETag. Updates send `If-Match`; a mismatch returns 412 and the user resolves the conflict. Updates replace the whole record (`PUT`). Repeating an update that was already applied succeeds.
+- If a session expires offline, unsent changes stay in the outbox until the same user logs in again.
+- If a user loses access to a tenant, the app deletes that tenant's local data at the next sync.
+- The app requests persistent storage and shows the number of unsent changes, because the browser may otherwise evict local data.
+
+## Tag scanning
+
+- A tag identifies a hive and moves with the colony when it changes boxes. It can be released and assigned to another hive. The server stores the tag's type and value, unique within a tenant. No beekeeping data is stored on the tag.
+- Tags are looked up in the local database, so scanning works offline.
+- All sources implement one `TagScanner` interface that emits a type and a value: manual entry, QR code, phone NFC, and later a Bluetooth scanner.
+- **(proposed)** Use NFC tags (13.56 MHz, for example NTAG213), because both a phone and a self-built scanner can read them.
+- The self-built scanner should use Bluetooth LE. It can act as a keyboard, which is simplest, or offer a custom GATT service, which also allows battery status and feedback.
+
+## Domain model
+
+A hive is the colony. The physical box is not tracked.
+
+| Entity | Purpose |
+|---|---|
+| Tenant | A beekeeping operation; owns all data below |
+| Apiary | A location with hives |
+| Hive | The colony; has a kind (production or nucleus), a current apiary and a status such as active, merged, sold or dead |
+| Tag | Type and value; assigned to at most one hive |
+| Queen | Year, marking, studbook number, origin, and the hive she heads |
+| Inspection | Observations at a point in time: queen seen, brood stages, strength, calmness, gentleness, swarm cells, frames and layers added, weather, hive weight, notes |
+| Varroa count | Mites counted in a hive, with method and time period |
+| Treatment | A course of one product on one hive, with start, end and effect period |
+| Application | One dated dose within a treatment, with batch, supplier and receipt |
+| Feeding | Type and amount |
+| Harvest | Amount, date, honey type and water content; recorded per hive |
+| Task | Follow-up work with a due date |
+| Photo | Image attached to one record |
+
+A hive also records the hive it was split from, the hive it was merged into, and its moves between apiaries.
+
+### Layers and frames
+
+- A hive has a brood section and a honey section, separated by a queen excluder. Each has its own layers, frames and check. A frame moved between them is removed from one and added to the other.
+- A layer (Zarge) holds 10 frames by default. The number can be changed per hive and section, for example for nucleus boxes.
+- Each section starts with an initial number of layers and frames. Inspections record what was added or removed; the current totals are calculated from these changes.
+- Frames are recorded by kind: foundation, drawn, and brood or food in the brood section; foundation, drawn and honey in the honey section. Only the total per section is tracked, because foundation later becomes drawn comb.
+- The app checks the new total of each section before saving an inspection:
+
+| New total | App asks |
+|---|---|
+| Fills a different number of layers, for example 10 to 20 | Was a layer added or removed? |
+| Does not fill the layers, for example 11 | Was another frame removed, or is the difference intended? An intended difference needs a reason. |
+
+- The server accepts a mismatch and marks the section as `unexplained`. Rejecting it would block offline changes that arrive late or out of order.
+
+### Hive weight
+
+An inspection can consist of a weight only, so a hive can be weighed without opening it. Together with the layers and frames at that time, the weight is the basis for estimating food stores. The estimate itself is a later feature.
+
+### Varroa counts
+
+- A count is a separate record, so it can be made with or without an inspection.
+- The method determines what else is recorded and which result is calculated:
+
+| Method | Recorded | Result |
+|---|---|---|
+| Mite drop on a board | Mites, number of days | Mites per day |
+| Sample (sugar roll, alcohol wash, CO2) | Mites, number of bees | Mites per 100 bees |
+
+- Only results from the same kind of method are compared with each other.
+
+### Treatments
+
+A treatment is a course containing one or more applications:
+
+| Type | Example | Applications | End |
+|---|---|---|---|
+| Single | Oxalic acid trickling | One | Same as start |
+| Repeated | Oxalic acid vaporisation every few days | One per dose | Last application |
+| Continuous | Strips left in the hive | One, when inserted | When removed |
+
+- The start is the first application. A continuous treatment without an end is still running.
+- `effectUntil` is the time until which the treatment is expected to keep killing mites. It is calculated as the end plus `effectDays`. Each product has a default number of days, which can be changed for each treatment. Adding a dose therefore moves `effectUntil` automatically.
+
+Counts are not linked to treatments by hand. Their phase follows from the dates:
+
+| Phase | Rule |
+|---|---|
+| Before | The count ends at or before the start of the treatment |
+| During | The count overlaps the time from start to `effectUntil` |
+| After | The count starts at or after `effectUntil` |
+
+- A mite drop count has a start and an end; a sample has a single point in time. Times are stored, not only dates, because a count and a treatment often happen on the same day.
+- One count can be "after" for one treatment and "before" for the next.
+- Before and after only include counts up to the neighbouring treatment of the same hive.
+- The phase is calculated, never stored, so correcting a date corrects the evaluation. App and server share the same test cases for this rule.
+- Treating several hives at once creates one treatment per hive.
+
+### Treatment register
+
+Beekeepers must keep a register of medicines used (Bestandsbuch) under Article 108 of Regulation (EU) 2019/6. The records must be available for at least five years. The model holds every required item:
+
+| Article 108 (2) | Stored in |
+|---|---|
+| a) Date of first administration | Application |
+| b) Name of the medicine | Product; batch number on the application |
+| c) Quantity | Application |
+| d) Supplier's name and address | Application |
+| e) Evidence of purchase | Application (receipt number) |
+| f) Animals treated | Hive, and its apiary at the time of the application |
+| g) Prescribing veterinarian, if any | Treatment |
+| h) Withdrawal period, even if zero | Treatment, prefilled from the product |
+| i) Duration of treatment | Application, or start and end of the treatment |
+
+A hive that has treatments cannot be deleted. Exporting the register is not part of the API yet.
+
+## Languages
+
+- The app is available in German and English from the start. It follows the browser language; the user can change it on each device.
+- Translations are files in the frontend (`react-i18next`). CI fails if a key is missing in one language.
+- Numbers, dates and units are formatted for the selected language.
+- The API is language-neutral: clients translate error codes and enum values. Text entered by users is not translated.
+- Code, API and documentation are in English.
+
+## Operations
+
+- One Docker image contains the server and the React build. The database and photos are on a mounted volume.
+- Configuration is through environment variables.
+- `/healthz`: the process is running; no dependency checks.
+- `/readyz`: the database is reachable and migrations are applied. Issuary is not checked, so its outage does not stop existing sessions.
+- `/metrics`: optional Prometheus metrics, not exposed publicly.
+- `beekeeper healthcheck` is a subcommand for Docker's `HEALTHCHECK`.
+
+## Later
+
+AI is planned as a separate, self-hosted feature. It should use the public API like any other client, so nothing needs to be prepared for it now.
