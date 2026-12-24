@@ -1,0 +1,47 @@
+# Beekeeper
+
+A self-hosted beekeeping toolkit. Keep records of your apiaries and hives on your own server, and use them at the hive even without mobile reception.
+
+> **Status: design phase.** The API and architecture are drafted. There is no runnable version yet.
+
+## Planned features
+
+- **Hives and apiaries:** locations, moves, splits and merges, queens, and separate brood and honey sections with frame counts
+- **Inspections:** brood, colony strength, temperament, swarm cells, hive weight and photos
+- **Varroa:** mite counts and treatments, with a comparison before, during and after each treatment
+- **Treatment records:** batch, supplier and withdrawal period, based on Article 108 of Regulation (EU) 2019/6
+- **Feedings, harvests and tasks**
+- **Offline use:** installable web app for Android that synchronises when there is a connection
+- **Tag scanning:** open a hive by scanning its QR code or NFC tag
+- **Shared access:** several beekeeping operations on one server, with the roles owner, editor and viewer
+- **German and English**
+
+Planned for later: PDF export of the treatment register, food store estimates, a Bluetooth tag scanner and self-hosted AI features.
+
+## Technology
+
+| Part | Choice |
+|---|---|
+| API | OpenAPI 3.0, written before the code |
+| Server | Go |
+| Web app | React, installable as a PWA |
+| Storage | SQLite, with photos as files |
+| Login | Any OpenID Connect provider; [Issuary](https://github.com/tinyrack-net/issuary) is the reference |
+| Deployment | A single Docker container |
+
+Scripts and devices can use the same API with an API token.
+
+## Documentation
+
+- [Architecture](docs/architecture.md): decisions, domain model and synchronisation
+- [API specification](api/openapi.yaml): all endpoints and data types
+
+To check the API specification, with Node.js installed:
+
+```sh
+npx @redocly/cli lint api/openapi.yaml
+```
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
