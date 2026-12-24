@@ -1841,7 +1841,7 @@ paths:
         - **during**: everything else
 
         A sample taken exactly at `startedAt` is "before". While `effectUntil` is absent, no count is "after".
-        "Before" reaches back to the `effectUntil` of the previous treatment of the hive, and "after" ends at the `startedAt` of the next one. Counts overlapping those limits are left out.
+        "Before" reaches back to the `effectUntil` of the previous treatment of the hive, and "after" ends at the `startedAt` of the next one. Counts overlapping those limits are left out. A treatment that started at the same time is neither previous nor next.
       responses:
         '200':
           description: Counts by phase.
@@ -3708,6 +3708,7 @@ components:
           type: integer
           description: Number of mites counted.
           minimum: 0
+          maximum: 1000000
         countedAt:
           type: string
           description: Time of the count. For `mite_drop`, the end of the period.
@@ -3722,6 +3723,7 @@ components:
           description: Number of bees in the sample. Required for all methods except `mite_drop`, otherwise not
             allowed.
           minimum: 1
+          maximum: 1000000
         notes:
           type: string
           description: Free text.
@@ -3772,6 +3774,7 @@ components:
           type: integer
           description: Withdrawal period from the package leaflet. 0 if there is none.
           minimum: 0
+          maximum: 3650
         defaultEffectDays:
           type: integer
           description: Suggested `effectDays` for new treatments.
@@ -3843,6 +3846,7 @@ components:
           type: integer
           description: Duration to show in the treatment register.
           minimum: 0
+          maximum: 3650
         treatedBy:
           type: string
           description: Name of the person who applied it.
@@ -3895,13 +3899,14 @@ components:
           $ref: '#/components/schemas/TreatmentMethod'
         applications:
           type: array
-          description: Exactly one entry for `single` and `continuous`.
+          description: Exactly one entry for `single` and `continuous`. Returned in order of time.
           minItems: 1
           items:
             $ref: '#/components/schemas/Application'
         removedAt:
           type: string
-          description: Only for `continuous`. Omit while the product is still in the hive.
+          description: Only for `continuous`; must be after the application. Omit while the product is still in the
+            hive.
           format: date-time
         effectDays:
           type: integer
@@ -3912,6 +3917,7 @@ components:
           type: integer
           description: Withdrawal period in days. 0 if there is none.
           minimum: 0
+          maximum: 3650
         veterinarian:
           type: string
           description: Name and contact details of the prescribing veterinarian, if any.

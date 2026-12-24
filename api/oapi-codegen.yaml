@@ -45,4 +45,20 @@ output-options:
     - getInspection
     - updateInspection
     - deleteInspection
+    - listVarroaCounts
+    - createVarroaCount
+    - getVarroaCount
+    - updateVarroaCount
+    - deleteVarroaCount
+    - listTreatmentProducts
+    - createTreatmentProduct
+    - getTreatmentProduct
+    - updateTreatmentProduct
+    - deleteTreatmentProduct
+    - listTreatments
+    - createTreatment
+    - getTreatment
+    - updateTreatment
+    - deleteTreatment
+    - getTreatmentEvaluation
     - listChanges

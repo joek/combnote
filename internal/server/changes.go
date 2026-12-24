@@ -94,5 +94,28 @@ func loadChanged(ctx context.Context, q db.Querier, tenantID string, ids map[api
 	for _, row := range inspections {
 		changes.Inspections = append(changes.Inspections, toInspection(row.Record, row.Inspection))
 	}
-	return nil
+	counts, err := q.ListVarroaCountsByID(ctx, db.ListVarroaCountsByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypeVarroaCount]})
+	if err != nil {
+		return err
+	}
+	for _, row := range counts {
+		changes.VarroaCounts = append(changes.VarroaCounts, toVarroaCount(row.Record, row.VarroaCount))
+	}
+	products, err := q.ListTreatmentProductsByID(ctx, db.ListTreatmentProductsByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypeTreatmentProduct]})
+	if err != nil {
+		return err
+	}
+	for _, row := range products {
+		changes.TreatmentProducts = append(changes.TreatmentProducts, toTreatmentProduct(row.Record, row.TreatmentProduct))
+	}
+	treatments, err := q.ListTreatmentsByID(ctx, db.ListTreatmentsByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypeTreatment]})
+	if err != nil {
+		return err
+	}
+	treatmentRows := make([]db.GetTreatmentRow, len(treatments))
+	for i, row := range treatments {
+		treatmentRows[i] = db.GetTreatmentRow(row)
+	}
+	changes.Treatments, err = toTreatments(ctx, q, treatmentRows)
+	return err
 }

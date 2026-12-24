@@ -17,7 +17,10 @@ import (
 
 const defaultFramesPerLayer = 10
 
-var errHiveInUse = newProblem(http.StatusConflict, "hive_in_use", "Another hive was split from or merged into this hive.")
+var (
+	errHiveInUse         = newProblem(http.StatusConflict, "hive_in_use", "Another hive was split from or merged into this hive.")
+	errHiveHasTreatments = newProblem(http.StatusConflict, "hive_has_treatments", "The hive has treatments, whose records must be kept.")
+)
 
 // hiveContent is a hive as stored, without the fields common to all records.
 type hiveContent struct {
@@ -72,33 +75,17 @@ func (s *Server) GetHive(ctx context.Context, request api.GetHiveRequestObject) 
 
 func (s *Server) CreateHive(ctx context.Context, request api.CreateHiveRequestObject) (api.CreateHiveResponseObject, error) {
 	tenantID, body := request.TenantId.String(), request.Body
-	var hive api.Hive
-	var exists bool
-	err := s.store.InTx(ctx, func(q db.Querier) error {
-		var id string
-		var err error
-		if id, exists, err = s.addRecord(ctx, q, tenantID, api.RecordTypeHive, body.Id); err != nil {
+	hive, exists, err := createRecord(ctx, s, tenantID, api.RecordTypeHive, body.Id, func(q db.Querier, id string) error {
+		content, err := checkHive(ctx, q, tenantID, id, api.HiveInput{
+			Name: body.Name, Kind: body.Kind, Status: body.Status, StatusChangedAt: body.StatusChangedAt,
+			Placements: body.Placements, BroodSetup: body.BroodSetup, HoneySetup: body.HoneySetup,
+			SplitFromHiveId: body.SplitFromHiveId, MergedIntoHiveId: body.MergedIntoHiveId, Notes: body.Notes,
+		})
+		if err != nil {
 			return err
 		}
-		if !exists {
-			content, err := checkHive(ctx, q, tenantID, id, api.HiveInput{
-				Name: body.Name, Kind: body.Kind, Status: body.Status, StatusChangedAt: body.StatusChangedAt,
-				Placements: body.Placements, BroodSetup: body.BroodSetup, HoneySetup: body.HoneySetup,
-				SplitFromHiveId: body.SplitFromHiveId, MergedIntoHiveId: body.MergedIntoHiveId, Notes: body.Notes,
-			})
-			if err != nil {
-				return err
-			}
-			if err := q.CreateHive(ctx, db.CreateHiveParams(content.row)); err != nil {
-				return err
-			}
-			if err := createPlacements(ctx, q, content.placements); err != nil {
-				return err
-			}
-		}
-		hive, err = loadHive(ctx, q, tenantID, id)
-		return err
-	})
+		return saveHive(ctx, q, content)
+	}, loadHive)
 	if err != nil {
 		return nil, err
 	}
@@ -110,45 +97,18 @@ func (s *Server) CreateHive(ctx context.Context, request api.CreateHiveRequestOb
 
 func (s *Server) UpdateHive(ctx context.Context, request api.UpdateHiveRequestObject) (api.UpdateHiveResponseObject, error) {
 	tenantID, id := request.TenantId.String(), request.HiveId.String()
-	var hive api.Hive
-	err := s.store.InTx(ctx, func(q db.Querier) error {
-		current, err := q.GetHive(ctx, db.GetHiveParams{TenantID: tenantID, ID: id})
-		if err != nil {
-			return notFoundIfNoRows(err)
-		}
-		placements, err := q.ListPlacements(ctx, []string{id})
-		if err != nil {
-			return err
-		}
+	hive, err := changeRecord(ctx, s, tenantID, api.RecordTypeHive, request.HiveId, request.Params.IfMatch, func(q db.Querier) (bool, func() error, error) {
 		content, err := checkHive(ctx, q, tenantID, id, *request.Body)
 		if err != nil {
-			return err
+			return false, nil, err
 		}
-		changed := !reflect.DeepEqual(content, hiveContent{current.Hive, placements})
-		if err := s.updateRecord(ctx, q, current.Record, request.Params.IfMatch, changed); err != nil {
-			return err
+		current, err := q.GetHive(ctx, db.GetHiveParams{TenantID: tenantID, ID: id})
+		if err != nil {
+			return false, nil, err
 		}
-		if changed {
-			h := content.row
-			if err := q.UpdateHive(ctx, db.UpdateHiveParams{
-				ID: h.ID, Name: h.Name, Kind: h.Kind, Status: h.Status, StatusChangedAt: h.StatusChangedAt, ApiaryID: h.ApiaryID,
-				SplitFromHiveID: h.SplitFromHiveID, MergedIntoHiveID: h.MergedIntoHiveID,
-				BroodFramesPerLayer: h.BroodFramesPerLayer, BroodInitialLayers: h.BroodInitialLayers, BroodInitialFrames: h.BroodInitialFrames,
-				HoneyFramesPerLayer: h.HoneyFramesPerLayer, HoneyInitialLayers: h.HoneyInitialLayers, HoneyInitialFrames: h.HoneyInitialFrames,
-				Notes: h.Notes,
-			}); err != nil {
-				return err
-			}
-			if err := q.DeletePlacements(ctx, id); err != nil {
-				return err
-			}
-			if err := createPlacements(ctx, q, content.placements); err != nil {
-				return err
-			}
-		}
-		hive, err = loadHive(ctx, q, tenantID, id)
-		return err
-	})
+		placements, err := q.ListPlacements(ctx, []string{id})
+		return !reflect.DeepEqual(content, hiveContent{current.Hive, placements}), func() error { return saveHive(ctx, q, content) }, err
+	}, loadHive)
 	if err != nil {
 		return nil, err
 	}
@@ -165,7 +125,24 @@ func (s *Server) DeleteHive(ctx context.Context, request api.DeleteHiveRequestOb
 		if n > 0 {
 			return errHiveInUse
 		}
-		if err := s.deleteInspectionsOf(ctx, q, id); err != nil {
+		if n, err = q.CountTreatmentsOfHive(ctx, id); err != nil {
+			return err
+		}
+		if n > 0 {
+			return errHiveHasTreatments
+		}
+		inspections, err := q.ListInspectionRecordsOfHive(ctx, id)
+		if err != nil {
+			return err
+		}
+		if err := s.deleteAll(ctx, q, inspections, q.DeleteInspection); err != nil {
+			return err
+		}
+		counts, err := q.ListVarroaCountRecordsOfHive(ctx, id)
+		if err != nil {
+			return err
+		}
+		if err := s.deleteAll(ctx, q, counts, q.DeleteVarroaCount); err != nil {
 			return err
 		}
 		return q.DeleteHive(ctx, id)
@@ -176,8 +153,14 @@ func (s *Server) DeleteHive(ctx context.Context, request api.DeleteHiveRequestOb
 	return api.DeleteHive204Response{}, nil
 }
 
-func createPlacements(ctx context.Context, q db.Querier, placements []db.HivePlacement) error {
-	for _, p := range placements {
+func saveHive(ctx context.Context, q db.Querier, content hiveContent) error {
+	if err := q.SaveHive(ctx, db.SaveHiveParams(content.row)); err != nil {
+		return err
+	}
+	if err := q.DeletePlacements(ctx, content.row.ID); err != nil {
+		return err
+	}
+	for _, p := range content.placements {
 		if err := q.CreatePlacement(ctx, db.CreatePlacementParams(p)); err != nil {
 			return err
 		}

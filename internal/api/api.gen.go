@@ -1526,7 +1526,7 @@ type TenantPage struct {
 
 // Treatment defines model for Treatment.
 type Treatment struct {
-	// Applications Exactly one entry for `single` and `continuous`.
+	// Applications Exactly one entry for `single` and `continuous`. Returned in order of time.
 	Applications []Application `json:"applications"`
 	CreatedAt    time.Time     `json:"createdAt"`
 
@@ -1555,7 +1555,7 @@ type Treatment struct {
 	// ProductId Treatment product.
 	ProductId openapi_types.UUID `json:"productId"`
 
-	// RemovedAt Only for `continuous`. Omit while the product is still in the hive.
+	// RemovedAt Only for `continuous`; must be after the application. Omit while the product is still in the hive.
 	RemovedAt *time.Time `json:"removedAt,omitempty"`
 
 	// StartedAt First application.
@@ -1578,9 +1578,52 @@ type Treatment struct {
 	WithdrawalDays int `json:"withdrawalDays"`
 }
 
+// TreatmentCreate defines model for TreatmentCreate.
+type TreatmentCreate struct {
+	// Applications Exactly one entry for `single` and `continuous`. Returned in order of time.
+	Applications []Application `json:"applications"`
+
+	// EffectDays Days after the end during which the treatment still kills mites.
+	EffectDays int `json:"effectDays"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+
+	// Method How the product is applied.
+	Method TreatmentMethod `json:"method"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// ProductId Treatment product.
+	ProductId openapi_types.UUID `json:"productId"`
+
+	// RemovedAt Only for `continuous`; must be after the application. Omit while the product is still in the hive.
+	RemovedAt *time.Time `json:"removedAt,omitempty"`
+
+	// Type `single`: one dose. `repeated`: one or more doses over time. `continuous`: stays in the hive until removed.
+	Type TreatmentType `json:"type"`
+
+	// Veterinarian Name and contact details of the prescribing veterinarian, if any.
+	Veterinarian *string `json:"veterinarian,omitempty"`
+
+	// WithdrawalDays Withdrawal period in days. 0 if there is none.
+	WithdrawalDays int `json:"withdrawalDays"`
+}
+
+// TreatmentEvaluation Varroa counts of the same hive, oldest first.
+type TreatmentEvaluation struct {
+	After  []VarroaCount `json:"after"`
+	Before []VarroaCount `json:"before"`
+	During []VarroaCount `json:"during"`
+}
+
 // TreatmentInput A course of one product on one hive.
 type TreatmentInput struct {
-	// Applications Exactly one entry for `single` and `continuous`.
+	// Applications Exactly one entry for `single` and `continuous`. Returned in order of time.
 	Applications []Application `json:"applications"`
 
 	// EffectDays Days after the end during which the treatment still kills mites.
@@ -1598,7 +1641,7 @@ type TreatmentInput struct {
 	// ProductId Treatment product.
 	ProductId openapi_types.UUID `json:"productId"`
 
-	// RemovedAt Only for `continuous`. Omit while the product is still in the hive.
+	// RemovedAt Only for `continuous`; must be after the application. Omit while the product is still in the hive.
 	RemovedAt *time.Time `json:"removedAt,omitempty"`
 
 	// Type `single`: one dose. `repeated`: one or more doses over time. `continuous`: stays in the hive until removed.
@@ -1613,6 +1656,14 @@ type TreatmentInput struct {
 
 // TreatmentMethod How the product is applied.
 type TreatmentMethod string
+
+// TreatmentPage defines model for TreatmentPage.
+type TreatmentPage struct {
+	Items []Treatment `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
+}
 
 // TreatmentProduct defines model for TreatmentProduct.
 type TreatmentProduct struct {
@@ -1641,6 +1692,24 @@ type TreatmentProduct struct {
 	Version int64 `json:"version"`
 }
 
+// TreatmentProductCreate defines model for TreatmentProductCreate.
+type TreatmentProductCreate struct {
+	ActiveSubstance *string `json:"activeSubstance,omitempty"`
+
+	// DefaultEffectDays Suggested `effectDays` for new treatments.
+	DefaultEffectDays int `json:"defaultEffectDays"`
+
+	// DefaultWithdrawalDays Withdrawal period from the package leaflet. 0 if there is none.
+	DefaultWithdrawalDays int `json:"defaultWithdrawalDays"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id   *openapi_types.UUID `json:"id,omitempty"`
+	Name string              `json:"name"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+}
+
 // TreatmentProductInput defines model for TreatmentProductInput.
 type TreatmentProductInput struct {
 	ActiveSubstance *string `json:"activeSubstance,omitempty"`
@@ -1654,6 +1723,14 @@ type TreatmentProductInput struct {
 
 	// Notes Free text.
 	Notes *string `json:"notes,omitempty"`
+}
+
+// TreatmentProductPage defines model for TreatmentProductPage.
+type TreatmentProductPage struct {
+	Items []TreatmentProduct `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
 }
 
 // TreatmentType `single`: one dose. `repeated`: one or more doses over time. `continuous`: stays in the hive until removed.
@@ -1703,6 +1780,33 @@ type VarroaCount struct {
 	Version int64 `json:"version"`
 }
 
+// VarroaCountCreate defines model for VarroaCountCreate.
+type VarroaCountCreate struct {
+	// Bees Number of bees in the sample. Required for all methods except `mite_drop`, otherwise not allowed.
+	Bees *int `json:"bees,omitempty"`
+
+	// CountedAt Time of the count. For `mite_drop`, the end of the period.
+	CountedAt time.Time `json:"countedAt"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+
+	// Method Counting method.
+	Method VarroaMethod `json:"method"`
+
+	// Mites Number of mites counted.
+	Mites int `json:"mites"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// PeriodStart When the board was inserted. Required for `mite_drop`, otherwise not allowed. Must be before `countedAt`.
+	PeriodStart *time.Time `json:"periodStart,omitempty"`
+}
+
 // VarroaCountInput defines model for VarroaCountInput.
 type VarroaCountInput struct {
 	// Bees Number of bees in the sample. Required for all methods except `mite_drop`, otherwise not allowed.
@@ -1725,6 +1829,14 @@ type VarroaCountInput struct {
 
 	// PeriodStart When the board was inserted. Required for `mite_drop`, otherwise not allowed. Must be before `countedAt`.
 	PeriodStart *time.Time `json:"periodStart,omitempty"`
+}
+
+// VarroaCountPage defines model for VarroaCountPage.
+type VarroaCountPage struct {
+	Items []VarroaCount `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
 }
 
 // VarroaMethod Counting method.
@@ -1931,6 +2043,87 @@ type UpdateInspectionParams struct {
 	IfMatch *IfMatch `json:"If-Match,omitempty"`
 }
 
+// ListTreatmentProductsParams defines parameters for ListTreatmentProducts.
+type ListTreatmentProductsParams struct {
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteTreatmentProductParams defines parameters for DeleteTreatmentProduct.
+type DeleteTreatmentProductParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateTreatmentProductParams defines parameters for UpdateTreatmentProduct.
+type UpdateTreatmentProductParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// ListTreatmentsParams defines parameters for ListTreatments.
+type ListTreatmentsParams struct {
+	// HiveId Only records of this hive.
+	HiveId *HiveFilter `form:"hiveId,omitempty" json:"hiveId,omitempty"`
+
+	// From Only records at or after this time. For treatments, compares the start.
+	From *From `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Only records before this time. For treatments, compares the start.
+	To *To `form:"to,omitempty" json:"to,omitempty"`
+
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteTreatmentParams defines parameters for DeleteTreatment.
+type DeleteTreatmentParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateTreatmentParams defines parameters for UpdateTreatment.
+type UpdateTreatmentParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// ListVarroaCountsParams defines parameters for ListVarroaCounts.
+type ListVarroaCountsParams struct {
+	// HiveId Only records of this hive.
+	HiveId *HiveFilter `form:"hiveId,omitempty" json:"hiveId,omitempty"`
+
+	// From Only records at or after this time. For treatments, compares the start.
+	From *From `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Only records before this time. For treatments, compares the start.
+	To *To `form:"to,omitempty" json:"to,omitempty"`
+
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteVarroaCountParams defines parameters for DeleteVarroaCount.
+type DeleteVarroaCountParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateVarroaCountParams defines parameters for UpdateVarroaCount.
+type UpdateVarroaCountParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
 // LoginCallbackParams defines parameters for LoginCallback.
 type LoginCallbackParams struct {
 	// Code Authorization code.
@@ -1984,6 +2177,24 @@ type CreateInvitationJSONRequestBody = InvitationCreate
 
 // UpdateMemberJSONRequestBody defines body for UpdateMember for application/json ContentType.
 type UpdateMemberJSONRequestBody = MemberInput
+
+// CreateTreatmentProductJSONRequestBody defines body for CreateTreatmentProduct for application/json ContentType.
+type CreateTreatmentProductJSONRequestBody = TreatmentProductCreate
+
+// UpdateTreatmentProductJSONRequestBody defines body for UpdateTreatmentProduct for application/json ContentType.
+type UpdateTreatmentProductJSONRequestBody = TreatmentProductInput
+
+// CreateTreatmentJSONRequestBody defines body for CreateTreatment for application/json ContentType.
+type CreateTreatmentJSONRequestBody = TreatmentCreate
+
+// UpdateTreatmentJSONRequestBody defines body for UpdateTreatment for application/json ContentType.
+type UpdateTreatmentJSONRequestBody = TreatmentInput
+
+// CreateVarroaCountJSONRequestBody defines body for CreateVarroaCount for application/json ContentType.
+type CreateVarroaCountJSONRequestBody = VarroaCountCreate
+
+// UpdateVarroaCountJSONRequestBody defines body for UpdateVarroaCount for application/json ContentType.
+type UpdateVarroaCountJSONRequestBody = VarroaCountInput
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -2080,6 +2291,54 @@ type ServerInterface interface {
 	// UpdateMember Change the role of a member
 	// (PUT /api/v1/tenants/{tenantId}/members/{userId})
 	UpdateMember(w http.ResponseWriter, r *http.Request, tenantId TenantId, userId UserId)
+	// ListTreatmentProducts List treatment products
+	// (GET /api/v1/tenants/{tenantId}/treatment-products)
+	ListTreatmentProducts(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListTreatmentProductsParams)
+	// CreateTreatmentProduct Create a treatment product
+	// (POST /api/v1/tenants/{tenantId}/treatment-products)
+	CreateTreatmentProduct(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteTreatmentProduct Delete a treatment product
+	// (DELETE /api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId})
+	DeleteTreatmentProduct(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentProductId TreatmentProductId, params DeleteTreatmentProductParams)
+	// GetTreatmentProduct Get a treatment product
+	// (GET /api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId})
+	GetTreatmentProduct(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentProductId TreatmentProductId)
+	// UpdateTreatmentProduct Replace a treatment product
+	// (PUT /api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId})
+	UpdateTreatmentProduct(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentProductId TreatmentProductId, params UpdateTreatmentProductParams)
+	// ListTreatments List treatments
+	// (GET /api/v1/tenants/{tenantId}/treatments)
+	ListTreatments(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListTreatmentsParams)
+	// CreateTreatment Create a treatment
+	// (POST /api/v1/tenants/{tenantId}/treatments)
+	CreateTreatment(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteTreatment Delete a treatment
+	// (DELETE /api/v1/tenants/{tenantId}/treatments/{treatmentId})
+	DeleteTreatment(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentId TreatmentId, params DeleteTreatmentParams)
+	// GetTreatment Get a treatment
+	// (GET /api/v1/tenants/{tenantId}/treatments/{treatmentId})
+	GetTreatment(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentId TreatmentId)
+	// UpdateTreatment Replace a treatment
+	// (PUT /api/v1/tenants/{tenantId}/treatments/{treatmentId})
+	UpdateTreatment(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentId TreatmentId, params UpdateTreatmentParams)
+	// GetTreatmentEvaluation Varroa counts before, during and after a treatment
+	// (GET /api/v1/tenants/{tenantId}/treatments/{treatmentId}/evaluation)
+	GetTreatmentEvaluation(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentId TreatmentId)
+	// ListVarroaCounts List varroa counts
+	// (GET /api/v1/tenants/{tenantId}/varroa-counts)
+	ListVarroaCounts(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListVarroaCountsParams)
+	// CreateVarroaCount Create a varroa count
+	// (POST /api/v1/tenants/{tenantId}/varroa-counts)
+	CreateVarroaCount(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteVarroaCount Delete a varroa count
+	// (DELETE /api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId})
+	DeleteVarroaCount(w http.ResponseWriter, r *http.Request, tenantId TenantId, varroaCountId VarroaCountId, params DeleteVarroaCountParams)
+	// GetVarroaCount Get a varroa count
+	// (GET /api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId})
+	GetVarroaCount(w http.ResponseWriter, r *http.Request, tenantId TenantId, varroaCountId VarroaCountId)
+	// UpdateVarroaCount Replace a varroa count
+	// (PUT /api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId})
+	UpdateVarroaCount(w http.ResponseWriter, r *http.Request, tenantId TenantId, varroaCountId VarroaCountId, params UpdateVarroaCountParams)
 	// LoginCallback Finish the OIDC login
 	// (GET /auth/callback)
 	LoginCallback(w http.ResponseWriter, r *http.Request, params LoginCallbackParams)
@@ -3350,6 +3609,821 @@ func (siw *ServerInterfaceWrapper) UpdateMember(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// ListTreatmentProducts operation middleware
+func (siw *ServerInterfaceWrapper) ListTreatmentProducts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTreatmentProductsParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListTreatmentProducts(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateTreatmentProduct operation middleware
+func (siw *ServerInterfaceWrapper) CreateTreatmentProduct(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateTreatmentProduct(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteTreatmentProduct operation middleware
+func (siw *ServerInterfaceWrapper) DeleteTreatmentProduct(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "treatmentProductId" -------------
+	var treatmentProductId TreatmentProductId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "treatmentProductId", r.PathValue("treatmentProductId"), &treatmentProductId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treatmentProductId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteTreatmentProductParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteTreatmentProduct(w, r, tenantId, treatmentProductId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetTreatmentProduct operation middleware
+func (siw *ServerInterfaceWrapper) GetTreatmentProduct(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "treatmentProductId" -------------
+	var treatmentProductId TreatmentProductId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "treatmentProductId", r.PathValue("treatmentProductId"), &treatmentProductId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treatmentProductId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTreatmentProduct(w, r, tenantId, treatmentProductId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateTreatmentProduct operation middleware
+func (siw *ServerInterfaceWrapper) UpdateTreatmentProduct(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "treatmentProductId" -------------
+	var treatmentProductId TreatmentProductId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "treatmentProductId", r.PathValue("treatmentProductId"), &treatmentProductId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treatmentProductId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateTreatmentProductParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateTreatmentProduct(w, r, tenantId, treatmentProductId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListTreatments operation middleware
+func (siw *ServerInterfaceWrapper) ListTreatments(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTreatmentsParams
+
+	// ------------- Optional query parameter "hiveId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "hiveId", r.URL.Query(), &params.HiveId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "hiveId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListTreatments(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateTreatment operation middleware
+func (siw *ServerInterfaceWrapper) CreateTreatment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateTreatment(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteTreatment operation middleware
+func (siw *ServerInterfaceWrapper) DeleteTreatment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "treatmentId" -------------
+	var treatmentId TreatmentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "treatmentId", r.PathValue("treatmentId"), &treatmentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treatmentId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteTreatmentParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteTreatment(w, r, tenantId, treatmentId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetTreatment operation middleware
+func (siw *ServerInterfaceWrapper) GetTreatment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "treatmentId" -------------
+	var treatmentId TreatmentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "treatmentId", r.PathValue("treatmentId"), &treatmentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treatmentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTreatment(w, r, tenantId, treatmentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateTreatment operation middleware
+func (siw *ServerInterfaceWrapper) UpdateTreatment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "treatmentId" -------------
+	var treatmentId TreatmentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "treatmentId", r.PathValue("treatmentId"), &treatmentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treatmentId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateTreatmentParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateTreatment(w, r, tenantId, treatmentId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetTreatmentEvaluation operation middleware
+func (siw *ServerInterfaceWrapper) GetTreatmentEvaluation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "treatmentId" -------------
+	var treatmentId TreatmentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "treatmentId", r.PathValue("treatmentId"), &treatmentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "treatmentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTreatmentEvaluation(w, r, tenantId, treatmentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListVarroaCounts operation middleware
+func (siw *ServerInterfaceWrapper) ListVarroaCounts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListVarroaCountsParams
+
+	// ------------- Optional query parameter "hiveId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "hiveId", r.URL.Query(), &params.HiveId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "hiveId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListVarroaCounts(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateVarroaCount operation middleware
+func (siw *ServerInterfaceWrapper) CreateVarroaCount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateVarroaCount(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteVarroaCount operation middleware
+func (siw *ServerInterfaceWrapper) DeleteVarroaCount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "varroaCountId" -------------
+	var varroaCountId VarroaCountId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "varroaCountId", r.PathValue("varroaCountId"), &varroaCountId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "varroaCountId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteVarroaCountParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteVarroaCount(w, r, tenantId, varroaCountId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetVarroaCount operation middleware
+func (siw *ServerInterfaceWrapper) GetVarroaCount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "varroaCountId" -------------
+	var varroaCountId VarroaCountId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "varroaCountId", r.PathValue("varroaCountId"), &varroaCountId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "varroaCountId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetVarroaCount(w, r, tenantId, varroaCountId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateVarroaCount operation middleware
+func (siw *ServerInterfaceWrapper) UpdateVarroaCount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "varroaCountId" -------------
+	var varroaCountId VarroaCountId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "varroaCountId", r.PathValue("varroaCountId"), &varroaCountId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "varroaCountId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateVarroaCountParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateVarroaCount(w, r, tenantId, varroaCountId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // LoginCallback operation middleware
 func (siw *ServerInterfaceWrapper) LoginCallback(w http.ResponseWriter, r *http.Request) {
 
@@ -3639,6 +4713,22 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections/{inspectionId}", wrapper.DeleteInspection)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections/{inspectionId}", wrapper.GetInspection)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections/{inspectionId}", wrapper.UpdateInspection)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/varroa-counts", wrapper.ListVarroaCounts)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/varroa-counts", wrapper.CreateVarroaCount)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId}", wrapper.DeleteVarroaCount)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId}", wrapper.GetVarroaCount)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId}", wrapper.UpdateVarroaCount)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatment-products", wrapper.ListTreatmentProducts)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatment-products", wrapper.CreateTreatmentProduct)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId}", wrapper.DeleteTreatmentProduct)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId}", wrapper.GetTreatmentProduct)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId}", wrapper.UpdateTreatmentProduct)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatments", wrapper.ListTreatments)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatments", wrapper.CreateTreatment)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatments/{treatmentId}", wrapper.DeleteTreatment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatments/{treatmentId}", wrapper.GetTreatment)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatments/{treatmentId}", wrapper.UpdateTreatment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatments/{treatmentId}/evaluation", wrapper.GetTreatmentEvaluation)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/changes", wrapper.ListChanges)
 
 	return m
@@ -6705,6 +7795,1799 @@ func (response UpdateMember422ApplicationProblemPlusJSONResponse) VisitUpdateMem
 	return err
 }
 
+type ListTreatmentProductsRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListTreatmentProductsParams
+}
+
+type ListTreatmentProductsResponseObject interface {
+	VisitListTreatmentProductsResponse(w http.ResponseWriter) error
+}
+
+type ListTreatmentProducts200JSONResponse TreatmentProductPage
+
+func (response ListTreatmentProducts200JSONResponse) VisitListTreatmentProductsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTreatmentProducts400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTreatmentProducts400ApplicationProblemPlusJSONResponse) VisitListTreatmentProductsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTreatmentProducts401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTreatmentProducts401ApplicationProblemPlusJSONResponse) VisitListTreatmentProductsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTreatmentProducts404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTreatmentProducts404ApplicationProblemPlusJSONResponse) VisitListTreatmentProductsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatmentProductRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateTreatmentProductJSONRequestBody
+}
+
+type CreateTreatmentProductResponseObject interface {
+	VisitCreateTreatmentProductResponse(w http.ResponseWriter) error
+}
+
+type CreateTreatmentProduct200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateTreatmentProduct200JSONResponse struct {
+	Body    TreatmentProduct
+	Headers CreateTreatmentProduct200ResponseHeaders
+}
+
+func (response CreateTreatmentProduct200JSONResponse) VisitCreateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatmentProduct201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateTreatmentProduct201JSONResponse struct {
+	Body    TreatmentProduct
+	Headers CreateTreatmentProduct201ResponseHeaders
+}
+
+func (response CreateTreatmentProduct201JSONResponse) VisitCreateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatmentProduct400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatmentProduct400ApplicationProblemPlusJSONResponse) VisitCreateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatmentProduct401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatmentProduct401ApplicationProblemPlusJSONResponse) VisitCreateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatmentProduct403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatmentProduct403ApplicationProblemPlusJSONResponse) VisitCreateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatmentProduct404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatmentProduct404ApplicationProblemPlusJSONResponse) VisitCreateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatmentProduct409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatmentProduct409ApplicationProblemPlusJSONResponse) VisitCreateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatmentProduct422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatmentProduct422ApplicationProblemPlusJSONResponse) VisitCreateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatmentProductRequestObject struct {
+	TenantId           TenantId           `json:"tenantId"`
+	TreatmentProductId TreatmentProductId `json:"treatmentProductId"`
+	Params             DeleteTreatmentProductParams
+}
+
+type DeleteTreatmentProductResponseObject interface {
+	VisitDeleteTreatmentProductResponse(w http.ResponseWriter) error
+}
+
+type DeleteTreatmentProduct204Response struct {
+}
+
+func (response DeleteTreatmentProduct204Response) VisitDeleteTreatmentProductResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTreatmentProduct401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatmentProduct401ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatmentProduct403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatmentProduct403ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatmentProduct404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatmentProduct404ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatmentProduct409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatmentProduct409ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatmentProduct412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatmentProduct412ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatmentProduct428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatmentProduct428ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTreatmentProductRequestObject struct {
+	TenantId           TenantId           `json:"tenantId"`
+	TreatmentProductId TreatmentProductId `json:"treatmentProductId"`
+}
+
+type GetTreatmentProductResponseObject interface {
+	VisitGetTreatmentProductResponse(w http.ResponseWriter) error
+}
+
+type GetTreatmentProduct200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetTreatmentProduct200JSONResponse struct {
+	Body    TreatmentProduct
+	Headers GetTreatmentProduct200ResponseHeaders
+}
+
+func (response GetTreatmentProduct200JSONResponse) VisitGetTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTreatmentProduct401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTreatmentProduct401ApplicationProblemPlusJSONResponse) VisitGetTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTreatmentProduct404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTreatmentProduct404ApplicationProblemPlusJSONResponse) VisitGetTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentProductRequestObject struct {
+	TenantId           TenantId           `json:"tenantId"`
+	TreatmentProductId TreatmentProductId `json:"treatmentProductId"`
+	Params             UpdateTreatmentProductParams
+	Body               *UpdateTreatmentProductJSONRequestBody
+}
+
+type UpdateTreatmentProductResponseObject interface {
+	VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error
+}
+
+type UpdateTreatmentProduct200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateTreatmentProduct200JSONResponse struct {
+	Body    TreatmentProduct
+	Headers UpdateTreatmentProduct200ResponseHeaders
+}
+
+func (response UpdateTreatmentProduct200JSONResponse) VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentProduct400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatmentProduct400ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentProduct401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatmentProduct401ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentProduct403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatmentProduct403ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentProduct404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatmentProduct404ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentProduct409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatmentProduct409ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentProduct412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatmentProduct412ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentProduct422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatmentProduct422ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentProduct428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatmentProduct428ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentProductResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTreatmentsRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListTreatmentsParams
+}
+
+type ListTreatmentsResponseObject interface {
+	VisitListTreatmentsResponse(w http.ResponseWriter) error
+}
+
+type ListTreatments200JSONResponse TreatmentPage
+
+func (response ListTreatments200JSONResponse) VisitListTreatmentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTreatments400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTreatments400ApplicationProblemPlusJSONResponse) VisitListTreatmentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTreatments401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTreatments401ApplicationProblemPlusJSONResponse) VisitListTreatmentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTreatments404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTreatments404ApplicationProblemPlusJSONResponse) VisitListTreatmentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatmentRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateTreatmentJSONRequestBody
+}
+
+type CreateTreatmentResponseObject interface {
+	VisitCreateTreatmentResponse(w http.ResponseWriter) error
+}
+
+type CreateTreatment200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateTreatment200JSONResponse struct {
+	Body    Treatment
+	Headers CreateTreatment200ResponseHeaders
+}
+
+func (response CreateTreatment200JSONResponse) VisitCreateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatment201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateTreatment201JSONResponse struct {
+	Body    Treatment
+	Headers CreateTreatment201ResponseHeaders
+}
+
+func (response CreateTreatment201JSONResponse) VisitCreateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatment400ApplicationProblemPlusJSONResponse) VisitCreateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatment401ApplicationProblemPlusJSONResponse) VisitCreateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatment403ApplicationProblemPlusJSONResponse) VisitCreateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatment404ApplicationProblemPlusJSONResponse) VisitCreateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatment409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatment409ApplicationProblemPlusJSONResponse) VisitCreateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTreatment422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTreatment422ApplicationProblemPlusJSONResponse) VisitCreateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatmentRequestObject struct {
+	TenantId    TenantId    `json:"tenantId"`
+	TreatmentId TreatmentId `json:"treatmentId"`
+	Params      DeleteTreatmentParams
+}
+
+type DeleteTreatmentResponseObject interface {
+	VisitDeleteTreatmentResponse(w http.ResponseWriter) error
+}
+
+type DeleteTreatment204Response struct {
+}
+
+func (response DeleteTreatment204Response) VisitDeleteTreatmentResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTreatment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatment401ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatment403ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatment404ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatment412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatment412ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTreatment428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTreatment428ApplicationProblemPlusJSONResponse) VisitDeleteTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTreatmentRequestObject struct {
+	TenantId    TenantId    `json:"tenantId"`
+	TreatmentId TreatmentId `json:"treatmentId"`
+}
+
+type GetTreatmentResponseObject interface {
+	VisitGetTreatmentResponse(w http.ResponseWriter) error
+}
+
+type GetTreatment200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetTreatment200JSONResponse struct {
+	Body    Treatment
+	Headers GetTreatment200ResponseHeaders
+}
+
+func (response GetTreatment200JSONResponse) VisitGetTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTreatment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTreatment401ApplicationProblemPlusJSONResponse) VisitGetTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTreatment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTreatment404ApplicationProblemPlusJSONResponse) VisitGetTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatmentRequestObject struct {
+	TenantId    TenantId    `json:"tenantId"`
+	TreatmentId TreatmentId `json:"treatmentId"`
+	Params      UpdateTreatmentParams
+	Body        *UpdateTreatmentJSONRequestBody
+}
+
+type UpdateTreatmentResponseObject interface {
+	VisitUpdateTreatmentResponse(w http.ResponseWriter) error
+}
+
+type UpdateTreatment200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateTreatment200JSONResponse struct {
+	Body    Treatment
+	Headers UpdateTreatment200ResponseHeaders
+}
+
+func (response UpdateTreatment200JSONResponse) VisitUpdateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatment400ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatment401ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatment403ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatment404ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatment409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatment409ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatment412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatment412ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatment422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatment422ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTreatment428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTreatment428ApplicationProblemPlusJSONResponse) VisitUpdateTreatmentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTreatmentEvaluationRequestObject struct {
+	TenantId    TenantId    `json:"tenantId"`
+	TreatmentId TreatmentId `json:"treatmentId"`
+}
+
+type GetTreatmentEvaluationResponseObject interface {
+	VisitGetTreatmentEvaluationResponse(w http.ResponseWriter) error
+}
+
+type GetTreatmentEvaluation200JSONResponse TreatmentEvaluation
+
+func (response GetTreatmentEvaluation200JSONResponse) VisitGetTreatmentEvaluationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTreatmentEvaluation401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTreatmentEvaluation401ApplicationProblemPlusJSONResponse) VisitGetTreatmentEvaluationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTreatmentEvaluation404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTreatmentEvaluation404ApplicationProblemPlusJSONResponse) VisitGetTreatmentEvaluationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListVarroaCountsRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListVarroaCountsParams
+}
+
+type ListVarroaCountsResponseObject interface {
+	VisitListVarroaCountsResponse(w http.ResponseWriter) error
+}
+
+type ListVarroaCounts200JSONResponse VarroaCountPage
+
+func (response ListVarroaCounts200JSONResponse) VisitListVarroaCountsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListVarroaCounts400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListVarroaCounts400ApplicationProblemPlusJSONResponse) VisitListVarroaCountsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListVarroaCounts401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListVarroaCounts401ApplicationProblemPlusJSONResponse) VisitListVarroaCountsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListVarroaCounts404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListVarroaCounts404ApplicationProblemPlusJSONResponse) VisitListVarroaCountsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateVarroaCountRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateVarroaCountJSONRequestBody
+}
+
+type CreateVarroaCountResponseObject interface {
+	VisitCreateVarroaCountResponse(w http.ResponseWriter) error
+}
+
+type CreateVarroaCount200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateVarroaCount200JSONResponse struct {
+	Body    VarroaCount
+	Headers CreateVarroaCount200ResponseHeaders
+}
+
+func (response CreateVarroaCount200JSONResponse) VisitCreateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateVarroaCount201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateVarroaCount201JSONResponse struct {
+	Body    VarroaCount
+	Headers CreateVarroaCount201ResponseHeaders
+}
+
+func (response CreateVarroaCount201JSONResponse) VisitCreateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateVarroaCount400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateVarroaCount400ApplicationProblemPlusJSONResponse) VisitCreateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateVarroaCount401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateVarroaCount401ApplicationProblemPlusJSONResponse) VisitCreateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateVarroaCount403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateVarroaCount403ApplicationProblemPlusJSONResponse) VisitCreateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateVarroaCount404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateVarroaCount404ApplicationProblemPlusJSONResponse) VisitCreateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateVarroaCount409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateVarroaCount409ApplicationProblemPlusJSONResponse) VisitCreateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateVarroaCount422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateVarroaCount422ApplicationProblemPlusJSONResponse) VisitCreateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteVarroaCountRequestObject struct {
+	TenantId      TenantId      `json:"tenantId"`
+	VarroaCountId VarroaCountId `json:"varroaCountId"`
+	Params        DeleteVarroaCountParams
+}
+
+type DeleteVarroaCountResponseObject interface {
+	VisitDeleteVarroaCountResponse(w http.ResponseWriter) error
+}
+
+type DeleteVarroaCount204Response struct {
+}
+
+func (response DeleteVarroaCount204Response) VisitDeleteVarroaCountResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteVarroaCount401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteVarroaCount401ApplicationProblemPlusJSONResponse) VisitDeleteVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteVarroaCount403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteVarroaCount403ApplicationProblemPlusJSONResponse) VisitDeleteVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteVarroaCount404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteVarroaCount404ApplicationProblemPlusJSONResponse) VisitDeleteVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteVarroaCount412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteVarroaCount412ApplicationProblemPlusJSONResponse) VisitDeleteVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteVarroaCount428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteVarroaCount428ApplicationProblemPlusJSONResponse) VisitDeleteVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetVarroaCountRequestObject struct {
+	TenantId      TenantId      `json:"tenantId"`
+	VarroaCountId VarroaCountId `json:"varroaCountId"`
+}
+
+type GetVarroaCountResponseObject interface {
+	VisitGetVarroaCountResponse(w http.ResponseWriter) error
+}
+
+type GetVarroaCount200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetVarroaCount200JSONResponse struct {
+	Body    VarroaCount
+	Headers GetVarroaCount200ResponseHeaders
+}
+
+func (response GetVarroaCount200JSONResponse) VisitGetVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetVarroaCount401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetVarroaCount401ApplicationProblemPlusJSONResponse) VisitGetVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetVarroaCount404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetVarroaCount404ApplicationProblemPlusJSONResponse) VisitGetVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateVarroaCountRequestObject struct {
+	TenantId      TenantId      `json:"tenantId"`
+	VarroaCountId VarroaCountId `json:"varroaCountId"`
+	Params        UpdateVarroaCountParams
+	Body          *UpdateVarroaCountJSONRequestBody
+}
+
+type UpdateVarroaCountResponseObject interface {
+	VisitUpdateVarroaCountResponse(w http.ResponseWriter) error
+}
+
+type UpdateVarroaCount200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateVarroaCount200JSONResponse struct {
+	Body    VarroaCount
+	Headers UpdateVarroaCount200ResponseHeaders
+}
+
+func (response UpdateVarroaCount200JSONResponse) VisitUpdateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateVarroaCount400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateVarroaCount400ApplicationProblemPlusJSONResponse) VisitUpdateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateVarroaCount401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateVarroaCount401ApplicationProblemPlusJSONResponse) VisitUpdateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateVarroaCount403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateVarroaCount403ApplicationProblemPlusJSONResponse) VisitUpdateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateVarroaCount404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateVarroaCount404ApplicationProblemPlusJSONResponse) VisitUpdateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateVarroaCount409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateVarroaCount409ApplicationProblemPlusJSONResponse) VisitUpdateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateVarroaCount412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateVarroaCount412ApplicationProblemPlusJSONResponse) VisitUpdateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateVarroaCount422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateVarroaCount422ApplicationProblemPlusJSONResponse) VisitUpdateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateVarroaCount428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateVarroaCount428ApplicationProblemPlusJSONResponse) VisitUpdateVarroaCountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type LoginCallbackRequestObject struct {
 	Params LoginCallbackParams
 }
@@ -6987,6 +9870,54 @@ type StrictServerInterface interface {
 	// UpdateMember Change the role of a member
 	// (PUT /api/v1/tenants/{tenantId}/members/{userId})
 	UpdateMember(ctx context.Context, request UpdateMemberRequestObject) (UpdateMemberResponseObject, error)
+	// ListTreatmentProducts List treatment products
+	// (GET /api/v1/tenants/{tenantId}/treatment-products)
+	ListTreatmentProducts(ctx context.Context, request ListTreatmentProductsRequestObject) (ListTreatmentProductsResponseObject, error)
+	// CreateTreatmentProduct Create a treatment product
+	// (POST /api/v1/tenants/{tenantId}/treatment-products)
+	CreateTreatmentProduct(ctx context.Context, request CreateTreatmentProductRequestObject) (CreateTreatmentProductResponseObject, error)
+	// DeleteTreatmentProduct Delete a treatment product
+	// (DELETE /api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId})
+	DeleteTreatmentProduct(ctx context.Context, request DeleteTreatmentProductRequestObject) (DeleteTreatmentProductResponseObject, error)
+	// GetTreatmentProduct Get a treatment product
+	// (GET /api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId})
+	GetTreatmentProduct(ctx context.Context, request GetTreatmentProductRequestObject) (GetTreatmentProductResponseObject, error)
+	// UpdateTreatmentProduct Replace a treatment product
+	// (PUT /api/v1/tenants/{tenantId}/treatment-products/{treatmentProductId})
+	UpdateTreatmentProduct(ctx context.Context, request UpdateTreatmentProductRequestObject) (UpdateTreatmentProductResponseObject, error)
+	// ListTreatments List treatments
+	// (GET /api/v1/tenants/{tenantId}/treatments)
+	ListTreatments(ctx context.Context, request ListTreatmentsRequestObject) (ListTreatmentsResponseObject, error)
+	// CreateTreatment Create a treatment
+	// (POST /api/v1/tenants/{tenantId}/treatments)
+	CreateTreatment(ctx context.Context, request CreateTreatmentRequestObject) (CreateTreatmentResponseObject, error)
+	// DeleteTreatment Delete a treatment
+	// (DELETE /api/v1/tenants/{tenantId}/treatments/{treatmentId})
+	DeleteTreatment(ctx context.Context, request DeleteTreatmentRequestObject) (DeleteTreatmentResponseObject, error)
+	// GetTreatment Get a treatment
+	// (GET /api/v1/tenants/{tenantId}/treatments/{treatmentId})
+	GetTreatment(ctx context.Context, request GetTreatmentRequestObject) (GetTreatmentResponseObject, error)
+	// UpdateTreatment Replace a treatment
+	// (PUT /api/v1/tenants/{tenantId}/treatments/{treatmentId})
+	UpdateTreatment(ctx context.Context, request UpdateTreatmentRequestObject) (UpdateTreatmentResponseObject, error)
+	// GetTreatmentEvaluation Varroa counts before, during and after a treatment
+	// (GET /api/v1/tenants/{tenantId}/treatments/{treatmentId}/evaluation)
+	GetTreatmentEvaluation(ctx context.Context, request GetTreatmentEvaluationRequestObject) (GetTreatmentEvaluationResponseObject, error)
+	// ListVarroaCounts List varroa counts
+	// (GET /api/v1/tenants/{tenantId}/varroa-counts)
+	ListVarroaCounts(ctx context.Context, request ListVarroaCountsRequestObject) (ListVarroaCountsResponseObject, error)
+	// CreateVarroaCount Create a varroa count
+	// (POST /api/v1/tenants/{tenantId}/varroa-counts)
+	CreateVarroaCount(ctx context.Context, request CreateVarroaCountRequestObject) (CreateVarroaCountResponseObject, error)
+	// DeleteVarroaCount Delete a varroa count
+	// (DELETE /api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId})
+	DeleteVarroaCount(ctx context.Context, request DeleteVarroaCountRequestObject) (DeleteVarroaCountResponseObject, error)
+	// GetVarroaCount Get a varroa count
+	// (GET /api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId})
+	GetVarroaCount(ctx context.Context, request GetVarroaCountRequestObject) (GetVarroaCountResponseObject, error)
+	// UpdateVarroaCount Replace a varroa count
+	// (PUT /api/v1/tenants/{tenantId}/varroa-counts/{varroaCountId})
+	UpdateVarroaCount(ctx context.Context, request UpdateVarroaCountRequestObject) (UpdateVarroaCountResponseObject, error)
 	// LoginCallback Finish the OIDC login
 	// (GET /auth/callback)
 	LoginCallback(ctx context.Context, request LoginCallbackRequestObject) (LoginCallbackResponseObject, error)
@@ -7955,6 +10886,483 @@ func (sh *strictHandler) UpdateMember(w http.ResponseWriter, r *http.Request, te
 	}
 }
 
+// ListTreatmentProducts operation middleware
+func (sh *strictHandler) ListTreatmentProducts(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListTreatmentProductsParams) {
+	var request ListTreatmentProductsRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListTreatmentProducts(ctx, request.(ListTreatmentProductsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTreatmentProducts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListTreatmentProductsResponseObject); ok {
+		if err := validResponse.VisitListTreatmentProductsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateTreatmentProduct operation middleware
+func (sh *strictHandler) CreateTreatmentProduct(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateTreatmentProductRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateTreatmentProductJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateTreatmentProduct(ctx, request.(CreateTreatmentProductRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTreatmentProduct")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateTreatmentProductResponseObject); ok {
+		if err := validResponse.VisitCreateTreatmentProductResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteTreatmentProduct operation middleware
+func (sh *strictHandler) DeleteTreatmentProduct(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentProductId TreatmentProductId, params DeleteTreatmentProductParams) {
+	var request DeleteTreatmentProductRequestObject
+
+	request.TenantId = tenantId
+	request.TreatmentProductId = treatmentProductId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteTreatmentProduct(ctx, request.(DeleteTreatmentProductRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTreatmentProduct")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteTreatmentProductResponseObject); ok {
+		if err := validResponse.VisitDeleteTreatmentProductResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetTreatmentProduct operation middleware
+func (sh *strictHandler) GetTreatmentProduct(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentProductId TreatmentProductId) {
+	var request GetTreatmentProductRequestObject
+
+	request.TenantId = tenantId
+	request.TreatmentProductId = treatmentProductId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetTreatmentProduct(ctx, request.(GetTreatmentProductRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTreatmentProduct")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTreatmentProductResponseObject); ok {
+		if err := validResponse.VisitGetTreatmentProductResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateTreatmentProduct operation middleware
+func (sh *strictHandler) UpdateTreatmentProduct(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentProductId TreatmentProductId, params UpdateTreatmentProductParams) {
+	var request UpdateTreatmentProductRequestObject
+
+	request.TenantId = tenantId
+	request.TreatmentProductId = treatmentProductId
+	request.Params = params
+
+	var body UpdateTreatmentProductJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateTreatmentProduct(ctx, request.(UpdateTreatmentProductRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTreatmentProduct")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateTreatmentProductResponseObject); ok {
+		if err := validResponse.VisitUpdateTreatmentProductResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListTreatments operation middleware
+func (sh *strictHandler) ListTreatments(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListTreatmentsParams) {
+	var request ListTreatmentsRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListTreatments(ctx, request.(ListTreatmentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTreatments")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListTreatmentsResponseObject); ok {
+		if err := validResponse.VisitListTreatmentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateTreatment operation middleware
+func (sh *strictHandler) CreateTreatment(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateTreatmentRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateTreatmentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateTreatment(ctx, request.(CreateTreatmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTreatment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateTreatmentResponseObject); ok {
+		if err := validResponse.VisitCreateTreatmentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteTreatment operation middleware
+func (sh *strictHandler) DeleteTreatment(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentId TreatmentId, params DeleteTreatmentParams) {
+	var request DeleteTreatmentRequestObject
+
+	request.TenantId = tenantId
+	request.TreatmentId = treatmentId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteTreatment(ctx, request.(DeleteTreatmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTreatment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteTreatmentResponseObject); ok {
+		if err := validResponse.VisitDeleteTreatmentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetTreatment operation middleware
+func (sh *strictHandler) GetTreatment(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentId TreatmentId) {
+	var request GetTreatmentRequestObject
+
+	request.TenantId = tenantId
+	request.TreatmentId = treatmentId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetTreatment(ctx, request.(GetTreatmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTreatment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTreatmentResponseObject); ok {
+		if err := validResponse.VisitGetTreatmentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateTreatment operation middleware
+func (sh *strictHandler) UpdateTreatment(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentId TreatmentId, params UpdateTreatmentParams) {
+	var request UpdateTreatmentRequestObject
+
+	request.TenantId = tenantId
+	request.TreatmentId = treatmentId
+	request.Params = params
+
+	var body UpdateTreatmentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateTreatment(ctx, request.(UpdateTreatmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTreatment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateTreatmentResponseObject); ok {
+		if err := validResponse.VisitUpdateTreatmentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetTreatmentEvaluation operation middleware
+func (sh *strictHandler) GetTreatmentEvaluation(w http.ResponseWriter, r *http.Request, tenantId TenantId, treatmentId TreatmentId) {
+	var request GetTreatmentEvaluationRequestObject
+
+	request.TenantId = tenantId
+	request.TreatmentId = treatmentId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetTreatmentEvaluation(ctx, request.(GetTreatmentEvaluationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTreatmentEvaluation")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTreatmentEvaluationResponseObject); ok {
+		if err := validResponse.VisitGetTreatmentEvaluationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListVarroaCounts operation middleware
+func (sh *strictHandler) ListVarroaCounts(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListVarroaCountsParams) {
+	var request ListVarroaCountsRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListVarroaCounts(ctx, request.(ListVarroaCountsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListVarroaCounts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListVarroaCountsResponseObject); ok {
+		if err := validResponse.VisitListVarroaCountsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateVarroaCount operation middleware
+func (sh *strictHandler) CreateVarroaCount(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateVarroaCountRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateVarroaCountJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateVarroaCount(ctx, request.(CreateVarroaCountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateVarroaCount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateVarroaCountResponseObject); ok {
+		if err := validResponse.VisitCreateVarroaCountResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteVarroaCount operation middleware
+func (sh *strictHandler) DeleteVarroaCount(w http.ResponseWriter, r *http.Request, tenantId TenantId, varroaCountId VarroaCountId, params DeleteVarroaCountParams) {
+	var request DeleteVarroaCountRequestObject
+
+	request.TenantId = tenantId
+	request.VarroaCountId = varroaCountId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteVarroaCount(ctx, request.(DeleteVarroaCountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteVarroaCount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteVarroaCountResponseObject); ok {
+		if err := validResponse.VisitDeleteVarroaCountResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetVarroaCount operation middleware
+func (sh *strictHandler) GetVarroaCount(w http.ResponseWriter, r *http.Request, tenantId TenantId, varroaCountId VarroaCountId) {
+	var request GetVarroaCountRequestObject
+
+	request.TenantId = tenantId
+	request.VarroaCountId = varroaCountId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetVarroaCount(ctx, request.(GetVarroaCountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetVarroaCount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetVarroaCountResponseObject); ok {
+		if err := validResponse.VisitGetVarroaCountResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateVarroaCount operation middleware
+func (sh *strictHandler) UpdateVarroaCount(w http.ResponseWriter, r *http.Request, tenantId TenantId, varroaCountId VarroaCountId, params UpdateVarroaCountParams) {
+	var request UpdateVarroaCountRequestObject
+
+	request.TenantId = tenantId
+	request.VarroaCountId = varroaCountId
+	request.Params = params
+
+	var body UpdateVarroaCountJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateVarroaCount(ctx, request.(UpdateVarroaCountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateVarroaCount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateVarroaCountResponseObject); ok {
+		if err := validResponse.VisitUpdateVarroaCountResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // LoginCallback operation middleware
 func (sh *strictHandler) LoginCallback(w http.ResponseWriter, r *http.Request, params LoginCallbackParams) {
 	var request LoginCallbackRequestObject
@@ -8084,168 +11492,183 @@ func (sh *strictHandler) GetReadiness(w http.ResponseWriter, r *http.Request) {
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"7L1tc9s4sij8V1B6TtVzTi4jO5mZPbOeD7cSJ9nx3WSSTZydujXJiWCyJWFNARwAtKNN+b/f6gZAghKo",
+	"F1uy45l8SiySQKPR6Df0y5dBrmaVkiCtGRx9GUyBF6Dpv89P+QT/LcDkWlRWKDk4GhzXWoO07AK0EUoy",
+	"NWZ2CkxDrnQxHGQDk09hxvFD+MxnVQmDo8GHwXcfBoNsYOcV/mmsFnIyuLq6ygYV13wG1s/5pBKn6hzk",
+	"SbE888mzMNmTNyfM4ms4n8BnFbfTQTaQfIbj83aUbKDh91poKAZHVtcQwzdWesbt4GhQ16JIQJchOFzP",
+	"VwPD6Z1+SNwAN4PjuNZG6WUoRhI+W/dwFOCpNFwIVRumwVRKGmhA+70GPW9hy92gMSTLM78AKIScrEbB",
+	"2L3Ug4NxM8TNkPBCq9kyFK9lOffUZxi3TGnGxxY0s1NhmBUzGLIXSjOrgdsZknnGkOS5BkPAG8u17cPR",
+	"GOdMgllwCw9x+CSsP3N9AcauRtvUvdSDtmkzxM3Q9rO4gBeitKDXII+gEoZNxUUvzeAzgmhbCNZgIp5y",
+	"AQ1hxpvg4GT8itt8ugwC8rgAROBo+P98yuUEmDDsjBsomJJD9quwU1VbJmzmCAf0BWimwdZaGvb94x+b",
+	"JTgu2i7iZPzQAbAde8wGJ9JUkCOwqxEomvd60CjigW6ITHkhLN8EpvBeL0zRQDeD6aWYCbsMzCv+Wczq",
+	"GZP17Aw0AuaJvY++SxonnruAMa9LOzh6dHiYDWZuwMHRD/SXkO6vRw1MQlqYgCag3kyVVatxVOErPeip",
+	"/Oc3w8w/algnTn/HV3qA+N1/fjMgTvkaCWJ5n/SwfLKD6c35uvnNeS8A5vzmEIDkco04sPROHxRhgBvC",
+	"odYIgTMYKw27EZ5WXUd0noa51mArvNaHsGiYG+IsjPRGq6LON4WLVe71dfC1o94MzPcG9GrQagO6B5ra",
+	"fXwzCP7JtVb8WNXr9u6CXmQ5vtkD0EVnrJvAdZUNgiZMJsZTXryF32swJC9yJS1I+i+vqlLkJI8OKq3O",
+	"Spj9r38ZBP1LNN1/aBgPjgb/30FrNx24p+bgjfvKTbooiUoEFAqm3eTDAer1So5Lkd8qJGFOwy6FnTL4",
+	"LIwVcsIKbjkB9ULpM1EUIG8TqlO0IVUJrFBgmFSW8bJUl8SICKq/KQm3DZCzkFALtEoxVRYEyYm84KUo",
+	"bhOY1xLQsJkhax4LKNHU0aRhISQE1Us1EfK95BdclPysvHVcvT55dows70IUoFnOJe7hGTANPJ+Cg/EX",
+	"ZV+oWt4q6n5Rlo1x0gwxGNgg7ikRGZtBUA1jGYzaG4pEWQgc5wUXJRS3fh5IJrNLbrw9UjAjZA4E6URc",
+	"gAw2yxLAbxt2ebsgB0OHOQsI0TwTxpBzAGWU5LWdKi3+DbdOBKWaIAaFbAihcSMhmP4s4TP4XCHuhiTU",
+	"/Oixc2pZtOHSYTyG3IoLz8eEU5BKdRmoSxj3hMuCHuUauFX6/zcs9z41fIzysNKqAm2FE1j0HhRP7KZK",
+	"VBY+eTrfQEBmA7des80Eoui82zdyyY19b7aD3SkAX9DUeglyYqeDo8fe2Ap/P0p8hrhbRyFv8R2nEITj",
+	"8duAIKdJ/SAx+rII+x+bWdXZvyC3g6usIYljegvn7+5dB7ULPH0mkDNpxj0RXnr/An1DDsWvE2Exrtbj",
+	"hAiFl+Xr8eDot9WzhQ8HV9kiHg3kGmz64PkjbA2U4yE7sR3hY7WACygYn3BBNu6y2hqvzc+zvKyPjTd4",
+	"8/W8Jf5Nq1mzbPQRy6ruzNOS1GazHZfCWTvXnM/9sETBvCg0GLNAYOT+SBx3K2xdQPewq/qMTlXjO/lr",
+	"7Dp5+Nd2JOemoZGUnGwy1KMfO2M9+jE12DUPiFQWzDLJvdAAzMJnslyiIR8dHh4erqMvAqXn0HA9f8Mn",
+	"CSYiLMy6/1m/vYOrZhKuNae/28uC5VU9OTMogbz7E/k2q/gE1p8YB1N6SY1ETzkdUNU3MGTvanwPdMbO",
+	"SHNA8aghB1FZUnIVfcJLZhSzU446G36Ip9wdcTxkJNjdXQSqxxk7q+2COa5hIox1OomQiLgSLDRc105h",
+	"tix7+Qwt0GXwnyl3r5IgzUCMKUokJWc7cUhI+cWNsATGU8LYf5bK/lfk48R1z6AQuZCwTKSJOYpa0zY9",
+	"4/MEwT/zT5lVzEzVZcD0MmqH8dH87i8/HCbR0bhId3TEsoEnlz4sPUebBPVmNWZVrfMpN5vhxXjSfLIF",
+	"Dwzf/NLDdJY+sLGutqC28hk0nmLQRkl2OVXMUxETi/hJT1BL5xoHifvw22BWDrLBZJDRKxWSvIA85ko9",
+	"J70l3iycCz946vQ/1UoV79yVwzFZL8vre8nnoA2d+LHmMzCMF3iUrUI1XMNMoejGOzhCwRkOyYy/52Ck",
+	"QIkxq2WwjrxmrcGbd1P0a1iFGlXpxX/3eNOIL2jqJzhzihQJLnKV0NtD9gtMOOn5Yhxg7BD+o8PDrlA6",
+	"PEwSfwEXgjtjjZsUj/x1Oqd1tyfbY6nxkYxFWXqGjZjMSJ/090qMSwafrebuKzat5QSPrpJ4CCq1dAbS",
+	"9FxofilXougZvuFB2x12xtvszHinG0PuAtqZLQAIn+wODLenPZPvZpKrxMF1h9UkNEFULATsQhMpAGVv",
+	"Yllv/TWEfyHydzhfHK5xo7mfuQEaFXwJBB+VsPlqfCREaix/Vb/5WD48ID2WeaU0pLgBIG9zTkDH8ZwX",
+	"sHH5MakuI4XtTKkSuKRBxcUW+4b39SnQ2jvkzcdqL7C31UjfgSzc4SIeCJ9tcJ1njJdGNWEeq9XVzN2j",
+	"bg4x3dqmgKWr0M3HoYvX1DiWb0F1GIOVHMOcbzOIOU+OsnAHtcWIC1+uHP0aw6bGi66ENh8xupNaHnNJ",
+	"wfEMLhwYv1fN1nePwAJEKXR2kBDxnIhlhL1s6LTljp3z0XKGlLbVGP/LxmOCy75/f/Ls4r+Zd22xM6dm",
+	"5DTGkJ2MmZoJa6HoxLm4tw1Tsmv59F4HLgHZ5ck9kK71KbofNvG8nOKbi5tMn5MDM4XHwOR37eMJYXSt",
+	"06Xzy7KsbezOLS3M8XbW5bQnNAtFgHdZ0wLZGaBLxjAXrbJ2k3Zk2IW9DqaLmeu6ovllwcn+mCoJczw8",
+	"qixBDrKBQiGZMGaW7aDzySAblOvtniYCbeyNH09C622gF+iLeK610ss7nKsiIeTfWRTkGZvxfCokPNTA",
+	"C/yFAY7C8KOMmRrdJIaNApSjpNwrwHJRphQJbtFAutRKTjI0CZ7LSSnMNC09lZDJ2MH/8+71L8w/RSPL",
+	"h3zRJQo5Ydb7jsLYmcNGA3ISl6htv7Pc1gm6eshG6nx05BxATi1fMI3QKsptOR9+kA/ZyBuEULhv5qxQ",
+	"TCqbBQuSlcjqbBRW5zQRNKmk1XOys+h4eGuUruMM42y0YNWN3IS1XDdlMFrd7mr6eMielJd8bvDKsqA5",
+	"ZVD7rbK8pDC2QM7qfJANmlmILNu/UuchKKG75nUh9rXldZ1flk6CF4VfB+MifnLq2c4C84psa1PhB0xp",
+	"ZurZDDSj7zZyKu2INV5yC/rY3Z++AZ2D7LtjEmPyFcyAm1pD0UFDwqN+eLhGxFyCmEzt3ydbS6c+vhoT",
+	"QDR8igvg9u6eYBEQR61Z0uhNZgCERIhSOR/3Ucw4qpLnEKLTFokOmToG3YVYpmWfL/nO7FbXP97V5r66",
+	"+pil/fvB2z1yU4Ctq9FwCaRwDu4ShJRujvuQvprDLdzbhVlEH2GuhpUtLJEi2cPdf65KJedDdkqBvnMj",
+	"cl6yM/U5BJ9YzfNzdyATbknCzPbIp6+Wkf809p1mxBUv2+BfBp/zsi5ADxseuNvpf8Yh2+n5mbqA1PTM",
+	"B66YLnlENgm7nIoSOo8ZyWGbMWFdQKphMKvs3MnsR4dBJahAO22AVnkuXCDSup3/O753lQ1moCdQnEir",
+	"+vIZPOwFclwfHGtrg9CN3MejjJF6eikMtDFuUKSYRO81f+qKQHsf8ZA9C67hKSctAa/Iail+rwE3Pee1",
+	"Cf5k5zzSUBsHwF3cjmaDhlGalCw3Vuk5Or4DkzWZz7dwF35KF/7Ki0KVTxVDTyjjdAwzvE1oVLYhO71U",
+	"9F8BJoQIOCThViEaaZBNHYxvAuBEG0KeuI8eLfstTFUKi8lLP6/VWRzHoIgv+oruPjaiDtNoxuvo2evQ",
+	"zTfO31ukQlR+nYKMOBnB5Sg5Y0aVFCxVCCiaY1uwWpZgzCL5cwqM2oj8VweHJ+JQ/Mo7pNSnOvzdn/nu",
+	"Mr27RigZFkoHKi+h7mjYVfPeIBv452nNWlzALq7y+xyxt3yRH1FNymC1zR2lF3gRytzGDwL3xO1SZUGW",
+	"Hu+xSpzw2eW94TQWPju5N/x2dXcP7s9o2zeGwBlw9/3yLrpu2bWV1A4d6cLtj3vTvtfM2+NUOIvCD9ax",
+	"2USowlU2yHlVQUHPtsAlt3T4lo0fchYiI3DjhmAC1AvYITKb7/GEGwsVZeIeDn/4iVTeYL5zY8AYH0if",
+	"q9nZMS9n0kel3BC4n9Uly3k5Kx3TOgMwKL3nQYrgdD8hgIZew+yVawJeaCWBcHpc2/47TnrNociFv9eW",
+	"qdqmLzdhMjE73SEc8LoLnIC0JexoXwjjbsTro3xvnjJxAb9GrqCFwFz0TzLny4mzvBHwc1GqieYzM2RP",
+	"uRHGiT5jxYwQQdEczFilwbTSGtdFw/V6sFb5rKaRVrFW61rWQNrL7y1j2XdjJKkK5O4ZEY56MzZExvs7",
+	"SGVExNuWTyH4OZZPr7Har/7GSzt2ynsY8bqrMpdcz46hLNfq5+/aNzvfvXUyvZ+/0assx3fZJZAZ3mgB",
+	"yyiyMKtAc1trOE5gurZGFMCit3CxBUw08vFjKI1wdszymUn4djkCuBC4+Gh9YHPjzI3PyceVGsouLKTr",
+	"h5fswU5qCyMsL+saSTww89d3zevul+un49wsRybM3k2SeWLX4KI3NWbz5V0b7g7IKTBfJQBzGYFmKqrN",
+	"6fBV802KDk1dYRDxTMh+ltBkJuZc+lgLn41o0lwBX14HFuaELyGFPuwAlXXWnMZTCK3u4upfSsjtqHrz",
+	"vbz5Ej2lNkD2r6zHirg24a0guIZQbjBb5utBrI2ncm8tQuc/XnEuXl9K0Ds8w8lzmZrYRd/t2nalUfuu",
+	"+HwSarj0XXs7Z6b88Q9/SVwIoppj6llQd0mDLZiYebGyfmDx74Sz6+ncQld8C2n/8n3/gJEXwmx3gUdo",
+	"aq/vVt/IubHT13ERvpclIa+CiFxQfVOaL9HhymIS3nppqulsa8fQFKcbBJXRol43b1MU5jnIzZnfAgLb",
+	"idt19h6J1zGUXVSgU7stbdSLiMYl66KynQHXCWlsIho/5T6yqYleTLpqI3JZKdboBLApx+oyIFldlYoX",
+	"UMRAVSAp7i4bhKfpGZtLl6NVF/Xrb0uEzGHFfQdZqlxrcXHt2wneVv5zsyW31qesL6csUbiXkOzti2P2",
+	"1+9/+G/mQEhkh+8gjszyySchP9UGtoske47+cemSw0KKu8pdNnueDsam+RMm8UkcOWY2voWLIuxSelfP",
+	"pcXPp6dvwvUUomI4SDFPK2yZQu1UaUthP77sY2/U4kLQ7duTtkQjbTvDF9cbHNaxCAdOdN9FO5+iKhd5",
+	"vmsZSqNGLtjo72W9QBYrbhTNFOjaMCPfnga6uKPLRPzbFbbgl3yLFPiVPi6cbgq8iJxJZhquevCM8ab+",
+	"4FrGIaSlS8DtdN4Z1+fonNBx+OnlVFh8ew54C0riHKdEq10OssFZWcPgY89gbaZj59Z+jx4oLSYp6+Wp",
+	"BihAZ6wUrkSNukSfUlsPdH2+pK2LM6XSS/oh9cUceMKe/7/A6Z5tiimx7eTOJfi4G9X2eOP7FO9rSuCv",
+	"17PUdVm2nqWVUXffd/2Xs7q0oioBT+/h8IeEo6YNol8AzFUHMlOuXWQ/L0sUu+cAFfpWo/qHu60yssDs",
+	"0JI9ebbZmdpMZtdVsS2A/pObAuiL7KSEFqLAhCtEuAA996lZLuqLyotSNBhyG3cXLCT7vVZ9On2CKJcc",
+	"MQGe2AcT46dbwKRFQkpWRJkSaxTLVTqk5ZOQJbOpRvnJR1PEv7UpMm1UqE+QCfkxSZb4VqUENf5KG0Ms",
+	"vq2uGBZxIeCS3ARQCKt00MKTM3TC25bEnbtAfwOaAhMWqoZm6UtnKmUwFtbd60MITIuZ1poKo4hoYQUv",
+	"3Yj919soc90ePgxsgMLkVt86H66YkdZpegMzdjfjIvl3pl9EQIq+OzGpyyY7L/O65DaOFjG4xxQSgqyz",
+	"peUEzxz3IP7EgdXEHZa1ocHiYJW0zln2IDaM6J63I/q/V4y4WWBYnF2xiPQyYNsvtxkzie/O5clCDURl",
+	"LOPFBZeo7hmLViEFfgxZz3VROKpSSXI51xVOrypiM+4iPXlcfeX6neq/WMO21X6bv5ZvPueVq/F1wcsa",
+	"KMjSBWCmeNFCJsQqNTbnWs/xJIV6uQ5pVjENJUqh5sEmMm2TLLpTPgmeDlpLgiwLkFaMBZXB5tEhIvh+",
+	"eXFMiHj74uQZE82rLvC0rirQD3OEewqfeQG5mPGyiQ43UHHNrdJm69jUtPnkVpAi2bDMXvnncdoQ4zhH",
+	"YUcO5jFhd8ZlzcseSjTneyBFc96hxfBnIonaspEjq1HGRsEpMaIIRxB2SnV3aksH70zZ6TJR9mdAuPz+",
+	"pn4yKjr8zIdprCXAUICn6K2N5gK949Hx4G9uFBY1vJZLyuI1komus7xdJUAGH8SNTgANkiT95haht+jX",
+	"kvPjUoZL094CQKstvq/iKvSaNcGqqZKL3/2QLkmEGHGFk/rqEr0ej0WOUr1buknRNb4vm796nhWlDFdf",
+	"z7qN77vWuSZySH1+Pku6CukuCQp0N7oqXdpYRh90jtNm10d+idF8/WtcX9Zu9xS+Bbn+Iemwt8qd25Jd",
+	"BH6Em807D/poS1bsXMqHkfsuLl3F2ffSpg7cyPtgR85YGLmXscLbaMhCKh5JWM5yJa2QtapNRPHCMF1L",
+	"6V1pST699kaz1w/8ElEflfzNmsB9NJuUZqMWpluE1xupKYhfCN0F+bqzLF+j6j4+/TGmr70FWC/SWWfW",
+	"56g399Rw/GdUxt80t96UsEDpV6oswFjH6xN65diXFbh5HZds4NpW7Gq0otbe67vzGjMe0GaOzONhJWvp",
+	"zTbNVa0Npd8oCaHhBLI3Jd0mpNT5hoJN6kaPqiTQ922lg5ERclLCiKy57sl825uNt+kVXlwmdF0qXcvE",
+	"ErksWCihrQkFsmAOx8g28umCPDcW82/OBUZgzoT3xsa1K9d5wvYVVj0DO1XFxoWSXrnXd5iQ2d/k5DTV",
+	"2mTtgnxo6xPb03lmkdv/xGa1oerN7WbGbJctGIeB6oXxmypkp6fYZhbGRv6QsP7GKwIWtJBcCy57UnPx",
+	"xODieG6Zu0Y3UaM+fP0MSTQeKUNHGJfzjVRN9Jdgnhcv06fi1+Y5q0ALRQe14HMzZIc+TzmkvTXFYjet",
+	"39oXAlxFHW2898VTddZlP50DvbSWlSzxVXNMllNZFqjC1y3tuP55pbQw3N9RWC3y89KxY1NpPnf/BXot",
+	"vIQ4d+7H3gpDbVW0XWi4q2qh3ZWSG8q97U3X9ROkVBH/aP960HoY+oxKynZ9V58Zy32A0drqvP6m6PkK",
+	"yfaunkyoPkpHi/f1gC5boba1DPNz/7o1D2n8vBXPz9GNXwIfl2B3wFS+vnLtfXhK7d0mh2enzGFF/cW7",
+	"4hFpZ3rQIY9It3Sl30caKvJS+V9DiyN8apjCqoOusEOsHxxRaqKJxTyr0QaOk2iagnE0KRllbiaKmwpj",
+	"JZn4e5MKdN+fB3JTl14K57HlsWuWHI3d54DQYOpyi5ndkG/dV+sjjP3wabs4Am9vEmEZBQsz9yUfQ4oT",
+	"/dJ41/B5oF9DGf9RBQ1qCVOWzKlMWLguh8qy0UxY+FRoVa0qo9G5Wj88XBtBQLZ7Wjk/FbOosAN26qNW",
+	"kB04gqHV1qgXqthR2N7ebSi3j60BRWbgqm2jF5hH2Rps77PdgUPzO8v1qpotZ4r75mFCGqDYiy6RbUBR",
+	"7JU3xXxb0FFDL6NrhkU3RkJjETi0x6S4htPtQn6ucQDdsujsUOJykApCiUaiQ1ks3podpHyuCdeftCpR",
+	"KPEyV1NVfrrkZkq4fZyUdR2G3NcYFh+athI3OfhqKVx3FtcNFkPLl11NS40ncKc/VaA/FXw+yKK/Hx0e",
+	"fiKmmQKyiT1Ym7+6gHD3YW99VvT3Ql5rYefvkCya6+6eJm9tu7hQONmzcF5VQ/ZU1dJVoJFxK18iOJz1",
+	"DLgG3cI8tZZyBQ2YdHAhXt37yszUW7FUE9F2ac6VOhfQ9kv1IZ6gP4UBW6quxN9h7triCTlW6ZUhRwix",
+	"Wol40Q/yg3zw4EmegzHDBw/YW+AFPncrpeahTIfabTY083QhdkNGElrISeaiI/FDdIxQoev0hO1gLjpv",
+	"yF6H6yjDMAQaCvbBpakxJcv5h0H4wt8qUvwlfLYgERts9PlhII2HCNqI4v89rJ5rO5jVmAHPp9H1F/P9",
+	"YuND4JDM3Da4YD7fM55QQS6sXM0giitzldoE7qLDZsDK8MED5nQS47I/p0r5cJ6TZ+w/XbXu/0IwKvcB",
+	"XoG4DFFfEX/hdJ48a7rS2ym0LV4dbjNmFBPOYcbH4CKIsEKah8rvEEI1evP+dBQi9F3E2aUWlFviMzV+",
+	"Ylw2pfmaVk30DCfISyT7YshGoTPkKOBGWu7PT2h/iNGysSRKNdl/9JiKAdJnLm+P8RLVyDmD32temjj1",
+	"LqzXTltMmTrPAVCvuoC2qq8qCz/9Stw88wQ7fPCAhf8z3nSrcPM1Uwzjd/wz6lzg3jdMWONStUx7RNpX",
+	"mz11uW7tNMhhGoQc/tXD9rqDfDqkPhg8xFTxKCStqfAuMWqZjWRdliM/0ksuJzWKtAcP2Cl8tqSrNj2U",
+	"6fNQMbqhW6u5NCWSZJth5Cp0Ifd3EwcugpqlZyL+XPGcdFwu5+z96TFT47FBZ8LbZs7aAD5B9leKHKSB",
+	"Nk5h8KTi+RTY4+EhMntdeu5qjg4OLi8vh5weD5WeHPhvzcHLk+Pnv7x7/hC/acNsBk8DF8XeoFGk9dHg",
+	"cPjIvaoqkLwSg6PBd8PD4XeDjBpXk+g44JU4uHh0wIuZkAc+eRsfTFKtC9/VOA+9Sxxs6CIbHc9BrXhA",
+	"ydkvhbGnfiicS/MZWIoR7bFy2lcOvApzla1986WYiWCSRb2yHx8ermjTul171ujuP9Gh9QkpUWRIhKT3",
+	"q2zw/eGjvmEbOA86TWXpo+/Wf9Q2uY71AEJqI5F/+4gI8ZleeGktDKnGAcTQH+LoN7dVTaAFKhsL8mZw",
+	"FCfcU111swlRkBjzQhYzKKVy8s27PHzRdQqt8R3CSjXBA9tDTs5WPm0SwN0JfKqK+Y432k0U+q/Hzduv",
+	"lojs0Y7nTnYndjj0qpunrsP1hBK1i78tgswG3z9+vP6L0Id8cwJ2e9IEIBN7dtRDoigKyroBaV9laUZ4",
+	"8MX956S4OqA5HoqmvgDRwXa8zUd3FcS0Nj1MUQn3DGV7rrSGHCUjNUNg5NNjPjas5wS5SLbXHkv7OEDp",
+	"4gu3fJLa+VOnqX16X07U4ffrv2j609MHf13/wbGS41Lkdo9n1pEb6ai7O5gz6FVLfvUacWPtZnR2ou74",
+	"Ta/80Dq9FIZUyUZh7bZCXz5HfwP7yjnl96RrvIK+BvXB1qiNLwN+Dfq76vDUaEBiqAnloLZTkNYvZfAx",
+	"3oll5hjtzBLWIrm9Vy2tD3vBr3H9c7vVKewg+m9gIyKM0OtBTtK/z/G7ym4kXVLBV63rYZm+31PK5S0o",
+	"Wf5WYhPJcFsk4tNNu6Tyx5EKWzP5hn7fOi9KzEh9QNCGtOz4/2rmgU8eEmPuNzxXUS6aOKENv7kpn9m0",
+	"SWho+r8YOblsJJZlK5fM8OsllO1MynZJ21FCtnuVOaINsjwN5BpcbHUI9MSHzvNNv7rFL1OS01qb3d0P",
+	"FwzD342K3J29SFHs8R9UOd6vfRppn/vhjQdfwjWPV7ica3U7XunaWXYovENo36c6xFyo84Yc7jXncku5",
+	"wV5dn3utd2c+aXbXhWysJoqmq3VS7fYi0b10rz2wtIr5eg9sQEmG94+Sz+CW2df1bQTnoW03q7HA/E9k",
+	"oLnevns0F5RJkFEjD13hlD1JQ67n28jCXdNWmq6691nC4IVWc2mHd5NNMFTsl4xUjqZTCzLhKfDC18h4",
+	"7us8pADzrx3QOwTWjkV/z3IbiX8DSL+50a5lYbXqQ1OfaFsG4EsBXW0mMw6+hOIIK5WIt+1dbZPCOCXv",
+	"GIxBm9A8142VMSGxGZ5wLX/oijhUvWRT1xFthS7ilr0d9zoZ0818SvgkdBg3VUEZm+EUu5UXwz8WJT7a",
+	"gBLfIHOThaBuR1yUfjmPf9zu0xCYt0DRDtc7oeis16kYyaRbFw6nDd3fkGHegTPyJrtyc0VjIyWYeFPs",
+	"w0z5KXfCNfalzdyJh3M1vQYP507o9k8s6G/CXrfREXbHjoMLd/8ahtN3zcpbOhfSlZOFmTUBYRifEi65",
+	"QiwlGXZnc/p3yJ6MLehLrguTMQNNw3tj2aiNex650LccUE8hl59EjuWDHF0k13OeT/0cGAMLXJugsvg2",
+	"2BRjOWSNCZBz6ZSeJlAWAyddoW3DlGScvtQB0qoq54w7+BGvFNdHE7hlN8UTFbZWphg07ro8InyN3vUo",
+	"ZKU1n6HSpTDqz7k5c4piwzckocSF5tWSIr39kjNWCJNz7R+6KXNVzT1k1HeYT7iQUcCdmy/tZz/2e3yv",
+	"fQphET28EgmqoZmv2IuA7GgDwP6mJCwaHW5xjIq8t0fJzGU+1UpGScaeUbxbeLIvR8RqBuPrrN4s8Gaz",
+	"KQ6++P95M2l/Gs+LMM9a2Hxx2X0uP0xx8MX/b+/L/znMsx42cdERLsvM6Wd6Y4n8EgkiNFYQOdHVUKse",
+	"CXz39xpIXvqY3bg9QsNo1iR2XWUrAGi9S646ad/ETfn8zfhb3DH7KrtfvLlpQ73S20vou6eu3qmn0q/O",
+	"z/uzq4u9D7sIh74bHy8t6s/i4e1b7Df/7p37d1lbdX4PphcNcPDFJaqu9Ou+UNpTvmlSAs/mbCYMNob6",
+	"iZJWXDYSdZqhqujcN8lnaGUM2bJruKlpgNH+bWmPjJ1BznHEGRQiFxKaqUO5pHOoLHll3UBcUibVoqdZ",
+	"2CF7Eich4YRUud9kcbXzjF3E5d0yFtS5jAXNJqO6uA7tLo0p7vSb0e++NrWzmXDD+nzXnmN+81z/sTzX",
+	"Nz2r/W7rRsTesrQ7jWqL3TOH9XU34za81T8Tv13nq94Bl9iPRnYnfupVJBq81Dsg1W8+6vvoo96vlhRp",
+	"Civ9CCfRe9ueWyTvF6K0sJFBjS25NnnvVA3umyG/0DN9pTnfUeHQZ99W4L1Plr3o0E2gYVe66jaM+kX0",
+	"Uu8bpwu7S4tCgWsgOEPZ4h2/1IxHhHx2KLwKXCkdlQsZOXtg1FRMdusMFWWIYTd59Waq6rJg2H+i6RAe",
+	"JS4Ki8rshNqVMg3cKDlkwSWNH+RthyMPHoLkGxF1tPWmSq6ML3NoDD8eWgBttxBU6H1+fF/090ncCGwf",
+	"kred4G48ItEC/yx+kdVL/uYd+Qqi3zr99zZinVvL/IMv7R9LXpKUed9hBd+M/NT941cUbXZ9Cuq31xeE",
+	"wZ1w5FMqlxHeuJchZ9tvzW1Y7ycRN1hnw++MFexTn7gTe3498QarfmdE/M22v5/xZ/uT8Z2aLNdKID6J",
+	"xriNFOJ2vk2TiKNV/mGyiEUH619XGnELW8c69jdiZNS2NtIFaDEWUHSr8TR1rdgvyj8RhhmQdpkIg/UZ",
+	"Jt2b9fk1l+g5/laXx95KrrKI6WxnycrRcT740v5x43zlhVPxp8xYvu6O7VeDbrd4bfzeDGZnoGMJvSyF",
+	"X/l3bkMCu7k2lb4e+uHdeZdnDW5uqYjQRtt58AUl4SYn3PhIeux3wbicKwk/ucK5YWlN0a6ZgfICFkJN",
+	"fDS8g4Bdkot5yi+gLS9ZwjghWN/SjH63N2Ef7tW2M8cfR7BswXbcLvmduTWaW89y3hO1bVTiaifU48z/",
+	"iHp2r5K5we/EeA88cLXh7ojgm1K2J6XMlWBv6s9T2eytzt1GupkLdttj7oCb4OAL/bv3vIE3bpatoTqI",
+	"zs3dQ+diGPe4KW6Cgy/079435R9ulrVQOaLe26Jx+IMvlu8/eeeUTzaCx5zvd73mnBZszm9hxeZ8E5BC",
+	"EPBD39Rytd6/2BruvpeNT3XPW11AfrFN7X3NblleSCTEXOueO0pvWdyUfRU5Tbf+vO16p4uL/bOEemyy",
+	"8G8BH3efDrPEJzZkE5vdCC2Ln4MvdrEf7uYFkMS4A3FtfKBa1FI85bZMcJxvUSR/sFSRm9Jxf+xJUl7d",
+	"obigWuqpbvr3LaHkult2G+6tpabdayNTdsxk9q8Q3U399w0JvKkEv2NC/xayci/TUW5JS9nQOP6WjbKD",
+	"87+5KX6vc1FsTDRfl/29b8P7ji3uP5+p/c3G/spt7D1Jrcim3iifIuYA3wzhrzqd4tq0s4E9O7grLtyx",
+	"YO+15fo1WqxbmKpfr416t8bpxlbpN7H6p7ZGb0WeHwA2QOeODHuyKpA4qyk3QH3z27TtsVYzp8xS23T2",
+	"xGeh5wqzr9moAi1U8c5ybalo74geQ/HEjkhqUyBg9CMbK80M9cB1ZXwfsgcPzmCsNDx4cER1qRintHL3",
+	"I+Wra/ete5mPLWh8NxS9pbfpVzZyvT/fSytK/3pRayEnNPYF6LmdYmsDKA3g5E88KAxLZklszptjEUlu",
+	"42kRIx8GDpwPgyH7lQpcdabCV/iZAWkzJpVHEX1GcH0Y4FIHT/0QTAPPp2DYGc/PQ/+F7ng+N77ScCFU",
+	"HZXiWq5x1czRIC+k+Qf4/SdUDVdJTO9H+AzDLSx5VSFG7FQZYCXa767HPgbRMVVjva5odio+4IcOUxk+",
+	"c+SBK5YgKBC0gVwqTTMn+7A2/PJ5S6G3wZ6j6VIWj0PP2dydiLuJFP5nXP/MH4aMOWqmfXcUfx9UidVc",
+	"yxV6e+gWutJ95lblduebA+26hyDC4noX2kIVvvvrRess5GtxpEVbsSdXWjTD3TjT4iX+Wdxpa9b8zaF2",
+	"9w61mB3sVAfvSLODLxctKWzkWOtyhG+uta/btXYDKur3ri0KhbthzGgPxsu7j062a2zPbSjH/4x5wjpP",
+	"2+4Ywl6Vizvxtm1AwsHftkNS/uZyu5cut5tK/NpOD3Jeluiz6fWiHfOydGXYUWF9ffLsmFVaXYgC9JC9",
+	"riBO/jbkCsP3ekpOcA1tsYop6ESb+5dqIuRxgGpNv5QnnsDoc5arAvq6lOCzTo+Sta1QCBDfcGtF65Mt",
+	"R32utdIEaeuHbPDZMw3gNyunWVSPvjt8vLyT71ySH8uVOhfADNifmIZCUN3LpmVqtcBLXqq8cbMuBiGH",
+	"b7megB2uhDAbvAP78JimXgfa6pGuxbK6CY+dFMcXQgozbam7xH2Py/zWdgrSen4++NieHfdmr3vHj7OS",
+	"gN9wOw3GIK8q3AaFZ8p5wmiCIaOmPBpKbrEsacXttHuS+ujG2ZOnqoPOAsa8Lu3gaHBAwFkLGr/9n4P/",
+	"/O1/Dj58+PDh4/DBf/3v/xhk16OytwsU1eUYe6GtawqxHzaRR7SL7yW/4KLkZyWsJCW6M7gmJSmnMKV9",
+	"Ky/d802MoHCUQBbXN3s2zg9+7rsdhhfWLHYKvLTTf/cLmynk54ZJxQqocAUyF2CSfvafaagecyJxEaRV",
+	"jhJIGKZrKYWcDFdu5UtxARJM7Fd7HUAwfjVkYfYv5lkoaJzjqtKHYWlZb4EXwk+8fmVvyca1ihnQ1JSE",
+	"iNsMI/JeRkXBLT/z12K1pIsbpGy0mmdi4pdIDGYmjFmLqRjiNKpWUVOG2rI4VefQUheuJcktX1KLyAIu",
+	"3HoJg7UuB0eDqbXV0cEB9ZCcKmOPfjz88ZCsBA/S4lCOfNzWmGHLMyPI+1QC9NaFhqC1AR19vUD0yyM4",
+	"o8o1t8FT6tUqU1egGS9mQsaj4d/CWL1mNAPWukYyvlZJ1tHJEN4nb06YRSTHa3WfJ9fpFmAy11wnFLkP",
+	"7WYCfMsF8JfH+keqE85y6xs/vulsRii/tzzqsffehwwq93lzWRyN4bXh5SFOZnyCsFuLN5cFiV665/Nt",
+	"gKIx3rjyBIl2eeNxKWRodxp/stiU8urj1f8bAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

@@ -21,33 +21,6 @@ func (q *Queries) CountPlacementsInApiary(ctx context.Context, apiaryID string) 
 	return count, err
 }
 
-const createApiary = `-- name: CreateApiary :exec
-INSERT INTO apiaries (id, tenant_id, name, address, latitude, longitude, notes) VALUES (?, ?, ?, ?, ?, ?, ?)
-`
-
-type CreateApiaryParams struct {
-	ID        string
-	TenantID  string
-	Name      string
-	Address   *string
-	Latitude  *float64
-	Longitude *float64
-	Notes     *string
-}
-
-func (q *Queries) CreateApiary(ctx context.Context, arg CreateApiaryParams) error {
-	_, err := q.db.ExecContext(ctx, createApiary,
-		arg.ID,
-		arg.TenantID,
-		arg.Name,
-		arg.Address,
-		arg.Latitude,
-		arg.Longitude,
-		arg.Notes,
-	)
-	return err
-}
-
 const deleteApiary = `-- name: DeleteApiary :exec
 DELETE FROM apiaries WHERE id = ?
 `
@@ -234,27 +207,31 @@ func (q *Queries) ListApiariesByID(ctx context.Context, arg ListApiariesByIDPara
 	return items, nil
 }
 
-const updateApiary = `-- name: UpdateApiary :exec
-UPDATE apiaries SET name = ?, address = ?, latitude = ?, longitude = ?, notes = ? WHERE id = ?
+const saveApiary = `-- name: SaveApiary :exec
+INSERT INTO apiaries (id, tenant_id, name, address, latitude, longitude, notes) VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (id) DO UPDATE SET
+    name = excluded.name, address = excluded.address, latitude = excluded.latitude, longitude = excluded.longitude, notes = excluded.notes
 `
 
-type UpdateApiaryParams struct {
+type SaveApiaryParams struct {
+	ID        string
+	TenantID  string
 	Name      string
 	Address   *string
 	Latitude  *float64
 	Longitude *float64
 	Notes     *string
-	ID        string
 }
 
-func (q *Queries) UpdateApiary(ctx context.Context, arg UpdateApiaryParams) error {
-	_, err := q.db.ExecContext(ctx, updateApiary,
+func (q *Queries) SaveApiary(ctx context.Context, arg SaveApiaryParams) error {
+	_, err := q.db.ExecContext(ctx, saveApiary,
+		arg.ID,
+		arg.TenantID,
 		arg.Name,
 		arg.Address,
 		arg.Latitude,
 		arg.Longitude,
 		arg.Notes,
-		arg.ID,
 	)
 	return err
 }

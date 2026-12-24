@@ -19,19 +19,27 @@ FROM hives JOIN records ON records.id = hives.id
 WHERE hives.tenant_id = sqlc.arg(tenant_id) AND hives.id IN (sqlc.slice(ids))
 ORDER BY records.change_seq;
 
--- name: CreateHive :exec
+-- name: SaveHive :exec
 INSERT INTO hives (
     id, tenant_id, name, kind, status, status_changed_at, apiary_id, split_from_hive_id, merged_into_hive_id,
     brood_frames_per_layer, brood_initial_layers, brood_initial_frames,
     honey_frames_per_layer, honey_initial_layers, honey_initial_frames, notes
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-
--- name: UpdateHive :exec
-UPDATE hives SET
-    name = ?, kind = ?, status = ?, status_changed_at = ?, apiary_id = ?, split_from_hive_id = ?, merged_into_hive_id = ?,
-    brood_frames_per_layer = ?, brood_initial_layers = ?, brood_initial_frames = ?,
-    honey_frames_per_layer = ?, honey_initial_layers = ?, honey_initial_frames = ?, notes = ?
-WHERE id = ?;
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (id) DO UPDATE SET
+    name = excluded.name,
+    kind = excluded.kind,
+    status = excluded.status,
+    status_changed_at = excluded.status_changed_at,
+    apiary_id = excluded.apiary_id,
+    split_from_hive_id = excluded.split_from_hive_id,
+    merged_into_hive_id = excluded.merged_into_hive_id,
+    brood_frames_per_layer = excluded.brood_frames_per_layer,
+    brood_initial_layers = excluded.brood_initial_layers,
+    brood_initial_frames = excluded.brood_initial_frames,
+    honey_frames_per_layer = excluded.honey_frames_per_layer,
+    honey_initial_layers = excluded.honey_initial_layers,
+    honey_initial_frames = excluded.honey_initial_frames,
+    notes = excluded.notes;
 
 -- name: DeleteHive :exec
 DELETE FROM hives WHERE id = ?;

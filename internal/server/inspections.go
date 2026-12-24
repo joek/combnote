@@ -48,37 +48,24 @@ func (s *Server) GetInspection(ctx context.Context, request api.GetInspectionReq
 
 func (s *Server) CreateInspection(ctx context.Context, request api.CreateInspectionRequestObject) (api.CreateInspectionResponseObject, error) {
 	tenantID, b := request.TenantId.String(), request.Body
-	var inspection api.Inspection
-	var exists bool
-	err := s.store.InTx(ctx, func(q db.Querier) error {
-		var id string
-		var err error
-		if id, exists, err = s.addRecord(ctx, q, tenantID, api.RecordTypeInspection, b.Id); err != nil {
+	inspection, exists, err := createRecord(ctx, s, tenantID, api.RecordTypeInspection, b.Id, func(q db.Querier, id string) error {
+		row, err := checkInspection(ctx, q, tenantID, id, api.InspectionInput{
+			HiveId: b.HiveId, InspectedAt: b.InspectedAt, QueenSeen: b.QueenSeen,
+			Eggs: b.Eggs, OpenBrood: b.OpenBrood, CappedBrood: b.CappedBrood,
+			BroodSection: b.BroodSection, HoneySection: b.HoneySection,
+			SwarmCells: b.SwarmCells, SwarmCellsRemoved: b.SwarmCellsRemoved,
+			Strength: b.Strength, CombCalmness: b.CombCalmness, Gentleness: b.Gentleness,
+			Weather: b.Weather, TemperatureC: b.TemperatureC, DroneBroodCut: b.DroneBroodCut,
+			HiveWeightKg: b.HiveWeightKg, Notes: b.Notes,
+		})
+		if err != nil {
 			return err
 		}
-		if !exists {
-			row, err := checkInspection(ctx, q, tenantID, id, api.InspectionInput{
-				HiveId: b.HiveId, InspectedAt: b.InspectedAt, QueenSeen: b.QueenSeen,
-				Eggs: b.Eggs, OpenBrood: b.OpenBrood, CappedBrood: b.CappedBrood,
-				BroodSection: b.BroodSection, HoneySection: b.HoneySection,
-				SwarmCells: b.SwarmCells, SwarmCellsRemoved: b.SwarmCellsRemoved,
-				Strength: b.Strength, CombCalmness: b.CombCalmness, Gentleness: b.Gentleness,
-				Weather: b.Weather, TemperatureC: b.TemperatureC, DroneBroodCut: b.DroneBroodCut,
-				HiveWeightKg: b.HiveWeightKg, Notes: b.Notes,
-			})
-			if err != nil {
-				return err
-			}
-			if err := q.SaveInspection(ctx, db.SaveInspectionParams(row)); err != nil {
-				return err
-			}
-			if err := renumberHives(ctx, q, tenantID, row); err != nil {
-				return err
-			}
+		if err := q.SaveInspection(ctx, db.SaveInspectionParams(row)); err != nil {
+			return err
 		}
-		inspection, err = loadInspection(ctx, q, tenantID, id)
-		return err
-	})
+		return renumberHives(ctx, q, tenantID, row)
+	}, loadInspection)
 	if err != nil {
 		return nil, err
 	}
@@ -90,31 +77,19 @@ func (s *Server) CreateInspection(ctx context.Context, request api.CreateInspect
 
 func (s *Server) UpdateInspection(ctx context.Context, request api.UpdateInspectionRequestObject) (api.UpdateInspectionResponseObject, error) {
 	tenantID, id := request.TenantId.String(), request.InspectionId.String()
-	var inspection api.Inspection
-	err := s.store.InTx(ctx, func(q db.Querier) error {
-		current, err := q.GetInspection(ctx, db.GetInspectionParams{TenantID: tenantID, ID: id})
-		if err != nil {
-			return notFoundIfNoRows(err)
-		}
+	inspection, err := changeRecord(ctx, s, tenantID, api.RecordTypeInspection, request.InspectionId, request.Params.IfMatch, func(q db.Querier) (bool, func() error, error) {
 		row, err := checkInspection(ctx, q, tenantID, id, *request.Body)
 		if err != nil {
-			return err
+			return false, nil, err
 		}
-		changed := !reflect.DeepEqual(row, current.Inspection)
-		if err := s.updateRecord(ctx, q, current.Record, request.Params.IfMatch, changed); err != nil {
-			return err
-		}
-		if changed {
+		current, err := q.GetInspection(ctx, db.GetInspectionParams{TenantID: tenantID, ID: id})
+		return !reflect.DeepEqual(row, current.Inspection), func() error {
 			if err := q.SaveInspection(ctx, db.SaveInspectionParams(row)); err != nil {
 				return err
 			}
-			if err := renumberHives(ctx, q, tenantID, current.Inspection, row); err != nil {
-				return err
-			}
-		}
-		inspection, err = loadInspection(ctx, q, tenantID, id)
-		return err
-	})
+			return renumberHives(ctx, q, tenantID, current.Inspection, row)
+		}, err
+	}, loadInspection)
 	if err != nil {
 		return nil, err
 	}
@@ -137,23 +112,6 @@ func (s *Server) DeleteInspection(ctx context.Context, request api.DeleteInspect
 		return nil, err
 	}
 	return api.DeleteInspection204Response{}, nil
-}
-
-// deleteInspectionsOf deletes all inspections of a hive that is being deleted.
-func (s *Server) deleteInspectionsOf(ctx context.Context, q db.Querier, hiveID string) error {
-	records, err := q.ListInspectionRecordsOfHive(ctx, hiveID)
-	if err != nil {
-		return err
-	}
-	for _, record := range records {
-		if err := q.DeleteInspection(ctx, record.ID); err != nil {
-			return err
-		}
-		if err := s.touch(ctx, q, record, true); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 // renumberHives sends the hives whose layers and frames are affected by the

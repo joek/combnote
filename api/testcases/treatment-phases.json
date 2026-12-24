@@ -1,0 +1,128 @@
+{
+  "description": "Test cases for the phase of a varroa count relative to a treatment, as defined for GET /treatments/{treatmentId}/evaluation. Every implementation of the rule must pass them. All treatments of a case belong to the same hive; 'evaluate' is the index of the treatment in question. A treatment without 'effectUntil' is still running. The phase 'none' means that the count is left out.",
+  "cases": [
+    {
+      "name": "repeated treatment",
+      "treatments": [{"startedAt": "2026-08-01T10:00:00Z", "effectUntil": "2026-08-25T10:00:00Z"}],
+      "evaluate": 0,
+      "counts": [
+        {"periodStart": "2026-07-28T10:00:00Z", "countedAt": "2026-07-31T10:00:00Z", "phase": "before"},
+        {"periodStart": "2026-08-02T10:00:00Z", "countedAt": "2026-08-05T10:00:00Z", "phase": "during"},
+        {"periodStart": "2026-08-28T10:00:00Z", "countedAt": "2026-08-31T10:00:00Z", "phase": "after"}
+      ]
+    },
+    {
+      "name": "counts that touch or cross the limits",
+      "treatments": [{"startedAt": "2026-08-01T10:00:00Z", "effectUntil": "2026-08-25T10:00:00Z"}],
+      "evaluate": 0,
+      "counts": [
+        {"periodStart": "2026-07-29T10:00:00Z", "countedAt": "2026-08-01T10:00:00Z", "phase": "before"},
+        {"periodStart": "2026-07-29T10:00:00Z", "countedAt": "2026-08-01T10:00:01Z", "phase": "during"},
+        {"periodStart": "2026-07-29T10:00:00Z", "countedAt": "2026-08-31T10:00:00Z", "phase": "during"},
+        {"periodStart": "2026-08-25T09:59:59Z", "countedAt": "2026-08-28T10:00:00Z", "phase": "during"},
+        {"periodStart": "2026-08-25T10:00:00Z", "countedAt": "2026-08-28T10:00:00Z", "phase": "after"},
+        {"countedAt": "2026-08-01T10:00:00Z", "phase": "before"},
+        {"countedAt": "2026-08-01T10:00:01Z", "phase": "during"},
+        {"countedAt": "2026-08-25T10:00:00Z", "phase": "after"}
+      ]
+    },
+    {
+      "name": "single dose without a longer effect",
+      "treatments": [{"startedAt": "2026-12-23T10:00:00Z", "effectUntil": "2026-12-23T10:00:00Z"}],
+      "evaluate": 0,
+      "counts": [
+        {"countedAt": "2026-12-23T10:00:00Z", "phase": "before"},
+        {"periodStart": "2026-12-22T10:00:00Z", "countedAt": "2026-12-24T10:00:00Z", "phase": "during"},
+        {"countedAt": "2026-12-23T10:00:01Z", "phase": "after"}
+      ]
+    },
+    {
+      "name": "continuous treatment that is still running",
+      "treatments": [{"startedAt": "2026-08-01T10:00:00Z"}],
+      "evaluate": 0,
+      "counts": [
+        {"countedAt": "2026-07-31T10:00:00Z", "phase": "before"},
+        {"countedAt": "2027-01-01T10:00:00Z", "phase": "during"}
+      ]
+    },
+    {
+      "name": "summer treatment followed by a winter treatment",
+      "treatments": [
+        {"startedAt": "2026-08-01T10:00:00Z", "effectUntil": "2026-08-25T10:00:00Z"},
+        {"startedAt": "2026-12-23T10:00:00Z", "effectUntil": "2027-01-06T10:00:00Z"}
+      ],
+      "evaluate": 0,
+      "counts": [
+        {"countedAt": "2026-07-31T10:00:00Z", "phase": "before"},
+        {"countedAt": "2026-10-01T10:00:00Z", "phase": "after"},
+        {"periodStart": "2026-12-20T10:00:00Z", "countedAt": "2026-12-24T10:00:00Z", "phase": "none"},
+        {"countedAt": "2027-02-01T10:00:00Z", "phase": "none"}
+      ]
+    },
+    {
+      "name": "winter treatment preceded by a summer treatment",
+      "treatments": [
+        {"startedAt": "2026-08-01T10:00:00Z", "effectUntil": "2026-08-25T10:00:00Z"},
+        {"startedAt": "2026-12-23T10:00:00Z", "effectUntil": "2027-01-06T10:00:00Z"}
+      ],
+      "evaluate": 1,
+      "counts": [
+        {"countedAt": "2026-07-31T10:00:00Z", "phase": "none"},
+        {"countedAt": "2026-08-10T10:00:00Z", "phase": "none"},
+        {"countedAt": "2026-10-01T10:00:00Z", "phase": "before"},
+        {"countedAt": "2027-02-01T10:00:00Z", "phase": "after"}
+      ]
+    },
+    {
+      "name": "second treatment starts while the first still works",
+      "treatments": [
+        {"startedAt": "2026-08-01T10:00:00Z", "effectUntil": "2026-08-25T10:00:00Z"},
+        {"startedAt": "2026-08-20T10:00:00Z", "effectUntil": "2026-09-10T10:00:00Z"}
+      ],
+      "evaluate": 1,
+      "counts": [
+        {"countedAt": "2026-08-19T10:00:00Z", "phase": "none"},
+        {"countedAt": "2026-08-22T10:00:00Z", "phase": "during"},
+        {"countedAt": "2026-09-11T10:00:00Z", "phase": "after"}
+      ]
+    },
+    {
+      "name": "first treatment overlapped by the second",
+      "treatments": [
+        {"startedAt": "2026-08-01T10:00:00Z", "effectUntil": "2026-08-25T10:00:00Z"},
+        {"startedAt": "2026-08-20T10:00:00Z", "effectUntil": "2026-09-10T10:00:00Z"}
+      ],
+      "evaluate": 0,
+      "counts": [
+        {"countedAt": "2026-08-22T10:00:00Z", "phase": "during"},
+        {"countedAt": "2026-08-26T10:00:00Z", "phase": "none"}
+      ]
+    },
+    {
+      "name": "earlier treatment that is still running",
+      "treatments": [
+        {"startedAt": "2026-08-01T10:00:00Z"},
+        {"startedAt": "2026-12-23T10:00:00Z", "effectUntil": "2027-01-06T10:00:00Z"}
+      ],
+      "evaluate": 1,
+      "counts": [
+        {"countedAt": "2026-07-31T10:00:00Z", "phase": "none"},
+        {"countedAt": "2026-12-22T10:00:00Z", "phase": "none"},
+        {"countedAt": "2027-02-01T10:00:00Z", "phase": "after"}
+      ]
+    },
+    {
+      "name": "two treatments started at the same time",
+      "treatments": [
+        {"startedAt": "2026-08-01T10:00:00Z", "effectUntil": "2026-08-10T10:00:00Z"},
+        {"startedAt": "2026-08-01T10:00:00Z", "effectUntil": "2026-08-25T10:00:00Z"}
+      ],
+      "evaluate": 0,
+      "counts": [
+        {"countedAt": "2026-07-31T10:00:00Z", "phase": "before"},
+        {"countedAt": "2026-08-05T10:00:00Z", "phase": "during"},
+        {"countedAt": "2026-08-12T10:00:00Z", "phase": "after"}
+      ]
+    }
+  ]
+}

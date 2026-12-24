@@ -47,28 +47,15 @@ func (s *Server) GetApiary(ctx context.Context, request api.GetApiaryRequestObje
 
 func (s *Server) CreateApiary(ctx context.Context, request api.CreateApiaryRequestObject) (api.CreateApiaryResponseObject, error) {
 	tenantID, body := request.TenantId.String(), request.Body
-	var apiary api.Apiary
-	var exists bool
-	err := s.store.InTx(ctx, func(q db.Querier) error {
-		var id string
-		var err error
-		if id, exists, err = s.addRecord(ctx, q, tenantID, api.RecordTypeApiary, body.Id); err != nil {
+	apiary, exists, err := createRecord(ctx, s, tenantID, api.RecordTypeApiary, body.Id, func(q db.Querier, id string) error {
+		row, err := apiaryRow(tenantID, id, api.ApiaryInput{
+			Name: body.Name, Address: body.Address, Latitude: body.Latitude, Longitude: body.Longitude, Notes: body.Notes,
+		})
+		if err != nil {
 			return err
 		}
-		if !exists {
-			row, err := apiaryRow(tenantID, id, api.ApiaryInput{
-				Name: body.Name, Address: body.Address, Latitude: body.Latitude, Longitude: body.Longitude, Notes: body.Notes,
-			})
-			if err != nil {
-				return err
-			}
-			if err := q.CreateApiary(ctx, db.CreateApiaryParams(row)); err != nil {
-				return err
-			}
-		}
-		apiary, err = loadApiary(ctx, q, tenantID, id)
-		return err
-	})
+		return q.SaveApiary(ctx, db.SaveApiaryParams(row))
+	}, loadApiary)
 	if err != nil {
 		return nil, err
 	}
@@ -80,30 +67,14 @@ func (s *Server) CreateApiary(ctx context.Context, request api.CreateApiaryReque
 
 func (s *Server) UpdateApiary(ctx context.Context, request api.UpdateApiaryRequestObject) (api.UpdateApiaryResponseObject, error) {
 	tenantID, id := request.TenantId.String(), request.ApiaryId.String()
-	row, err := apiaryRow(tenantID, id, *request.Body)
-	if err != nil {
-		return nil, err
-	}
-	var apiary api.Apiary
-	err = s.store.InTx(ctx, func(q db.Querier) error {
-		current, err := q.GetApiary(ctx, db.GetApiaryParams{TenantID: tenantID, ID: id})
+	apiary, err := changeRecord(ctx, s, tenantID, api.RecordTypeApiary, request.ApiaryId, request.Params.IfMatch, func(q db.Querier) (bool, func() error, error) {
+		row, err := apiaryRow(tenantID, id, *request.Body)
 		if err != nil {
-			return notFoundIfNoRows(err)
+			return false, nil, err
 		}
-		changed := !reflect.DeepEqual(row, current.Apiary)
-		if err := s.updateRecord(ctx, q, current.Record, request.Params.IfMatch, changed); err != nil {
-			return err
-		}
-		if changed {
-			if err := q.UpdateApiary(ctx, db.UpdateApiaryParams{
-				ID: id, Name: row.Name, Address: row.Address, Latitude: row.Latitude, Longitude: row.Longitude, Notes: row.Notes,
-			}); err != nil {
-				return err
-			}
-		}
-		apiary, err = loadApiary(ctx, q, tenantID, id)
-		return err
-	})
+		current, err := q.GetApiary(ctx, db.GetApiaryParams{TenantID: tenantID, ID: id})
+		return !reflect.DeepEqual(row, current.Apiary), func() error { return q.SaveApiary(ctx, db.SaveApiaryParams(row)) }, err
+	}, loadApiary)
 	if err != nil {
 		return nil, err
 	}

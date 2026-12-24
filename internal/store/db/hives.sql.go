@@ -21,55 +21,6 @@ func (q *Queries) CountHivesReferringTo(ctx context.Context, hiveID *string) (in
 	return count, err
 }
 
-const createHive = `-- name: CreateHive :exec
-INSERT INTO hives (
-    id, tenant_id, name, kind, status, status_changed_at, apiary_id, split_from_hive_id, merged_into_hive_id,
-    brood_frames_per_layer, brood_initial_layers, brood_initial_frames,
-    honey_frames_per_layer, honey_initial_layers, honey_initial_frames, notes
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`
-
-type CreateHiveParams struct {
-	ID                  string
-	TenantID            string
-	Name                string
-	Kind                *string
-	Status              string
-	StatusChangedAt     *int64
-	ApiaryID            string
-	SplitFromHiveID     *string
-	MergedIntoHiveID    *string
-	BroodFramesPerLayer *int64
-	BroodInitialLayers  *int64
-	BroodInitialFrames  *int64
-	HoneyFramesPerLayer *int64
-	HoneyInitialLayers  *int64
-	HoneyInitialFrames  *int64
-	Notes               *string
-}
-
-func (q *Queries) CreateHive(ctx context.Context, arg CreateHiveParams) error {
-	_, err := q.db.ExecContext(ctx, createHive,
-		arg.ID,
-		arg.TenantID,
-		arg.Name,
-		arg.Kind,
-		arg.Status,
-		arg.StatusChangedAt,
-		arg.ApiaryID,
-		arg.SplitFromHiveID,
-		arg.MergedIntoHiveID,
-		arg.BroodFramesPerLayer,
-		arg.BroodInitialLayers,
-		arg.BroodInitialFrames,
-		arg.HoneyFramesPerLayer,
-		arg.HoneyInitialLayers,
-		arg.HoneyInitialFrames,
-		arg.Notes,
-	)
-	return err
-}
-
 const createPlacement = `-- name: CreatePlacement :exec
 INSERT INTO hive_placements (hive_id, since, apiary_id) VALUES (?, ?, ?)
 `
@@ -350,15 +301,32 @@ func (q *Queries) ListPlacements(ctx context.Context, hiveIds []string) ([]HiveP
 	return items, nil
 }
 
-const updateHive = `-- name: UpdateHive :exec
-UPDATE hives SET
-    name = ?, kind = ?, status = ?, status_changed_at = ?, apiary_id = ?, split_from_hive_id = ?, merged_into_hive_id = ?,
-    brood_frames_per_layer = ?, brood_initial_layers = ?, brood_initial_frames = ?,
-    honey_frames_per_layer = ?, honey_initial_layers = ?, honey_initial_frames = ?, notes = ?
-WHERE id = ?
+const saveHive = `-- name: SaveHive :exec
+INSERT INTO hives (
+    id, tenant_id, name, kind, status, status_changed_at, apiary_id, split_from_hive_id, merged_into_hive_id,
+    brood_frames_per_layer, brood_initial_layers, brood_initial_frames,
+    honey_frames_per_layer, honey_initial_layers, honey_initial_frames, notes
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (id) DO UPDATE SET
+    name = excluded.name,
+    kind = excluded.kind,
+    status = excluded.status,
+    status_changed_at = excluded.status_changed_at,
+    apiary_id = excluded.apiary_id,
+    split_from_hive_id = excluded.split_from_hive_id,
+    merged_into_hive_id = excluded.merged_into_hive_id,
+    brood_frames_per_layer = excluded.brood_frames_per_layer,
+    brood_initial_layers = excluded.brood_initial_layers,
+    brood_initial_frames = excluded.brood_initial_frames,
+    honey_frames_per_layer = excluded.honey_frames_per_layer,
+    honey_initial_layers = excluded.honey_initial_layers,
+    honey_initial_frames = excluded.honey_initial_frames,
+    notes = excluded.notes
 `
 
-type UpdateHiveParams struct {
+type SaveHiveParams struct {
+	ID                  string
+	TenantID            string
 	Name                string
 	Kind                *string
 	Status              string
@@ -373,11 +341,12 @@ type UpdateHiveParams struct {
 	HoneyInitialLayers  *int64
 	HoneyInitialFrames  *int64
 	Notes               *string
-	ID                  string
 }
 
-func (q *Queries) UpdateHive(ctx context.Context, arg UpdateHiveParams) error {
-	_, err := q.db.ExecContext(ctx, updateHive,
+func (q *Queries) SaveHive(ctx context.Context, arg SaveHiveParams) error {
+	_, err := q.db.ExecContext(ctx, saveHive,
+		arg.ID,
+		arg.TenantID,
 		arg.Name,
 		arg.Kind,
 		arg.Status,
@@ -392,7 +361,6 @@ func (q *Queries) UpdateHive(ctx context.Context, arg UpdateHiveParams) error {
 		arg.HoneyInitialLayers,
 		arg.HoneyInitialFrames,
 		arg.Notes,
-		arg.ID,
 	)
 	return err
 }

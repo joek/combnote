@@ -17,11 +17,10 @@ FROM apiaries JOIN records ON records.id = apiaries.id
 WHERE apiaries.tenant_id = sqlc.arg(tenant_id) AND apiaries.id IN (sqlc.slice(ids))
 ORDER BY records.change_seq;
 
--- name: CreateApiary :exec
-INSERT INTO apiaries (id, tenant_id, name, address, latitude, longitude, notes) VALUES (?, ?, ?, ?, ?, ?, ?);
-
--- name: UpdateApiary :exec
-UPDATE apiaries SET name = ?, address = ?, latitude = ?, longitude = ?, notes = ? WHERE id = ?;
+-- name: SaveApiary :exec
+INSERT INTO apiaries (id, tenant_id, name, address, latitude, longitude, notes) VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (id) DO UPDATE SET
+    name = excluded.name, address = excluded.address, latitude = excluded.latitude, longitude = excluded.longitude, notes = excluded.notes;
 
 -- name: DeleteApiary :exec
 DELETE FROM apiaries WHERE id = ?;

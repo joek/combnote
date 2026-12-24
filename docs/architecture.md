@@ -155,7 +155,7 @@ A hive also records the hive it was split from, the hive it was merged into, and
 - The server accepts a mismatch and marks the section as `unexplained`. Rejecting it would block offline changes that arrive late or out of order.
 - A difference counts as explained if the latest inspection with an entry for that section gives a reason. "Latest" refers to the date of the inspection, not to when it arrived.
 - When an inspection changes the totals, the hive is sent to offline clients again, but keeps its version, because nobody edited the hive itself.
-- Deleting a hive also deletes its inspections.
+- Deleting a hive also deletes its inspections and varroa counts.
 
 ### Hive weight
 
@@ -168,7 +168,7 @@ An inspection can consist of a weight only, so a hive can be weighed without ope
 
 | Method | Recorded | Result |
 |---|---|---|
-| Mite drop on a board | Mites, number of days | Mites per day |
+| Mite drop on a board | Mites, start and end of the period | Mites per day |
 | Sample (sugar roll, alcohol wash, CO2) | Mites, number of bees | Mites per 100 bees |
 
 - Only results from the same kind of method are compared with each other.
@@ -196,8 +196,8 @@ Counts are not linked to treatments by hand. Their phase follows from the dates:
 
 - A mite drop count has a start and an end; a sample has a single point in time. Times are stored, not only dates, because a count and a treatment often happen on the same day.
 - One count can be "after" for one treatment and "before" for the next.
-- Before and after only include counts up to the neighbouring treatment of the same hive.
-- The phase is calculated, never stored, so correcting a date corrects the evaluation. App and server share the same test cases for this rule.
+- Before and after only include counts up to the neighbouring treatment of the same hive. "Before" reaches back to the time until which earlier treatments worked, and "after" ends when the next treatment starts.
+- The phase is calculated, never stored, so correcting a date corrects the evaluation. The test cases for this rule are in `api/testcases/treatment-phases.json`, so that the app can use the same ones as the server.
 - Treating several hives at once creates one treatment per hive.
 
 ### Treatment register
@@ -216,7 +216,7 @@ Beekeepers must keep a register of medicines used (Bestandsbuch) under Article 1
 | h) Withdrawal period, even if zero | Treatment, prefilled from the product |
 | i) Duration of treatment | Application, or start and end of the treatment |
 
-A hive that has treatments cannot be deleted. Exporting the register is not part of the API yet.
+A hive that has treatments cannot be deleted, and neither can a product that treatments use. Exporting the register is not part of the API yet.
 
 ## Languages
 

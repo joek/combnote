@@ -132,6 +132,47 @@ type Tenant struct {
 	ChangeSeq          int64
 }
 
+type Treatment struct {
+	ID             string
+	TenantID       string
+	HiveID         string
+	ProductID      string
+	Type           string
+	Method         string
+	StartedAt      int64
+	RemovedAt      *int64
+	EffectUntil    *int64
+	EffectDays     int64
+	WithdrawalDays int64
+	Veterinarian   *string
+	Notes          *string
+}
+
+type TreatmentApplication struct {
+	TreatmentID     string
+	Position        int64
+	AppliedAt       int64
+	Amount          float64
+	Unit            string
+	BatchNumber     *string
+	SupplierName    *string
+	SupplierAddress *string
+	ReceiptNumber   *string
+	DurationDays    *int64
+	TreatedBy       *string
+	Notes           *string
+}
+
+type TreatmentProduct struct {
+	ID                    string
+	TenantID              string
+	Name                  string
+	ActiveSubstance       *string
+	DefaultWithdrawalDays int64
+	DefaultEffectDays     int64
+	Notes                 *string
+}
+
 type User struct {
 	ID            string
 	Issuer        string
@@ -141,4 +182,16 @@ type User struct {
 	EmailVerified bool
 	CreatedAt     int64
 	LastLoginAt   int64
+}
+
+type VarroaCount struct {
+	ID          string
+	TenantID    string
+	HiveID      string
+	Method      string
+	Mites       int64
+	CountedAt   int64
+	PeriodStart *int64
+	Bees        *int64
+	Notes       *string
 }

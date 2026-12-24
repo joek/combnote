@@ -58,6 +58,73 @@ func (s *Server) addRecord(ctx context.Context, q db.Querier, tenantID string, k
 	})
 }
 
+// loader reads a record in the form in which it is sent to clients. It returns
+// errNotFound if the tenant has no such record.
+type loader[T any] func(ctx context.Context, q db.Querier, tenantID, id string) (T, error)
+
+// createRecord adds a record unless it exists already, and returns it. The function
+// save checks and stores the content.
+func createRecord[T any](ctx context.Context, s *Server, tenantID string, kind api.RecordType, wanted *openapi_types.UUID, save func(q db.Querier, id string) error, load loader[T]) (result T, exists bool, err error) {
+	err = s.store.InTx(ctx, func(q db.Querier) error {
+		var id string
+		var err error
+		if id, exists, err = s.addRecord(ctx, q, tenantID, kind, wanted); err != nil {
+			return err
+		}
+		if !exists {
+			if err := save(q, id); err != nil {
+				return err
+			}
+		}
+		result, err = load(ctx, q, tenantID, id)
+		return err
+	})
+	return result, exists, err
+}
+
+// changeRecord updates a record and returns it. The function compare checks the new
+// content and reports whether it differs from the stored one; if so, it also returns
+// a function that stores it, which runs after the version has been checked.
+func changeRecord[T any](ctx context.Context, s *Server, tenantID string, kind api.RecordType, id openapi_types.UUID, ifMatch *string, compare func(q db.Querier) (changed bool, save func() error, err error), load loader[T]) (result T, err error) {
+	err = s.store.InTx(ctx, func(q db.Querier) error {
+		record, err := q.GetRecord(ctx, id.String())
+		if err != nil {
+			return notFoundIfNoRows(err)
+		}
+		if record.TenantID != tenantID || record.Type != string(kind) || record.Deleted {
+			return errNotFound
+		}
+		changed, save, err := compare(q)
+		if err != nil {
+			return err
+		}
+		if err := s.updateRecord(ctx, q, record, ifMatch, changed); err != nil {
+			return err
+		}
+		if changed {
+			if err := save(); err != nil {
+				return err
+			}
+		}
+		result, err = load(ctx, q, tenantID, id.String())
+		return err
+	})
+	return result, err
+}
+
+// deleteAll deletes records that belong to another record that is being deleted.
+func (s *Server) deleteAll(ctx context.Context, q db.Querier, records []db.Record, remove func(ctx context.Context, id string) error) error {
+	for _, record := range records {
+		if err := remove(ctx, record.ID); err != nil {
+			return err
+		}
+		if err := s.touch(ctx, q, record, true); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // updateRecord checks the version and counts the change. If changed is false, the
 // content is already as requested; that succeeds with any version, so that clients
 // can safely repeat a request.
