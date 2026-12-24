@@ -75,7 +75,7 @@ func (q *Queries) GetSessionUser(ctx context.Context, arg GetSessionUserParams) 
 }
 
 const listUserMemberships = `-- name: ListUserMemberships :many
-SELECT tenants.id, tenants.name, tenants.address, tenants.email, tenants.phone, tenants.registration_number, tenants.created_at, memberships.role
+SELECT tenants.id, tenants.name, tenants.address, tenants.email, tenants.phone, tenants.registration_number, tenants.created_at, tenants.change_seq, memberships.role
 FROM memberships JOIN tenants ON tenants.id = memberships.tenant_id
 WHERE memberships.user_id = ?
 ORDER BY tenants.name, tenants.id
@@ -103,6 +103,7 @@ func (q *Queries) ListUserMemberships(ctx context.Context, userID string) ([]Lis
 			&i.Tenant.Phone,
 			&i.Tenant.RegistrationNumber,
 			&i.Tenant.CreatedAt,
+			&i.Tenant.ChangeSeq,
 			&i.Role,
 		); err != nil {
 			return nil, err

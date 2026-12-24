@@ -3,10 +3,13 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"runtime/debug"
 	"time"
+
+	"github.com/getkin/kin-openapi/openapi3"
 
 	"beekeeper/internal/api"
 	"beekeeper/internal/apidocs"
@@ -44,19 +47,25 @@ func (s *Server) Handler() (http.Handler, error) {
 		}),
 		api.StdHTTPServerOptions{ErrorHandlerFunc: malformed},
 	)
-	checked, err := newAccess(s, handlers)
+	// The generated spec contains only the operations that are implemented.
+	spec, err := api.GetSpec()
+	if err != nil {
+		return nil, fmt.Errorf("load API spec: %w", err)
+	}
+	// The spec may name a development server, but this server answers under any address.
+	spec.Servers = openapi3.Servers{{URL: "/"}}
+	checked, err := newAccess(s, spec, handlers)
 	if err != nil {
 		return nil, err
 	}
 	mux := http.NewServeMux()
 	mux.Handle("/", checked)
 	if s.config.APIDocs {
-		// The generated spec contains only the operations that are implemented.
-		spec, err := api.GetSpecJSON()
+		data, err := spec.MarshalJSON()
 		if err != nil {
 			return nil, err
 		}
-		mux.Handle(apidocs.Path, apidocs.Handler(spec)) // also redirects from the path without a slash
+		mux.Handle(apidocs.Path, apidocs.Handler(data)) // also redirects from the path without a slash
 	}
 	return logRequests(mux), nil
 }

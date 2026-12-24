@@ -16,6 +16,41 @@ type ApiToken struct {
 	LastUsedAt *int64
 }
 
+type Apiary struct {
+	ID        string
+	TenantID  string
+	Name      string
+	Address   *string
+	Latitude  *float64
+	Longitude *float64
+	Notes     *string
+}
+
+type Hive struct {
+	ID                  string
+	TenantID            string
+	Name                string
+	Kind                *string
+	Status              string
+	StatusChangedAt     *int64
+	ApiaryID            string
+	SplitFromHiveID     *string
+	MergedIntoHiveID    *string
+	BroodFramesPerLayer *int64
+	BroodInitialLayers  *int64
+	BroodInitialFrames  *int64
+	HoneyFramesPerLayer *int64
+	HoneyInitialLayers  *int64
+	HoneyInitialFrames  *int64
+	Notes               *string
+}
+
+type HivePlacement struct {
+	HiveID   string
+	Since    int64
+	ApiaryID string
+}
+
 type Invitation struct {
 	ID        string
 	TenantID  string
@@ -30,6 +65,19 @@ type Membership struct {
 	UserID   string
 	Role     string
 	JoinedAt int64
+}
+
+type Record struct {
+	ID        string
+	TenantID  string
+	Type      string
+	Version   int64
+	ChangeSeq int64
+	Deleted   bool
+	CreatedAt int64
+	CreatedBy string
+	UpdatedAt int64
+	UpdatedBy string
 }
 
 type Session struct {
@@ -47,6 +95,7 @@ type Tenant struct {
 	Phone              *string
 	RegistrationNumber *string
 	CreatedAt          int64
+	ChangeSeq          int64
 }
 
 type User struct {

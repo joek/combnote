@@ -121,7 +121,7 @@ func (q *Queries) CreateInvitation(ctx context.Context, arg CreateInvitationPara
 }
 
 const createTenant = `-- name: CreateTenant :one
-INSERT INTO tenants (id, name, created_at) VALUES (?, ?, ?) RETURNING id, name, address, email, phone, registration_number, created_at
+INSERT INTO tenants (id, name, created_at) VALUES (?, ?, ?) RETURNING id, name, address, email, phone, registration_number, created_at, change_seq
 `
 
 type CreateTenantParams struct {
@@ -141,6 +141,7 @@ func (q *Queries) CreateTenant(ctx context.Context, arg CreateTenantParams) (Ten
 		&i.Phone,
 		&i.RegistrationNumber,
 		&i.CreatedAt,
+		&i.ChangeSeq,
 	)
 	return i, err
 }
@@ -301,7 +302,7 @@ func (q *Queries) GetMemberRole(ctx context.Context, arg GetMemberRoleParams) (s
 }
 
 const getTenant = `-- name: GetTenant :one
-SELECT id, name, address, email, phone, registration_number, created_at FROM tenants WHERE id = ?
+SELECT id, name, address, email, phone, registration_number, created_at, change_seq FROM tenants WHERE id = ?
 `
 
 func (q *Queries) GetTenant(ctx context.Context, id string) (Tenant, error) {
@@ -315,6 +316,7 @@ func (q *Queries) GetTenant(ctx context.Context, id string) (Tenant, error) {
 		&i.Phone,
 		&i.RegistrationNumber,
 		&i.CreatedAt,
+		&i.ChangeSeq,
 	)
 	return i, err
 }
@@ -438,7 +440,7 @@ func (q *Queries) ListMembers(ctx context.Context, tenantID string) ([]ListMembe
 }
 
 const listTenants = `-- name: ListTenants :many
-SELECT id, name, address, email, phone, registration_number, created_at FROM tenants WHERE id > ?1 ORDER BY id LIMIT ?2
+SELECT id, name, address, email, phone, registration_number, created_at, change_seq FROM tenants WHERE id > ?1 ORDER BY id LIMIT ?2
 `
 
 type ListTenantsParams struct {
@@ -463,6 +465,7 @@ func (q *Queries) ListTenants(ctx context.Context, arg ListTenantsParams) ([]Ten
 			&i.Phone,
 			&i.RegistrationNumber,
 			&i.CreatedAt,
+			&i.ChangeSeq,
 		); err != nil {
 			return nil, err
 		}
@@ -548,7 +551,7 @@ func (q *Queries) TouchApiToken(ctx context.Context, arg TouchApiTokenParams) er
 }
 
 const updateTenant = `-- name: UpdateTenant :one
-UPDATE tenants SET name = ?, address = ?, email = ?, phone = ?, registration_number = ? WHERE id = ? RETURNING id, name, address, email, phone, registration_number, created_at
+UPDATE tenants SET name = ?, address = ?, email = ?, phone = ?, registration_number = ? WHERE id = ? RETURNING id, name, address, email, phone, registration_number, created_at, change_seq
 `
 
 type UpdateTenantParams struct {
@@ -578,6 +581,7 @@ func (q *Queries) UpdateTenant(ctx context.Context, arg UpdateTenantParams) (Ten
 		&i.Phone,
 		&i.RegistrationNumber,
 		&i.CreatedAt,
+		&i.ChangeSeq,
 	)
 	return i, err
 }

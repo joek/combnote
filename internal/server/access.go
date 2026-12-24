@@ -64,7 +64,7 @@ type access struct {
 	next   http.Handler
 }
 
-func newAccess(s *Server, next http.Handler) (*access, error) {
+func newAccess(s *Server, spec *openapi3.T, next http.Handler) (*access, error) {
 	openapi3.DefineStringFormatValidator("uuid", openapi3.NewCallbackValidator(func(v string) error {
 		if len(v) != 36 {
 			return errors.New("must have 36 characters")
@@ -76,10 +76,6 @@ func newAccess(s *Server, next http.Handler) (*access, error) {
 		_, err := api.Email(v)
 		return err
 	}))
-	spec, err := api.GetSpec()
-	if err != nil {
-		return nil, fmt.Errorf("load API spec: %w", err)
-	}
 	// Fail at startup instead of serving an operation without protection.
 	for path, item := range spec.Paths.Map() {
 		for method, op := range item.Operations() {
@@ -286,6 +282,10 @@ func bodyErrors(err error) []api.FieldError {
 			pointer.WriteString("/" + strings.NewReplacer("~", "~0", "/", "~1").Replace(part))
 		}
 		return []api.FieldError{{Pointer: pointer.String(), Code: e.SchemaField, Detail: e.Reason}}
+	}
+	// Schemas combined with allOf hide the errors of their parts in wrappers.
+	if inner := errors.Unwrap(err); inner != nil {
+		return bodyErrors(inner)
 	}
 	return nil
 }

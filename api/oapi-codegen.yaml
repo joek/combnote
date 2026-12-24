@@ -30,3 +30,14 @@ output-options:
     - listApiTokens
     - createApiToken
     - deleteApiToken
+    - listApiaries
+    - createApiary
+    - getApiary
+    - updateApiary
+    - deleteApiary
+    - listHives
+    - createHive
+    - getHive
+    - updateHive
+    - deleteHive
+    - listChanges

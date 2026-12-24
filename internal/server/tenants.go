@@ -42,7 +42,7 @@ func (s *Server) AdminListTenants(ctx context.Context, request api.AdminListTena
 	if request.Params.Cursor != nil {
 		after = *request.Params.Cursor
 		if uuid.Validate(after) != nil {
-			return nil, newProblem(http.StatusBadRequest, "bad_cursor", "The cursor is invalid.")
+			return nil, errBadCursor
 		}
 	}
 	rows, err := s.store.ListTenants(ctx, db.ListTenantsParams{AfterID: after, MaxRows: int64(limit) + 1})

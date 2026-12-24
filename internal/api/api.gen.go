@@ -23,6 +23,330 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for ApplicationUnit.
+const (
+	G     ApplicationUnit = "g"
+	Ml    ApplicationUnit = "ml"
+	Piece ApplicationUnit = "piece"
+	Strip ApplicationUnit = "strip"
+)
+
+// Valid indicates whether the value is a known member of the ApplicationUnit enum.
+func (e ApplicationUnit) Valid() bool {
+	switch e {
+	case G:
+		return true
+	case Ml:
+		return true
+	case Piece:
+		return true
+	case Strip:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FeedingType.
+const (
+	FeedingTypeFondant FeedingType = "fondant"
+	FeedingTypeHoney   FeedingType = "honey"
+	FeedingTypeOther   FeedingType = "other"
+	FeedingTypePollen  FeedingType = "pollen"
+	FeedingTypeSyrup   FeedingType = "syrup"
+)
+
+// Valid indicates whether the value is a known member of the FeedingType enum.
+func (e FeedingType) Valid() bool {
+	switch e {
+	case FeedingTypeFondant:
+		return true
+	case FeedingTypeHoney:
+		return true
+	case FeedingTypeOther:
+		return true
+	case FeedingTypePollen:
+		return true
+	case FeedingTypeSyrup:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FeedingUnit.
+const (
+	FeedingUnitKg FeedingUnit = "kg"
+	FeedingUnitL  FeedingUnit = "l"
+)
+
+// Valid indicates whether the value is a known member of the FeedingUnit enum.
+func (e FeedingUnit) Valid() bool {
+	switch e {
+	case FeedingUnitKg:
+		return true
+	case FeedingUnitL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FeedingInputType.
+const (
+	FeedingInputTypeFondant FeedingInputType = "fondant"
+	FeedingInputTypeHoney   FeedingInputType = "honey"
+	FeedingInputTypeOther   FeedingInputType = "other"
+	FeedingInputTypePollen  FeedingInputType = "pollen"
+	FeedingInputTypeSyrup   FeedingInputType = "syrup"
+)
+
+// Valid indicates whether the value is a known member of the FeedingInputType enum.
+func (e FeedingInputType) Valid() bool {
+	switch e {
+	case FeedingInputTypeFondant:
+		return true
+	case FeedingInputTypeHoney:
+		return true
+	case FeedingInputTypeOther:
+		return true
+	case FeedingInputTypePollen:
+		return true
+	case FeedingInputTypeSyrup:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FeedingInputUnit.
+const (
+	FeedingInputUnitKg FeedingInputUnit = "kg"
+	FeedingInputUnitL  FeedingInputUnit = "l"
+)
+
+// Valid indicates whether the value is a known member of the FeedingInputUnit enum.
+func (e FeedingInputUnit) Valid() bool {
+	switch e {
+	case FeedingInputUnitKg:
+		return true
+	case FeedingInputUnitL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FrameStatus.
+const (
+	Explained   FrameStatus = "explained"
+	Ok          FrameStatus = "ok"
+	Unexplained FrameStatus = "unexplained"
+)
+
+// Valid indicates whether the value is a known member of the FrameStatus enum.
+func (e FrameStatus) Valid() bool {
+	switch e {
+	case Explained:
+		return true
+	case Ok:
+		return true
+	case Unexplained:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HiveKind.
+const (
+	Nucleus    HiveKind = "nucleus"
+	Production HiveKind = "production"
+)
+
+// Valid indicates whether the value is a known member of the HiveKind enum.
+func (e HiveKind) Valid() bool {
+	switch e {
+	case Nucleus:
+		return true
+	case Production:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HiveStatus.
+const (
+	Active HiveStatus = "active"
+	Dead   HiveStatus = "dead"
+	Merged HiveStatus = "merged"
+	Sold   HiveStatus = "sold"
+)
+
+// Valid indicates whether the value is a known member of the HiveStatus enum.
+func (e HiveStatus) Valid() bool {
+	switch e {
+	case Active:
+		return true
+	case Dead:
+		return true
+	case Merged:
+		return true
+	case Sold:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhotoOwnerType.
+const (
+	PhotoOwnerTypeApiary      PhotoOwnerType = "apiary"
+	PhotoOwnerTypeHive        PhotoOwnerType = "hive"
+	PhotoOwnerTypeInspection  PhotoOwnerType = "inspection"
+	PhotoOwnerTypeTreatment   PhotoOwnerType = "treatment"
+	PhotoOwnerTypeVarroaCount PhotoOwnerType = "varroa_count"
+)
+
+// Valid indicates whether the value is a known member of the PhotoOwnerType enum.
+func (e PhotoOwnerType) Valid() bool {
+	switch e {
+	case PhotoOwnerTypeApiary:
+		return true
+	case PhotoOwnerTypeHive:
+		return true
+	case PhotoOwnerTypeInspection:
+		return true
+	case PhotoOwnerTypeTreatment:
+		return true
+	case PhotoOwnerTypeVarroaCount:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhotoState.
+const (
+	Pending  PhotoState = "pending"
+	Uploaded PhotoState = "uploaded"
+)
+
+// Valid indicates whether the value is a known member of the PhotoState enum.
+func (e PhotoState) Valid() bool {
+	switch e {
+	case Pending:
+		return true
+	case Uploaded:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QueenMarkColor.
+const (
+	QueenMarkColorBlue   QueenMarkColor = "blue"
+	QueenMarkColorGreen  QueenMarkColor = "green"
+	QueenMarkColorRed    QueenMarkColor = "red"
+	QueenMarkColorWhite  QueenMarkColor = "white"
+	QueenMarkColorYellow QueenMarkColor = "yellow"
+)
+
+// Valid indicates whether the value is a known member of the QueenMarkColor enum.
+func (e QueenMarkColor) Valid() bool {
+	switch e {
+	case QueenMarkColorBlue:
+		return true
+	case QueenMarkColorGreen:
+		return true
+	case QueenMarkColorRed:
+		return true
+	case QueenMarkColorWhite:
+		return true
+	case QueenMarkColorYellow:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QueenInputMarkColor.
+const (
+	QueenInputMarkColorBlue   QueenInputMarkColor = "blue"
+	QueenInputMarkColorGreen  QueenInputMarkColor = "green"
+	QueenInputMarkColorRed    QueenInputMarkColor = "red"
+	QueenInputMarkColorWhite  QueenInputMarkColor = "white"
+	QueenInputMarkColorYellow QueenInputMarkColor = "yellow"
+)
+
+// Valid indicates whether the value is a known member of the QueenInputMarkColor enum.
+func (e QueenInputMarkColor) Valid() bool {
+	switch e {
+	case QueenInputMarkColorBlue:
+		return true
+	case QueenInputMarkColorGreen:
+		return true
+	case QueenInputMarkColorRed:
+		return true
+	case QueenInputMarkColorWhite:
+		return true
+	case QueenInputMarkColorYellow:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RecordType.
+const (
+	RecordTypeApiary           RecordType = "apiary"
+	RecordTypeFeeding          RecordType = "feeding"
+	RecordTypeHarvest          RecordType = "harvest"
+	RecordTypeHive             RecordType = "hive"
+	RecordTypeInspection       RecordType = "inspection"
+	RecordTypePhoto            RecordType = "photo"
+	RecordTypeQueen            RecordType = "queen"
+	RecordTypeTag              RecordType = "tag"
+	RecordTypeTask             RecordType = "task"
+	RecordTypeTreatment        RecordType = "treatment"
+	RecordTypeTreatmentProduct RecordType = "treatment_product"
+	RecordTypeVarroaCount      RecordType = "varroa_count"
+)
+
+// Valid indicates whether the value is a known member of the RecordType enum.
+func (e RecordType) Valid() bool {
+	switch e {
+	case RecordTypeApiary:
+		return true
+	case RecordTypeFeeding:
+		return true
+	case RecordTypeHarvest:
+		return true
+	case RecordTypeHive:
+		return true
+	case RecordTypeInspection:
+		return true
+	case RecordTypePhoto:
+		return true
+	case RecordTypeQueen:
+		return true
+	case RecordTypeTag:
+		return true
+	case RecordTypeTask:
+		return true
+	case RecordTypeTreatment:
+		return true
+	case RecordTypeTreatmentProduct:
+		return true
+	case RecordTypeVarroaCount:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Role.
 const (
 	Editor Role = "editor"
@@ -38,6 +362,147 @@ func (e Role) Valid() bool {
 	case Owner:
 		return true
 	case Viewer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SwarmCells.
+const (
+	Capped SwarmCells = "capped"
+	Cups   SwarmCells = "cups"
+	None   SwarmCells = "none"
+	Open   SwarmCells = "open"
+)
+
+// Valid indicates whether the value is a known member of the SwarmCells enum.
+func (e SwarmCells) Valid() bool {
+	switch e {
+	case Capped:
+		return true
+	case Cups:
+		return true
+	case None:
+		return true
+	case Open:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TagType.
+const (
+	Manual TagType = "manual"
+	Nfc    TagType = "nfc"
+	Qr     TagType = "qr"
+	Rfid   TagType = "rfid"
+)
+
+// Valid indicates whether the value is a known member of the TagType enum.
+func (e TagType) Valid() bool {
+	switch e {
+	case Manual:
+		return true
+	case Nfc:
+		return true
+	case Qr:
+		return true
+	case Rfid:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TreatmentMethod.
+const (
+	TreatmentMethodEvaporation  TreatmentMethod = "evaporation"
+	TreatmentMethodOther        TreatmentMethod = "other"
+	TreatmentMethodSpraying     TreatmentMethod = "spraying"
+	TreatmentMethodStrips       TreatmentMethod = "strips"
+	TreatmentMethodTrickling    TreatmentMethod = "trickling"
+	TreatmentMethodVaporisation TreatmentMethod = "vaporisation"
+)
+
+// Valid indicates whether the value is a known member of the TreatmentMethod enum.
+func (e TreatmentMethod) Valid() bool {
+	switch e {
+	case TreatmentMethodEvaporation:
+		return true
+	case TreatmentMethodOther:
+		return true
+	case TreatmentMethodSpraying:
+		return true
+	case TreatmentMethodStrips:
+		return true
+	case TreatmentMethodTrickling:
+		return true
+	case TreatmentMethodVaporisation:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TreatmentType.
+const (
+	Continuous TreatmentType = "continuous"
+	Repeated   TreatmentType = "repeated"
+	Single     TreatmentType = "single"
+)
+
+// Valid indicates whether the value is a known member of the TreatmentType enum.
+func (e TreatmentType) Valid() bool {
+	switch e {
+	case Continuous:
+		return true
+	case Repeated:
+		return true
+	case Single:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VarroaMethod.
+const (
+	AlcoholWash VarroaMethod = "alcohol_wash"
+	Co2         VarroaMethod = "co2"
+	MiteDrop    VarroaMethod = "mite_drop"
+	SugarRoll   VarroaMethod = "sugar_roll"
+)
+
+// Valid indicates whether the value is a known member of the VarroaMethod enum.
+func (e VarroaMethod) Valid() bool {
+	switch e {
+	case AlcoholWash:
+		return true
+	case Co2:
+		return true
+	case MiteDrop:
+		return true
+	case SugarRoll:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VarroaResultUnit.
+const (
+	MitesPer100Bees VarroaResultUnit = "mites_per_100_bees"
+	MitesPerDay     VarroaResultUnit = "mites_per_day"
+)
+
+// Valid indicates whether the value is a known member of the VarroaResultUnit enum.
+func (e VarroaResultUnit) Valid() bool {
+	switch e {
+	case MitesPer100Bees:
+		return true
+	case MitesPerDay:
 		return true
 	default:
 		return false
@@ -83,6 +548,202 @@ type ApiTokenCreated struct {
 	Secret string `json:"secret"`
 }
 
+// Apiary defines model for Apiary.
+type Apiary struct {
+	Address   *string   `json:"address,omitempty"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+	Id        openapi_types.UUID `json:"id"`
+	Latitude  *float64           `json:"latitude,omitempty"`
+	Longitude *float64           `json:"longitude,omitempty"`
+	Name      string             `json:"name"`
+
+	// Notes Free text.
+	Notes     *string   `json:"notes,omitempty"`
+	UpdatedAt time.Time `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+}
+
+// ApiaryCreate defines model for ApiaryCreate.
+type ApiaryCreate struct {
+	Address *string `json:"address,omitempty"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id        *openapi_types.UUID `json:"id,omitempty"`
+	Latitude  *float64            `json:"latitude,omitempty"`
+	Longitude *float64            `json:"longitude,omitempty"`
+	Name      string              `json:"name"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+}
+
+// ApiaryInput defines model for ApiaryInput.
+type ApiaryInput struct {
+	Address   *string  `json:"address,omitempty"`
+	Latitude  *float64 `json:"latitude,omitempty"`
+	Longitude *float64 `json:"longitude,omitempty"`
+	Name      string   `json:"name"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+}
+
+// ApiaryPage defines model for ApiaryPage.
+type ApiaryPage struct {
+	Items []Apiary `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
+}
+
+// Application One dose. Supplier, batch and receipt are optional so that a dose can be recorded in the field, but the treatment register is incomplete without them.
+type Application struct {
+	// Amount Dose.
+	Amount    float64   `json:"amount"`
+	AppliedAt time.Time `json:"appliedAt"`
+
+	// BatchNumber Batch (lot) number of the medicine.
+	BatchNumber *string `json:"batchNumber,omitempty"`
+
+	// DurationDays Duration to show in the treatment register.
+	DurationDays *int `json:"durationDays,omitempty"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// ReceiptNumber Evidence of purchase.
+	ReceiptNumber   *string `json:"receiptNumber,omitempty"`
+	SupplierAddress *string `json:"supplierAddress,omitempty"`
+	SupplierName    *string `json:"supplierName,omitempty"`
+
+	// TreatedBy Name of the person who applied it.
+	TreatedBy *string         `json:"treatedBy,omitempty"`
+	Unit      ApplicationUnit `json:"unit"`
+}
+
+// ApplicationUnit defines model for Application.Unit.
+type ApplicationUnit string
+
+// BroodSectionChange Layers and frames added to or removed from the brood section. Omit if unchanged.
+type BroodSectionChange struct {
+	// BroodFramesAdded Frames with brood. Negative if removed.
+	BroodFramesAdded *int `json:"broodFramesAdded,omitempty"`
+
+	// DeviationReason Why the number of frames does not fill the layers, for example an extra frame hung in on purpose.
+	DeviationReason *string `json:"deviationReason,omitempty"`
+
+	// DrawnFramesAdded Drawn frames. Negative if removed.
+	DrawnFramesAdded *int `json:"drawnFramesAdded,omitempty"`
+
+	// FoodFramesAdded Frames with food. Negative if removed.
+	FoodFramesAdded *int `json:"foodFramesAdded,omitempty"`
+
+	// FoundationFramesAdded Frames with foundation. Negative if removed.
+	FoundationFramesAdded *int `json:"foundationFramesAdded,omitempty"`
+
+	// LayersAdded Negative if removed.
+	LayersAdded *int `json:"layersAdded,omitempty"`
+}
+
+// Changes defines model for Changes.
+type Changes struct {
+	Apiaries []Apiary `json:"apiaries"`
+
+	// Deleted Records deleted since the cursor.
+	Deleted  []DeletedRecord `json:"deleted"`
+	Feedings []Feeding       `json:"feedings"`
+	Harvests []Harvest       `json:"harvests"`
+
+	// HasMore Whether more changes are available now.
+	HasMore     bool         `json:"hasMore"`
+	Hives       []Hive       `json:"hives"`
+	Inspections []Inspection `json:"inspections"`
+
+	// NextCursor Send with the next request, also after the last page.
+	NextCursor        string             `json:"nextCursor"`
+	Photos            []Photo            `json:"photos"`
+	Queens            []Queen            `json:"queens"`
+	Tags              []Tag              `json:"tags"`
+	Tasks             []Task             `json:"tasks"`
+	TreatmentProducts []TreatmentProduct `json:"treatmentProducts"`
+	Treatments        []Treatment        `json:"treatments"`
+	VarroaCounts      []VarroaCount      `json:"varroaCounts"`
+}
+
+// ClientId defines model for ClientId.
+type ClientId struct {
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+}
+
+// DeletedRecord defines model for DeletedRecord.
+type DeletedRecord struct {
+	Id openapi_types.UUID `json:"id"`
+
+	// Type Kind of record.
+	Type RecordType `json:"type"`
+}
+
+// Feeding defines model for Feeding.
+type Feeding struct {
+	Amount    float64   `json:"amount"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+	FedAt     time.Time          `json:"fedAt"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+	Id     openapi_types.UUID `json:"id"`
+
+	// Notes Free text.
+	Notes     *string     `json:"notes,omitempty"`
+	Type      FeedingType `json:"type"`
+	Unit      FeedingUnit `json:"unit"`
+	UpdatedAt time.Time   `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+}
+
+// FeedingType defines model for Feeding.Type.
+type FeedingType string
+
+// FeedingUnit defines model for Feeding.Unit.
+type FeedingUnit string
+
+// FeedingInput defines model for FeedingInput.
+type FeedingInput struct {
+	Amount float64   `json:"amount"`
+	FedAt  time.Time `json:"fedAt"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// Notes Free text.
+	Notes *string          `json:"notes,omitempty"`
+	Type  FeedingInputType `json:"type"`
+	Unit  FeedingInputUnit `json:"unit"`
+}
+
+// FeedingInputType defines model for FeedingInput.Type.
+type FeedingInputType string
+
+// FeedingInputUnit defines model for FeedingInput.Unit.
+type FeedingInputUnit string
+
 // FieldError defines model for FieldError.
 type FieldError struct {
 	// Code Stable, machine-readable error code, such as `required`.
@@ -93,6 +754,330 @@ type FieldError struct {
 
 	// Pointer JSON pointer to the invalid field.
 	Pointer string `json:"pointer"`
+}
+
+// FrameStatus `ok`: frames equal layers times `framesPerLayer`. `explained`: they differ, and the latest inspection that changed this section gives a reason. `unexplained`: they differ without a reason.
+type FrameStatus string
+
+// Harvest defines model for Harvest.
+type Harvest struct {
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy   openapi_types.UUID `json:"createdBy"`
+	HarvestedAt time.Time          `json:"harvestedAt"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// HoneyType For example spring or summer honey.
+	HoneyType *string            `json:"honeyType,omitempty"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// Notes Free text.
+	Notes     *string   `json:"notes,omitempty"`
+	UpdatedAt time.Time `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+
+	// WaterContentPercent Omit if not measured.
+	WaterContentPercent *float64 `json:"waterContentPercent,omitempty"`
+	WeightKg            float64  `json:"weightKg"`
+}
+
+// HarvestInput defines model for HarvestInput.
+type HarvestInput struct {
+	HarvestedAt time.Time `json:"harvestedAt"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// HoneyType For example spring or summer honey.
+	HoneyType *string `json:"honeyType,omitempty"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// WaterContentPercent Omit if not measured.
+	WaterContentPercent *float64 `json:"waterContentPercent,omitempty"`
+	WeightKg            float64  `json:"weightKg"`
+}
+
+// Hive defines model for Hive.
+type Hive struct {
+	// ApiaryId Current location: the latest placement.
+	ApiaryId *openapi_types.UUID `json:"apiaryId,omitempty"`
+
+	// BroodSetup Brood section, below the queen excluder.
+	BroodSetup *SectionSetup `json:"broodSetup,omitempty"`
+
+	// BroodState Absent without `broodSetup`.
+	BroodState *SectionState `json:"broodState,omitempty"`
+	CreatedAt  time.Time     `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+
+	// HoneySetup Honey section, above the queen excluder. Requires `broodSetup`. If omitted while `broodSetup` is set, it starts empty with 10 frames per layer.
+	HoneySetup *SectionSetup `json:"honeySetup,omitempty"`
+
+	// HoneyState Absent without `broodSetup`.
+	HoneyState *SectionState      `json:"honeyState,omitempty"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// Kind Production colony or nucleus.
+	Kind *HiveKind `json:"kind,omitempty"`
+
+	// MergedIntoHiveId Required if the status is `merged`, otherwise not allowed.
+	MergedIntoHiveId *openapi_types.UUID `json:"mergedIntoHiveId,omitempty"`
+
+	// Name Name or number. Does not have to be unique, because numbers are reused.
+	Name string `json:"name"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// Placements History of locations, returned in order of time. To move a hive, add an entry. Two entries cannot have the same time.
+	Placements []Placement `json:"placements"`
+
+	// SplitFromHiveId Hive this colony was split from.
+	SplitFromHiveId *openapi_types.UUID `json:"splitFromHiveId,omitempty"`
+
+	// Status State of the colony.
+	Status HiveStatus `json:"status"`
+
+	// StatusChangedAt When the colony was merged, sold or died. Required unless the status is `active`, otherwise not allowed.
+	StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+	UpdatedAt       time.Time  `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+}
+
+// HiveCreate defines model for HiveCreate.
+type HiveCreate struct {
+	// BroodSetup Brood section, below the queen excluder.
+	BroodSetup *SectionSetup `json:"broodSetup,omitempty"`
+
+	// HoneySetup Honey section, above the queen excluder. Requires `broodSetup`. If omitted while `broodSetup` is set, it starts empty with 10 frames per layer.
+	HoneySetup *SectionSetup `json:"honeySetup,omitempty"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+
+	// Kind Production colony or nucleus.
+	Kind *HiveKind `json:"kind,omitempty"`
+
+	// MergedIntoHiveId Required if the status is `merged`, otherwise not allowed.
+	MergedIntoHiveId *openapi_types.UUID `json:"mergedIntoHiveId,omitempty"`
+
+	// Name Name or number. Does not have to be unique, because numbers are reused.
+	Name string `json:"name"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// Placements History of locations, returned in order of time. To move a hive, add an entry. Two entries cannot have the same time.
+	Placements []Placement `json:"placements"`
+
+	// SplitFromHiveId Hive this colony was split from.
+	SplitFromHiveId *openapi_types.UUID `json:"splitFromHiveId,omitempty"`
+
+	// Status State of the colony.
+	Status HiveStatus `json:"status"`
+
+	// StatusChangedAt When the colony was merged, sold or died. Required unless the status is `active`, otherwise not allowed.
+	StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+}
+
+// HiveInput A hive is the colony. The physical box is not tracked.
+type HiveInput struct {
+	// BroodSetup Brood section, below the queen excluder.
+	BroodSetup *SectionSetup `json:"broodSetup,omitempty"`
+
+	// HoneySetup Honey section, above the queen excluder. Requires `broodSetup`. If omitted while `broodSetup` is set, it starts empty with 10 frames per layer.
+	HoneySetup *SectionSetup `json:"honeySetup,omitempty"`
+
+	// Kind Production colony or nucleus.
+	Kind *HiveKind `json:"kind,omitempty"`
+
+	// MergedIntoHiveId Required if the status is `merged`, otherwise not allowed.
+	MergedIntoHiveId *openapi_types.UUID `json:"mergedIntoHiveId,omitempty"`
+
+	// Name Name or number. Does not have to be unique, because numbers are reused.
+	Name string `json:"name"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// Placements History of locations, returned in order of time. To move a hive, add an entry. Two entries cannot have the same time.
+	Placements []Placement `json:"placements"`
+
+	// SplitFromHiveId Hive this colony was split from.
+	SplitFromHiveId *openapi_types.UUID `json:"splitFromHiveId,omitempty"`
+
+	// Status State of the colony.
+	Status HiveStatus `json:"status"`
+
+	// StatusChangedAt When the colony was merged, sold or died. Required unless the status is `active`, otherwise not allowed.
+	StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+}
+
+// HiveKind Production colony or nucleus.
+type HiveKind string
+
+// HivePage defines model for HivePage.
+type HivePage struct {
+	Items []Hive `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
+}
+
+// HiveStatus State of the colony.
+type HiveStatus string
+
+// HoneySectionChange Layers and frames added to or removed from the honey section. Omit if unchanged.
+type HoneySectionChange struct {
+	// DeviationReason Why the number of frames does not fill the layers, for example an extra frame hung in on purpose.
+	DeviationReason *string `json:"deviationReason,omitempty"`
+
+	// DrawnFramesAdded Drawn frames. Negative if removed.
+	DrawnFramesAdded *int `json:"drawnFramesAdded,omitempty"`
+
+	// FoundationFramesAdded Frames with foundation. Negative if removed.
+	FoundationFramesAdded *int `json:"foundationFramesAdded,omitempty"`
+
+	// HoneyFramesAdded Frames with honey. Negative if removed.
+	HoneyFramesAdded *int `json:"honeyFramesAdded,omitempty"`
+
+	// LayersAdded Negative if removed.
+	LayersAdded *int `json:"layersAdded,omitempty"`
+}
+
+// Inspection defines model for Inspection.
+type Inspection struct {
+	// BroodSection Layers and frames added to or removed from the brood section. Omit if unchanged.
+	BroodSection *BroodSectionChange `json:"broodSection,omitempty"`
+
+	// CappedBrood Amount of capped brood. From 0 to 4 in steps of 0.5; omit if not assessed.
+	CappedBrood *Rating `json:"cappedBrood,omitempty"`
+
+	// CombCalmness How calmly the bees stay on the comb; 4 is calmest. From 0 to 4 in steps of 0.5; omit if not assessed.
+	CombCalmness *Rating   `json:"combCalmness,omitempty"`
+	CreatedAt    time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+
+	// DroneBroodCut Whether drone brood was cut out.
+	DroneBroodCut *bool `json:"droneBroodCut,omitempty"`
+
+	// Eggs Amount of eggs. From 0 to 4 in steps of 0.5; omit if not assessed.
+	Eggs *Rating `json:"eggs,omitempty"`
+
+	// Gentleness 4 is gentlest. From 0 to 4 in steps of 0.5; omit if not assessed.
+	Gentleness *Rating `json:"gentleness,omitempty"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// HiveWeightKg Total weight of the hive in kilograms. Basis for estimating food stores. Omit if not weighed.
+	HiveWeightKg *float64 `json:"hiveWeightKg,omitempty"`
+
+	// HoneySection Layers and frames added to or removed from the honey section. Omit if unchanged.
+	HoneySection *HoneySectionChange `json:"honeySection,omitempty"`
+	Id           openapi_types.UUID  `json:"id"`
+	InspectedAt  time.Time           `json:"inspectedAt"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// OpenBrood Amount of open brood. From 0 to 4 in steps of 0.5; omit if not assessed.
+	OpenBrood *Rating `json:"openBrood,omitempty"`
+
+	// QueenSeen Omit if not checked.
+	QueenSeen *bool `json:"queenSeen,omitempty"`
+
+	// Strength Colony strength. From 0 to 4 in steps of 0.5; omit if not assessed.
+	Strength *Rating `json:"strength,omitempty"`
+
+	// SwarmCells Most advanced stage found. Omit if not checked.
+	SwarmCells *SwarmCells `json:"swarmCells,omitempty"`
+
+	// SwarmCellsRemoved Whether swarm cells were removed.
+	SwarmCellsRemoved *bool `json:"swarmCellsRemoved,omitempty"`
+
+	// TemperatureC Outside temperature in degrees Celsius.
+	TemperatureC *float64  `json:"temperatureC,omitempty"`
+	UpdatedAt    time.Time `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64   `json:"version"`
+	Weather *string `json:"weather,omitempty"`
+}
+
+// InspectionInput defines model for InspectionInput.
+type InspectionInput struct {
+	// BroodSection Layers and frames added to or removed from the brood section. Omit if unchanged.
+	BroodSection *BroodSectionChange `json:"broodSection,omitempty"`
+
+	// CappedBrood Amount of capped brood. From 0 to 4 in steps of 0.5; omit if not assessed.
+	CappedBrood *Rating `json:"cappedBrood,omitempty"`
+
+	// CombCalmness How calmly the bees stay on the comb; 4 is calmest. From 0 to 4 in steps of 0.5; omit if not assessed.
+	CombCalmness *Rating `json:"combCalmness,omitempty"`
+
+	// DroneBroodCut Whether drone brood was cut out.
+	DroneBroodCut *bool `json:"droneBroodCut,omitempty"`
+
+	// Eggs Amount of eggs. From 0 to 4 in steps of 0.5; omit if not assessed.
+	Eggs *Rating `json:"eggs,omitempty"`
+
+	// Gentleness 4 is gentlest. From 0 to 4 in steps of 0.5; omit if not assessed.
+	Gentleness *Rating `json:"gentleness,omitempty"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// HiveWeightKg Total weight of the hive in kilograms. Basis for estimating food stores. Omit if not weighed.
+	HiveWeightKg *float64 `json:"hiveWeightKg,omitempty"`
+
+	// HoneySection Layers and frames added to or removed from the honey section. Omit if unchanged.
+	HoneySection *HoneySectionChange `json:"honeySection,omitempty"`
+	InspectedAt  time.Time           `json:"inspectedAt"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// OpenBrood Amount of open brood. From 0 to 4 in steps of 0.5; omit if not assessed.
+	OpenBrood *Rating `json:"openBrood,omitempty"`
+
+	// QueenSeen Omit if not checked.
+	QueenSeen *bool `json:"queenSeen,omitempty"`
+
+	// Strength Colony strength. From 0 to 4 in steps of 0.5; omit if not assessed.
+	Strength *Rating `json:"strength,omitempty"`
+
+	// SwarmCells Most advanced stage found. Omit if not checked.
+	SwarmCells *SwarmCells `json:"swarmCells,omitempty"`
+
+	// SwarmCellsRemoved Whether swarm cells were removed.
+	SwarmCellsRemoved *bool `json:"swarmCellsRemoved,omitempty"`
+
+	// TemperatureC Outside temperature in degrees Celsius.
+	TemperatureC *float64 `json:"temperatureC,omitempty"`
+	Weather      *string  `json:"weather,omitempty"`
 }
 
 // Invitation defines model for Invitation.
@@ -149,6 +1134,64 @@ type OwnerInvitationCreate struct {
 	Email openapi_types.Email `json:"email"`
 }
 
+// Photo defines model for Photo.
+type Photo struct {
+	Caption     *string   `json:"caption,omitempty"`
+	ContentType *string   `json:"contentType,omitempty"`
+	CreatedAt   time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// OwnerId ID of the record the photo belongs to.
+	OwnerId openapi_types.UUID `json:"ownerId"`
+
+	// OwnerType Kind of record the photo belongs to.
+	OwnerType PhotoOwnerType `json:"ownerType"`
+
+	// Sha256 Checksum of the stored image.
+	Sha256 *string `json:"sha256,omitempty"`
+
+	// Size Bytes.
+	Size      *int64      `json:"size,omitempty"`
+	State     *PhotoState `json:"state,omitempty"`
+	TakenAt   *time.Time  `json:"takenAt,omitempty"`
+	UpdatedAt time.Time   `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+}
+
+// PhotoInput defines model for PhotoInput.
+type PhotoInput struct {
+	Caption *string `json:"caption,omitempty"`
+
+	// OwnerId ID of the record the photo belongs to.
+	OwnerId openapi_types.UUID `json:"ownerId"`
+
+	// OwnerType Kind of record the photo belongs to.
+	OwnerType PhotoOwnerType `json:"ownerType"`
+	TakenAt   *time.Time     `json:"takenAt,omitempty"`
+}
+
+// PhotoOwnerType Kind of record the photo belongs to.
+type PhotoOwnerType string
+
+// PhotoState Whether the image has been uploaded.
+type PhotoState string
+
+// Placement defines model for Placement.
+type Placement struct {
+	ApiaryId openapi_types.UUID `json:"apiaryId"`
+
+	// Since When the hive arrived.
+	Since time.Time `json:"since"`
+}
+
 // Problem Error in RFC 9457 format.
 type Problem struct {
 	// Code Stable, machine-readable error code, such as `tag_in_use`.
@@ -170,8 +1213,206 @@ type Problem struct {
 	Type string `json:"type"`
 }
 
+// Queen defines model for Queen.
+type Queen struct {
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+
+	// EndedAt When she died, was replaced or was given away.
+	EndedAt *time.Time `json:"endedAt,omitempty"`
+
+	// HiveId Hive she heads. Omit if she is not in a hive.
+	HiveId       *openapi_types.UUID `json:"hiveId,omitempty"`
+	Id           openapi_types.UUID  `json:"id"`
+	IntroducedAt *time.Time          `json:"introducedAt,omitempty"`
+	MarkColor    *QueenMarkColor     `json:"markColor,omitempty"`
+	MarkNumber   *string             `json:"markNumber,omitempty"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// Origin Breeder, line or own breeding.
+	Origin         *string   `json:"origin,omitempty"`
+	StudbookNumber *string   `json:"studbookNumber,omitempty"`
+	UpdatedAt      time.Time `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+
+	// Year Year of hatching.
+	Year *int `json:"year,omitempty"`
+}
+
+// QueenMarkColor defines model for Queen.MarkColor.
+type QueenMarkColor string
+
+// QueenInput defines model for QueenInput.
+type QueenInput struct {
+	// EndedAt When she died, was replaced or was given away.
+	EndedAt *time.Time `json:"endedAt,omitempty"`
+
+	// HiveId Hive she heads. Omit if she is not in a hive.
+	HiveId       *openapi_types.UUID  `json:"hiveId,omitempty"`
+	IntroducedAt *time.Time           `json:"introducedAt,omitempty"`
+	MarkColor    *QueenInputMarkColor `json:"markColor,omitempty"`
+	MarkNumber   *string              `json:"markNumber,omitempty"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// Origin Breeder, line or own breeding.
+	Origin         *string `json:"origin,omitempty"`
+	StudbookNumber *string `json:"studbookNumber,omitempty"`
+
+	// Year Year of hatching.
+	Year *int `json:"year,omitempty"`
+}
+
+// QueenInputMarkColor defines model for QueenInput.MarkColor.
+type QueenInputMarkColor string
+
+// Rating From 0 to 4 in steps of 0.5. Omit if not assessed.
+type Rating = float64
+
+// Record Fields shared by all beekeeping records.
+type Record struct {
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+	Id        openapi_types.UUID `json:"id"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+}
+
+// RecordType Kind of record.
+type RecordType string
+
 // Role Role within a tenant.
 type Role string
+
+// SectionSetup defines model for SectionSetup.
+type SectionSetup struct {
+	// FramesPerLayer Frames that fit in one layer.
+	FramesPerLayer *int `json:"framesPerLayer,omitempty"`
+
+	// InitialFrames Frames when record-keeping started.
+	InitialFrames int `json:"initialFrames"`
+
+	// InitialLayers Layers when record-keeping started.
+	InitialLayers int `json:"initialLayers"`
+}
+
+// SectionState Calculated from the setup and all inspections.
+type SectionState struct {
+	// Frames Initial frames plus all frames added.
+	Frames int `json:"frames"`
+
+	// Layers Initial layers plus all layers added.
+	Layers int `json:"layers"`
+
+	// Status `ok`: frames equal layers times `framesPerLayer`. `explained`: they differ, and the latest inspection that changed this section gives a reason. `unexplained`: they differ without a reason.
+	Status FrameStatus `json:"status"`
+}
+
+// SwarmCells Most advanced stage found. Omit if not checked.
+type SwarmCells string
+
+// Tag defines model for Tag.
+type Tag struct {
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+
+	// HiveId Hive carrying the tag. Omit to release the tag.
+	HiveId *openapi_types.UUID `json:"hiveId,omitempty"`
+	Id     openapi_types.UUID  `json:"id"`
+
+	// Type Kind of tag.
+	Type      TagType   `json:"type"`
+	UpdatedAt time.Time `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Value Identifier read from the tag. NFC and RFID identifiers are upper-case hexadecimal without separators.
+	Value string `json:"value"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+}
+
+// TagInput Type and value are unique within a tenant.
+type TagInput struct {
+	// HiveId Hive carrying the tag. Omit to release the tag.
+	HiveId *openapi_types.UUID `json:"hiveId,omitempty"`
+
+	// Type Kind of tag.
+	Type TagType `json:"type"`
+
+	// Value Identifier read from the tag. NFC and RFID identifiers are upper-case hexadecimal without separators.
+	Value string `json:"value"`
+}
+
+// TagType Kind of tag.
+type TagType string
+
+// Task defines model for Task.
+type Task struct {
+	// ApiaryId Apiary the task is about.
+	ApiaryId *openapi_types.UUID `json:"apiaryId,omitempty"`
+
+	// CompletedAt Omit while the task is open.
+	CompletedAt *time.Time `json:"completedAt,omitempty"`
+	CreatedAt   time.Time  `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID  `json:"createdBy"`
+	DueOn     *openapi_types.Date `json:"dueOn,omitempty"`
+
+	// HiveId Hive the task is about.
+	HiveId *openapi_types.UUID `json:"hiveId,omitempty"`
+	Id     openapi_types.UUID  `json:"id"`
+
+	// Notes Free text.
+	Notes     *string   `json:"notes,omitempty"`
+	Title     string    `json:"title"`
+	UpdatedAt time.Time `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+}
+
+// TaskInput Set `hiveId`, `apiaryId` or neither, but not both.
+type TaskInput struct {
+	// ApiaryId Apiary the task is about.
+	ApiaryId *openapi_types.UUID `json:"apiaryId,omitempty"`
+
+	// CompletedAt Omit while the task is open.
+	CompletedAt *time.Time          `json:"completedAt,omitempty"`
+	DueOn       *openapi_types.Date `json:"dueOn,omitempty"`
+
+	// HiveId Hive the task is about.
+	HiveId *openapi_types.UUID `json:"hiveId,omitempty"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+	Title string  `json:"title"`
+}
 
 // Tenant defines model for Tenant.
 type Tenant struct {
@@ -215,12 +1456,220 @@ type TenantPage struct {
 	NextCursor *string `json:"nextCursor,omitempty"`
 }
 
+// Treatment defines model for Treatment.
+type Treatment struct {
+	// Applications Exactly one entry for `single` and `continuous`.
+	Applications []Application `json:"applications"`
+	CreatedAt    time.Time     `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+
+	// EffectDays Days after the end during which the treatment still kills mites.
+	EffectDays int `json:"effectDays"`
+
+	// EffectUntil `endedAt` plus `effectDays`. Absent while a continuous treatment is running.
+	EffectUntil *time.Time `json:"effectUntil,omitempty"`
+
+	// EndedAt Last application, or removal for `continuous`. Absent while a continuous treatment is running.
+	EndedAt *time.Time `json:"endedAt,omitempty"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+	Id     openapi_types.UUID `json:"id"`
+
+	// Method How the product is applied.
+	Method TreatmentMethod `json:"method"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// ProductId Treatment product.
+	ProductId openapi_types.UUID `json:"productId"`
+
+	// RemovedAt Only for `continuous`. Omit while the product is still in the hive.
+	RemovedAt *time.Time `json:"removedAt,omitempty"`
+
+	// StartedAt First application.
+	StartedAt *time.Time `json:"startedAt,omitempty"`
+
+	// Type `single`: one dose. `repeated`: one or more doses over time. `continuous`: stays in the hive until removed.
+	Type      TreatmentType `json:"type"`
+	UpdatedAt time.Time     `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+
+	// Veterinarian Name and contact details of the prescribing veterinarian, if any.
+	Veterinarian *string `json:"veterinarian,omitempty"`
+
+	// WithdrawalDays Withdrawal period in days. 0 if there is none.
+	WithdrawalDays int `json:"withdrawalDays"`
+}
+
+// TreatmentInput A course of one product on one hive.
+type TreatmentInput struct {
+	// Applications Exactly one entry for `single` and `continuous`.
+	Applications []Application `json:"applications"`
+
+	// EffectDays Days after the end during which the treatment still kills mites.
+	EffectDays int `json:"effectDays"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// Method How the product is applied.
+	Method TreatmentMethod `json:"method"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// ProductId Treatment product.
+	ProductId openapi_types.UUID `json:"productId"`
+
+	// RemovedAt Only for `continuous`. Omit while the product is still in the hive.
+	RemovedAt *time.Time `json:"removedAt,omitempty"`
+
+	// Type `single`: one dose. `repeated`: one or more doses over time. `continuous`: stays in the hive until removed.
+	Type TreatmentType `json:"type"`
+
+	// Veterinarian Name and contact details of the prescribing veterinarian, if any.
+	Veterinarian *string `json:"veterinarian,omitempty"`
+
+	// WithdrawalDays Withdrawal period in days. 0 if there is none.
+	WithdrawalDays int `json:"withdrawalDays"`
+}
+
+// TreatmentMethod How the product is applied.
+type TreatmentMethod string
+
+// TreatmentProduct defines model for TreatmentProduct.
+type TreatmentProduct struct {
+	ActiveSubstance *string   `json:"activeSubstance,omitempty"`
+	CreatedAt       time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+
+	// DefaultEffectDays Suggested `effectDays` for new treatments.
+	DefaultEffectDays int `json:"defaultEffectDays"`
+
+	// DefaultWithdrawalDays Withdrawal period from the package leaflet. 0 if there is none.
+	DefaultWithdrawalDays int                `json:"defaultWithdrawalDays"`
+	Id                    openapi_types.UUID `json:"id"`
+	Name                  string             `json:"name"`
+
+	// Notes Free text.
+	Notes     *string   `json:"notes,omitempty"`
+	UpdatedAt time.Time `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+}
+
+// TreatmentProductInput defines model for TreatmentProductInput.
+type TreatmentProductInput struct {
+	ActiveSubstance *string `json:"activeSubstance,omitempty"`
+
+	// DefaultEffectDays Suggested `effectDays` for new treatments.
+	DefaultEffectDays int `json:"defaultEffectDays"`
+
+	// DefaultWithdrawalDays Withdrawal period from the package leaflet. 0 if there is none.
+	DefaultWithdrawalDays int    `json:"defaultWithdrawalDays"`
+	Name                  string `json:"name"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+}
+
+// TreatmentType `single`: one dose. `repeated`: one or more doses over time. `continuous`: stays in the hive until removed.
+type TreatmentType string
+
 // User defines model for User.
 type User struct {
 	Email *openapi_types.Email `json:"email,omitempty"`
 	Id    openapi_types.UUID   `json:"id"`
 	Name  string               `json:"name"`
 }
+
+// VarroaCount defines model for VarroaCount.
+type VarroaCount struct {
+	// Bees Number of bees in the sample. Required for all methods except `mite_drop`, otherwise not allowed.
+	Bees *int `json:"bees,omitempty"`
+
+	// CountedAt Time of the count. For `mite_drop`, the end of the period.
+	CountedAt time.Time `json:"countedAt"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedBy User ID.
+	CreatedBy openapi_types.UUID `json:"createdBy"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+	Id     openapi_types.UUID `json:"id"`
+
+	// Method Counting method.
+	Method VarroaMethod `json:"method"`
+
+	// Mites Number of mites counted.
+	Mites int `json:"mites"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// PeriodStart When the board was inserted. Required for `mite_drop`, otherwise not allowed. Must be before `countedAt`.
+	PeriodStart *time.Time    `json:"periodStart,omitempty"`
+	Result      *VarroaResult `json:"result,omitempty"`
+	UpdatedAt   time.Time     `json:"updatedAt"`
+
+	// UpdatedBy User ID.
+	UpdatedBy openapi_types.UUID `json:"updatedBy"`
+
+	// Version Increases with every change. The ETag is this number in quotes.
+	Version int64 `json:"version"`
+}
+
+// VarroaCountInput defines model for VarroaCountInput.
+type VarroaCountInput struct {
+	// Bees Number of bees in the sample. Required for all methods except `mite_drop`, otherwise not allowed.
+	Bees *int `json:"bees,omitempty"`
+
+	// CountedAt Time of the count. For `mite_drop`, the end of the period.
+	CountedAt time.Time `json:"countedAt"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// Method Counting method.
+	Method VarroaMethod `json:"method"`
+
+	// Mites Number of mites counted.
+	Mites int `json:"mites"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// PeriodStart When the board was inserted. Required for `mite_drop`, otherwise not allowed. Must be before `countedAt`.
+	PeriodStart *time.Time `json:"periodStart,omitempty"`
+}
+
+// VarroaMethod Counting method.
+type VarroaMethod string
+
+// VarroaResult Only results with the same unit are comparable.
+type VarroaResult struct {
+	Unit  VarroaResultUnit `json:"unit"`
+	Value float64          `json:"value"`
+}
+
+// VarroaResultUnit defines model for VarroaResult.Unit.
+type VarroaResultUnit string
 
 // ApiTokenId defines model for ApiTokenId.
 type ApiTokenId = openapi_types.UUID
@@ -239,6 +1688,9 @@ type HarvestId = openapi_types.UUID
 
 // HiveId defines model for HiveId.
 type HiveId = openapi_types.UUID
+
+// IfMatch Example: "3"
+type IfMatch = string
 
 // InspectionId defines model for InspectionId.
 type InspectionId = openapi_types.UUID
@@ -285,6 +1737,9 @@ type Conflict = Problem
 // Forbidden Error in RFC 9457 format.
 type Forbidden = Problem
 
+// Gone Error in RFC 9457 format.
+type Gone = Problem
+
 // Invalid Error in RFC 9457 format.
 type Invalid = Problem
 
@@ -293,6 +1748,12 @@ type LoginUnavailable = Problem
 
 // NotFound Error in RFC 9457 format.
 type NotFound = Problem
+
+// PreconditionFailed Error in RFC 9457 format.
+type PreconditionFailed = Problem
+
+// PreconditionRequired Error in RFC 9457 format.
+type PreconditionRequired = Problem
 
 // Unauthorized Error in RFC 9457 format.
 type Unauthorized = Problem
@@ -304,6 +1765,63 @@ type AdminListTenantsParams struct {
 
 	// Limit Maximum number of records.
 	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListApiariesParams defines parameters for ListApiaries.
+type ListApiariesParams struct {
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteApiaryParams defines parameters for DeleteApiary.
+type DeleteApiaryParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateApiaryParams defines parameters for UpdateApiary.
+type UpdateApiaryParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// ListChangesParams defines parameters for ListChanges.
+type ListChangesParams struct {
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListHivesParams defines parameters for ListHives.
+type ListHivesParams struct {
+	// ApiaryId Only hives currently in this apiary.
+	ApiaryId *openapi_types.UUID `form:"apiaryId,omitempty" json:"apiaryId,omitempty"`
+
+	// Status Only hives with this status.
+	Status *HiveStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteHiveParams defines parameters for DeleteHive.
+type DeleteHiveParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateHiveParams defines parameters for UpdateHive.
+type UpdateHiveParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
 }
 
 // LoginCallbackParams defines parameters for LoginCallback.
@@ -335,6 +1853,18 @@ type UpdateTenantJSONRequestBody = TenantInput
 
 // CreateApiTokenJSONRequestBody defines body for CreateApiToken for application/json ContentType.
 type CreateApiTokenJSONRequestBody = ApiTokenCreate
+
+// CreateApiaryJSONRequestBody defines body for CreateApiary for application/json ContentType.
+type CreateApiaryJSONRequestBody = ApiaryCreate
+
+// UpdateApiaryJSONRequestBody defines body for UpdateApiary for application/json ContentType.
+type UpdateApiaryJSONRequestBody = ApiaryInput
+
+// CreateHiveJSONRequestBody defines body for CreateHive for application/json ContentType.
+type CreateHiveJSONRequestBody = HiveCreate
+
+// UpdateHiveJSONRequestBody defines body for UpdateHive for application/json ContentType.
+type UpdateHiveJSONRequestBody = HiveInput
 
 // CreateInvitationJSONRequestBody defines body for CreateInvitation for application/json ContentType.
 type CreateInvitationJSONRequestBody = InvitationCreate
@@ -371,6 +1901,39 @@ type ServerInterface interface {
 	// DeleteApiToken Revoke an API token
 	// (DELETE /api/v1/tenants/{tenantId}/api-tokens/{apiTokenId})
 	DeleteApiToken(w http.ResponseWriter, r *http.Request, tenantId TenantId, apiTokenId ApiTokenId)
+	// ListApiaries List apiaries
+	// (GET /api/v1/tenants/{tenantId}/apiaries)
+	ListApiaries(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListApiariesParams)
+	// CreateApiary Create an apiary
+	// (POST /api/v1/tenants/{tenantId}/apiaries)
+	CreateApiary(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteApiary Delete an apiary
+	// (DELETE /api/v1/tenants/{tenantId}/apiaries/{apiaryId})
+	DeleteApiary(w http.ResponseWriter, r *http.Request, tenantId TenantId, apiaryId ApiaryId, params DeleteApiaryParams)
+	// GetApiary Get an apiary
+	// (GET /api/v1/tenants/{tenantId}/apiaries/{apiaryId})
+	GetApiary(w http.ResponseWriter, r *http.Request, tenantId TenantId, apiaryId ApiaryId)
+	// UpdateApiary Replace an apiary
+	// (PUT /api/v1/tenants/{tenantId}/apiaries/{apiaryId})
+	UpdateApiary(w http.ResponseWriter, r *http.Request, tenantId TenantId, apiaryId ApiaryId, params UpdateApiaryParams)
+	// ListChanges Changes since the last synchronisation
+	// (GET /api/v1/tenants/{tenantId}/changes)
+	ListChanges(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListChangesParams)
+	// ListHives List hives
+	// (GET /api/v1/tenants/{tenantId}/hives)
+	ListHives(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListHivesParams)
+	// CreateHive Create a hive
+	// (POST /api/v1/tenants/{tenantId}/hives)
+	CreateHive(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteHive Delete a hive
+	// (DELETE /api/v1/tenants/{tenantId}/hives/{hiveId})
+	DeleteHive(w http.ResponseWriter, r *http.Request, tenantId TenantId, hiveId HiveId, params DeleteHiveParams)
+	// GetHive Get a hive
+	// (GET /api/v1/tenants/{tenantId}/hives/{hiveId})
+	GetHive(w http.ResponseWriter, r *http.Request, tenantId TenantId, hiveId HiveId)
+	// UpdateHive Replace a hive
+	// (PUT /api/v1/tenants/{tenantId}/hives/{hiveId})
+	UpdateHive(w http.ResponseWriter, r *http.Request, tenantId TenantId, hiveId HiveId, params UpdateHiveParams)
 	// ListInvitations List invitations
 	// (GET /api/v1/tenants/{tenantId}/invitations)
 	ListInvitations(w http.ResponseWriter, r *http.Request, tenantId TenantId)
@@ -645,6 +2208,555 @@ func (siw *ServerInterfaceWrapper) DeleteApiToken(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.DeleteApiToken(w, r, tenantId, apiTokenId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListApiaries operation middleware
+func (siw *ServerInterfaceWrapper) ListApiaries(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListApiariesParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListApiaries(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateApiary operation middleware
+func (siw *ServerInterfaceWrapper) CreateApiary(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateApiary(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteApiary operation middleware
+func (siw *ServerInterfaceWrapper) DeleteApiary(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "apiaryId" -------------
+	var apiaryId ApiaryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "apiaryId", r.PathValue("apiaryId"), &apiaryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "apiaryId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteApiaryParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteApiary(w, r, tenantId, apiaryId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetApiary operation middleware
+func (siw *ServerInterfaceWrapper) GetApiary(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "apiaryId" -------------
+	var apiaryId ApiaryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "apiaryId", r.PathValue("apiaryId"), &apiaryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "apiaryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetApiary(w, r, tenantId, apiaryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateApiary operation middleware
+func (siw *ServerInterfaceWrapper) UpdateApiary(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "apiaryId" -------------
+	var apiaryId ApiaryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "apiaryId", r.PathValue("apiaryId"), &apiaryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "apiaryId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateApiaryParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateApiary(w, r, tenantId, apiaryId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListChanges operation middleware
+func (siw *ServerInterfaceWrapper) ListChanges(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListChangesParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListChanges(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListHives operation middleware
+func (siw *ServerInterfaceWrapper) ListHives(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListHivesParams
+
+	// ------------- Optional query parameter "apiaryId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "apiaryId", r.URL.Query(), &params.ApiaryId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "apiaryId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "apiaryId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListHives(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateHive operation middleware
+func (siw *ServerInterfaceWrapper) CreateHive(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateHive(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteHive operation middleware
+func (siw *ServerInterfaceWrapper) DeleteHive(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "hiveId" -------------
+	var hiveId HiveId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "hiveId", r.PathValue("hiveId"), &hiveId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteHiveParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteHive(w, r, tenantId, hiveId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetHive operation middleware
+func (siw *ServerInterfaceWrapper) GetHive(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "hiveId" -------------
+	var hiveId HiveId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "hiveId", r.PathValue("hiveId"), &hiveId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetHive(w, r, tenantId, hiveId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateHive operation middleware
+func (siw *ServerInterfaceWrapper) UpdateHive(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "hiveId" -------------
+	var hiveId HiveId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "hiveId", r.PathValue("hiveId"), &hiveId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateHiveParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateHive(w, r, tenantId, hiveId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1111,6 +3223,17 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/api-tokens", wrapper.ListApiTokens)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/api-tokens", wrapper.CreateApiToken)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/api-tokens/{apiTokenId}", wrapper.DeleteApiToken)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/apiaries", wrapper.ListApiaries)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/apiaries", wrapper.CreateApiary)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/apiaries/{apiaryId}", wrapper.DeleteApiary)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/apiaries/{apiaryId}", wrapper.GetApiary)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/apiaries/{apiaryId}", wrapper.UpdateApiary)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives", wrapper.ListHives)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives", wrapper.CreateHive)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives/{hiveId}", wrapper.DeleteHive)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives/{hiveId}", wrapper.GetHive)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives/{hiveId}", wrapper.UpdateHive)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/changes", wrapper.ListChanges)
 
 	return m
 }
@@ -1121,11 +3244,17 @@ type ConflictApplicationProblemPlusJSONResponse Problem
 
 type ForbiddenApplicationProblemPlusJSONResponse Problem
 
+type GoneApplicationProblemPlusJSONResponse Problem
+
 type InvalidApplicationProblemPlusJSONResponse Problem
 
 type LoginUnavailableApplicationProblemPlusJSONResponse Problem
 
 type NotFoundApplicationProblemPlusJSONResponse Problem
+
+type PreconditionFailedApplicationProblemPlusJSONResponse Problem
+
+type PreconditionRequiredApplicationProblemPlusJSONResponse Problem
 
 type UnauthorizedApplicationProblemPlusJSONResponse Problem
 
@@ -1816,6 +3945,1273 @@ func (response DeleteApiToken404ApplicationProblemPlusJSONResponse) VisitDeleteA
 	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListApiariesRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListApiariesParams
+}
+
+type ListApiariesResponseObject interface {
+	VisitListApiariesResponse(w http.ResponseWriter) error
+}
+
+type ListApiaries200JSONResponse ApiaryPage
+
+func (response ListApiaries200JSONResponse) VisitListApiariesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListApiaries400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListApiaries400ApplicationProblemPlusJSONResponse) VisitListApiariesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListApiaries401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListApiaries401ApplicationProblemPlusJSONResponse) VisitListApiariesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListApiaries404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListApiaries404ApplicationProblemPlusJSONResponse) VisitListApiariesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateApiaryRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateApiaryJSONRequestBody
+}
+
+type CreateApiaryResponseObject interface {
+	VisitCreateApiaryResponse(w http.ResponseWriter) error
+}
+
+type CreateApiary200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateApiary200JSONResponse struct {
+	Body    Apiary
+	Headers CreateApiary200ResponseHeaders
+}
+
+func (response CreateApiary200JSONResponse) VisitCreateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateApiary201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateApiary201JSONResponse struct {
+	Body    Apiary
+	Headers CreateApiary201ResponseHeaders
+}
+
+func (response CreateApiary201JSONResponse) VisitCreateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateApiary400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateApiary400ApplicationProblemPlusJSONResponse) VisitCreateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateApiary401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateApiary401ApplicationProblemPlusJSONResponse) VisitCreateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateApiary403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateApiary403ApplicationProblemPlusJSONResponse) VisitCreateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateApiary404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateApiary404ApplicationProblemPlusJSONResponse) VisitCreateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateApiary409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateApiary409ApplicationProblemPlusJSONResponse) VisitCreateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateApiary422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateApiary422ApplicationProblemPlusJSONResponse) VisitCreateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteApiaryRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	ApiaryId ApiaryId `json:"apiaryId"`
+	Params   DeleteApiaryParams
+}
+
+type DeleteApiaryResponseObject interface {
+	VisitDeleteApiaryResponse(w http.ResponseWriter) error
+}
+
+type DeleteApiary204Response struct {
+}
+
+func (response DeleteApiary204Response) VisitDeleteApiaryResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteApiary401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteApiary401ApplicationProblemPlusJSONResponse) VisitDeleteApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteApiary403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteApiary403ApplicationProblemPlusJSONResponse) VisitDeleteApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteApiary404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteApiary404ApplicationProblemPlusJSONResponse) VisitDeleteApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteApiary409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteApiary409ApplicationProblemPlusJSONResponse) VisitDeleteApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteApiary412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteApiary412ApplicationProblemPlusJSONResponse) VisitDeleteApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteApiary428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteApiary428ApplicationProblemPlusJSONResponse) VisitDeleteApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetApiaryRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	ApiaryId ApiaryId `json:"apiaryId"`
+}
+
+type GetApiaryResponseObject interface {
+	VisitGetApiaryResponse(w http.ResponseWriter) error
+}
+
+type GetApiary200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetApiary200JSONResponse struct {
+	Body    Apiary
+	Headers GetApiary200ResponseHeaders
+}
+
+func (response GetApiary200JSONResponse) VisitGetApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetApiary401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetApiary401ApplicationProblemPlusJSONResponse) VisitGetApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetApiary404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetApiary404ApplicationProblemPlusJSONResponse) VisitGetApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateApiaryRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	ApiaryId ApiaryId `json:"apiaryId"`
+	Params   UpdateApiaryParams
+	Body     *UpdateApiaryJSONRequestBody
+}
+
+type UpdateApiaryResponseObject interface {
+	VisitUpdateApiaryResponse(w http.ResponseWriter) error
+}
+
+type UpdateApiary200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateApiary200JSONResponse struct {
+	Body    Apiary
+	Headers UpdateApiary200ResponseHeaders
+}
+
+func (response UpdateApiary200JSONResponse) VisitUpdateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateApiary400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateApiary400ApplicationProblemPlusJSONResponse) VisitUpdateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateApiary401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateApiary401ApplicationProblemPlusJSONResponse) VisitUpdateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateApiary403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateApiary403ApplicationProblemPlusJSONResponse) VisitUpdateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateApiary404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateApiary404ApplicationProblemPlusJSONResponse) VisitUpdateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateApiary409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateApiary409ApplicationProblemPlusJSONResponse) VisitUpdateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateApiary412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateApiary412ApplicationProblemPlusJSONResponse) VisitUpdateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateApiary422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateApiary422ApplicationProblemPlusJSONResponse) VisitUpdateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateApiary428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateApiary428ApplicationProblemPlusJSONResponse) VisitUpdateApiaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListChangesRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListChangesParams
+}
+
+type ListChangesResponseObject interface {
+	VisitListChangesResponse(w http.ResponseWriter) error
+}
+
+type ListChanges200JSONResponse Changes
+
+func (response ListChanges200JSONResponse) VisitListChangesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListChanges400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListChanges400ApplicationProblemPlusJSONResponse) VisitListChangesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListChanges401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListChanges401ApplicationProblemPlusJSONResponse) VisitListChangesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListChanges404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListChanges404ApplicationProblemPlusJSONResponse) VisitListChangesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListChanges410ApplicationProblemPlusJSONResponse struct {
+	GoneApplicationProblemPlusJSONResponse
+}
+
+func (response ListChanges410ApplicationProblemPlusJSONResponse) VisitListChangesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.GoneApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(410)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHivesRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListHivesParams
+}
+
+type ListHivesResponseObject interface {
+	VisitListHivesResponse(w http.ResponseWriter) error
+}
+
+type ListHives200JSONResponse HivePage
+
+func (response ListHives200JSONResponse) VisitListHivesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHives400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListHives400ApplicationProblemPlusJSONResponse) VisitListHivesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHives401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListHives401ApplicationProblemPlusJSONResponse) VisitListHivesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHives404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListHives404ApplicationProblemPlusJSONResponse) VisitListHivesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHiveRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateHiveJSONRequestBody
+}
+
+type CreateHiveResponseObject interface {
+	VisitCreateHiveResponse(w http.ResponseWriter) error
+}
+
+type CreateHive200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateHive200JSONResponse struct {
+	Body    Hive
+	Headers CreateHive200ResponseHeaders
+}
+
+func (response CreateHive200JSONResponse) VisitCreateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHive201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateHive201JSONResponse struct {
+	Body    Hive
+	Headers CreateHive201ResponseHeaders
+}
+
+func (response CreateHive201JSONResponse) VisitCreateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHive400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHive400ApplicationProblemPlusJSONResponse) VisitCreateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHive401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHive401ApplicationProblemPlusJSONResponse) VisitCreateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHive403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHive403ApplicationProblemPlusJSONResponse) VisitCreateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHive404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHive404ApplicationProblemPlusJSONResponse) VisitCreateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHive409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHive409ApplicationProblemPlusJSONResponse) VisitCreateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHive422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHive422ApplicationProblemPlusJSONResponse) VisitCreateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHiveRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	HiveId   HiveId   `json:"hiveId"`
+	Params   DeleteHiveParams
+}
+
+type DeleteHiveResponseObject interface {
+	VisitDeleteHiveResponse(w http.ResponseWriter) error
+}
+
+type DeleteHive204Response struct {
+}
+
+func (response DeleteHive204Response) VisitDeleteHiveResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteHive401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHive401ApplicationProblemPlusJSONResponse) VisitDeleteHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHive403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHive403ApplicationProblemPlusJSONResponse) VisitDeleteHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHive404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHive404ApplicationProblemPlusJSONResponse) VisitDeleteHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHive409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHive409ApplicationProblemPlusJSONResponse) VisitDeleteHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHive412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHive412ApplicationProblemPlusJSONResponse) VisitDeleteHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHive428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHive428ApplicationProblemPlusJSONResponse) VisitDeleteHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHiveRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	HiveId   HiveId   `json:"hiveId"`
+}
+
+type GetHiveResponseObject interface {
+	VisitGetHiveResponse(w http.ResponseWriter) error
+}
+
+type GetHive200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetHive200JSONResponse struct {
+	Body    Hive
+	Headers GetHive200ResponseHeaders
+}
+
+func (response GetHive200JSONResponse) VisitGetHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHive401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetHive401ApplicationProblemPlusJSONResponse) VisitGetHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHive404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetHive404ApplicationProblemPlusJSONResponse) VisitGetHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHiveRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	HiveId   HiveId   `json:"hiveId"`
+	Params   UpdateHiveParams
+	Body     *UpdateHiveJSONRequestBody
+}
+
+type UpdateHiveResponseObject interface {
+	VisitUpdateHiveResponse(w http.ResponseWriter) error
+}
+
+type UpdateHive200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateHive200JSONResponse struct {
+	Body    Hive
+	Headers UpdateHive200ResponseHeaders
+}
+
+func (response UpdateHive200JSONResponse) VisitUpdateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHive400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHive400ApplicationProblemPlusJSONResponse) VisitUpdateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHive401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHive401ApplicationProblemPlusJSONResponse) VisitUpdateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHive403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHive403ApplicationProblemPlusJSONResponse) VisitUpdateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHive404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHive404ApplicationProblemPlusJSONResponse) VisitUpdateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHive409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHive409ApplicationProblemPlusJSONResponse) VisitUpdateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHive412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHive412ApplicationProblemPlusJSONResponse) VisitUpdateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHive422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHive422ApplicationProblemPlusJSONResponse) VisitUpdateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHive428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHive428ApplicationProblemPlusJSONResponse) VisitUpdateHiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2545,6 +5941,39 @@ type StrictServerInterface interface {
 	// DeleteApiToken Revoke an API token
 	// (DELETE /api/v1/tenants/{tenantId}/api-tokens/{apiTokenId})
 	DeleteApiToken(ctx context.Context, request DeleteApiTokenRequestObject) (DeleteApiTokenResponseObject, error)
+	// ListApiaries List apiaries
+	// (GET /api/v1/tenants/{tenantId}/apiaries)
+	ListApiaries(ctx context.Context, request ListApiariesRequestObject) (ListApiariesResponseObject, error)
+	// CreateApiary Create an apiary
+	// (POST /api/v1/tenants/{tenantId}/apiaries)
+	CreateApiary(ctx context.Context, request CreateApiaryRequestObject) (CreateApiaryResponseObject, error)
+	// DeleteApiary Delete an apiary
+	// (DELETE /api/v1/tenants/{tenantId}/apiaries/{apiaryId})
+	DeleteApiary(ctx context.Context, request DeleteApiaryRequestObject) (DeleteApiaryResponseObject, error)
+	// GetApiary Get an apiary
+	// (GET /api/v1/tenants/{tenantId}/apiaries/{apiaryId})
+	GetApiary(ctx context.Context, request GetApiaryRequestObject) (GetApiaryResponseObject, error)
+	// UpdateApiary Replace an apiary
+	// (PUT /api/v1/tenants/{tenantId}/apiaries/{apiaryId})
+	UpdateApiary(ctx context.Context, request UpdateApiaryRequestObject) (UpdateApiaryResponseObject, error)
+	// ListChanges Changes since the last synchronisation
+	// (GET /api/v1/tenants/{tenantId}/changes)
+	ListChanges(ctx context.Context, request ListChangesRequestObject) (ListChangesResponseObject, error)
+	// ListHives List hives
+	// (GET /api/v1/tenants/{tenantId}/hives)
+	ListHives(ctx context.Context, request ListHivesRequestObject) (ListHivesResponseObject, error)
+	// CreateHive Create a hive
+	// (POST /api/v1/tenants/{tenantId}/hives)
+	CreateHive(ctx context.Context, request CreateHiveRequestObject) (CreateHiveResponseObject, error)
+	// DeleteHive Delete a hive
+	// (DELETE /api/v1/tenants/{tenantId}/hives/{hiveId})
+	DeleteHive(ctx context.Context, request DeleteHiveRequestObject) (DeleteHiveResponseObject, error)
+	// GetHive Get a hive
+	// (GET /api/v1/tenants/{tenantId}/hives/{hiveId})
+	GetHive(ctx context.Context, request GetHiveRequestObject) (GetHiveResponseObject, error)
+	// UpdateHive Replace a hive
+	// (PUT /api/v1/tenants/{tenantId}/hives/{hiveId})
+	UpdateHive(ctx context.Context, request UpdateHiveRequestObject) (UpdateHiveResponseObject, error)
 	// ListInvitations List invitations
 	// (GET /api/v1/tenants/{tenantId}/invitations)
 	ListInvitations(ctx context.Context, request ListInvitationsRequestObject) (ListInvitationsResponseObject, error)
@@ -2881,6 +6310,333 @@ func (sh *strictHandler) DeleteApiToken(w http.ResponseWriter, r *http.Request, 
 	}
 }
 
+// ListApiaries operation middleware
+func (sh *strictHandler) ListApiaries(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListApiariesParams) {
+	var request ListApiariesRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListApiaries(ctx, request.(ListApiariesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListApiaries")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListApiariesResponseObject); ok {
+		if err := validResponse.VisitListApiariesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateApiary operation middleware
+func (sh *strictHandler) CreateApiary(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateApiaryRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateApiaryJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateApiary(ctx, request.(CreateApiaryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateApiary")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateApiaryResponseObject); ok {
+		if err := validResponse.VisitCreateApiaryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteApiary operation middleware
+func (sh *strictHandler) DeleteApiary(w http.ResponseWriter, r *http.Request, tenantId TenantId, apiaryId ApiaryId, params DeleteApiaryParams) {
+	var request DeleteApiaryRequestObject
+
+	request.TenantId = tenantId
+	request.ApiaryId = apiaryId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteApiary(ctx, request.(DeleteApiaryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteApiary")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteApiaryResponseObject); ok {
+		if err := validResponse.VisitDeleteApiaryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetApiary operation middleware
+func (sh *strictHandler) GetApiary(w http.ResponseWriter, r *http.Request, tenantId TenantId, apiaryId ApiaryId) {
+	var request GetApiaryRequestObject
+
+	request.TenantId = tenantId
+	request.ApiaryId = apiaryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetApiary(ctx, request.(GetApiaryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetApiary")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetApiaryResponseObject); ok {
+		if err := validResponse.VisitGetApiaryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateApiary operation middleware
+func (sh *strictHandler) UpdateApiary(w http.ResponseWriter, r *http.Request, tenantId TenantId, apiaryId ApiaryId, params UpdateApiaryParams) {
+	var request UpdateApiaryRequestObject
+
+	request.TenantId = tenantId
+	request.ApiaryId = apiaryId
+	request.Params = params
+
+	var body UpdateApiaryJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateApiary(ctx, request.(UpdateApiaryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateApiary")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateApiaryResponseObject); ok {
+		if err := validResponse.VisitUpdateApiaryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListChanges operation middleware
+func (sh *strictHandler) ListChanges(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListChangesParams) {
+	var request ListChangesRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListChanges(ctx, request.(ListChangesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListChanges")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListChangesResponseObject); ok {
+		if err := validResponse.VisitListChangesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListHives operation middleware
+func (sh *strictHandler) ListHives(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListHivesParams) {
+	var request ListHivesRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListHives(ctx, request.(ListHivesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListHives")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListHivesResponseObject); ok {
+		if err := validResponse.VisitListHivesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateHive operation middleware
+func (sh *strictHandler) CreateHive(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateHiveRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateHiveJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateHive(ctx, request.(CreateHiveRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateHive")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateHiveResponseObject); ok {
+		if err := validResponse.VisitCreateHiveResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteHive operation middleware
+func (sh *strictHandler) DeleteHive(w http.ResponseWriter, r *http.Request, tenantId TenantId, hiveId HiveId, params DeleteHiveParams) {
+	var request DeleteHiveRequestObject
+
+	request.TenantId = tenantId
+	request.HiveId = hiveId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteHive(ctx, request.(DeleteHiveRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteHive")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteHiveResponseObject); ok {
+		if err := validResponse.VisitDeleteHiveResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetHive operation middleware
+func (sh *strictHandler) GetHive(w http.ResponseWriter, r *http.Request, tenantId TenantId, hiveId HiveId) {
+	var request GetHiveRequestObject
+
+	request.TenantId = tenantId
+	request.HiveId = hiveId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetHive(ctx, request.(GetHiveRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetHive")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetHiveResponseObject); ok {
+		if err := validResponse.VisitGetHiveResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateHive operation middleware
+func (sh *strictHandler) UpdateHive(w http.ResponseWriter, r *http.Request, tenantId TenantId, hiveId HiveId, params UpdateHiveParams) {
+	var request UpdateHiveRequestObject
+
+	request.TenantId = tenantId
+	request.HiveId = hiveId
+	request.Params = params
+
+	var body UpdateHiveJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateHive(ctx, request.(UpdateHiveRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateHive")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateHiveResponseObject); ok {
+		if err := validResponse.VisitUpdateHiveResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListInvitations operation middleware
 func (sh *strictHandler) ListInvitations(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
 	var request ListInvitationsRequestObject
@@ -3183,78 +6939,161 @@ func (sh *strictHandler) GetReadiness(w http.ResponseWriter, r *http.Request) {
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
+	"hqeOcZfVB2k3H27+/wA=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

@@ -51,6 +51,7 @@ type client struct {
 	http   *http.Client
 	token  string
 	origin string
+	match  string // If-Match header of the next request
 }
 
 func (e *testEnv) browser() *client {
@@ -104,6 +105,10 @@ func (c *client) expect(status int, method, path string, body, out any) *http.Re
 	if c.token != "" {
 		req.Header.Set("Authorization", "Bearer "+c.token)
 	}
+	if c.match != "" {
+		req.Header.Set("If-Match", c.match)
+		c.match = ""
+	}
 	res, err := c.http.Do(req)
 	if err != nil {
 		c.e.t.Fatal(err)
@@ -154,4 +159,10 @@ func (c *client) me() api.Me {
 	var me api.Me
 	c.expect(http.StatusOK, "GET", "/api/v1/me", nil, &me)
 	return me
+}
+
+// at sets the version that the next request is based on.
+func (c *client) at(version string) *client {
+	c.match = `"` + version + `"`
+	return c
 }

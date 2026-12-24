@@ -22,7 +22,7 @@ info:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
 servers:
-  - url: http://localhost:8080/
+  - url: http://localhost:8080
     description: Local dev server.
 security:
   - session: []
@@ -858,7 +858,7 @@ paths:
         - Apiaries and hives
       summary: Delete a hive
       description: For records created by mistake; use the status when a colony ends. Returns 409 while the hive
-        has treatments, because medicine records must be kept. Also deletes the queens, inspections, varroa counts,
+        has treatments, because medicine records must be kept, or while another hive refers to it. Also deletes the queens, inspections, varroa counts,
         feedings, harvests, tasks and photos of the hive, and releases its tags.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
@@ -3196,10 +3196,12 @@ components:
           maxLength: 500
         latitude:
           type: number
+          format: double
           minimum: -90
           maximum: 90
         longitude:
           type: number
+          format: double
           minimum: -180
           maximum: 180
         notes:
@@ -3316,11 +3318,13 @@ components:
           $ref: '#/components/schemas/HiveStatus'
         statusChangedAt:
           type: string
-          description: When the colony was merged, sold or died. Required unless the status is `active`.
+          description: When the colony was merged, sold or died. Required unless the status is `active`, otherwise not
+            allowed.
           format: date-time
         placements:
           type: array
-          description: History of locations. To move a hive, add an entry.
+          description: History of locations, returned in order of time. To move a hive, add an entry. Two entries
+            cannot have the same time.
           minItems: 1
           items:
             $ref: '#/components/schemas/Placement'
@@ -3331,8 +3335,8 @@ components:
         honeySetup:
           allOf:
             - $ref: '#/components/schemas/SectionSetup'
-          description: Honey section, above the queen excluder. If omitted while `broodSetup` is set, it starts
-            empty with 10 frames per layer.
+          description: Honey section, above the queen excluder. Requires `broodSetup`. If omitted while `broodSetup` is
+            set, it starts empty with 10 frames per layer.
         splitFromHiveId:
           type: string
           description: Hive this colony was split from.
@@ -3547,6 +3551,7 @@ components:
         - capped
     Rating:
       type: number
+      format: double
       description: From 0 to 4 in steps of 0.5. Omit if not assessed.
       minimum: 0
       maximum: 4
@@ -3606,12 +3611,14 @@ components:
           maxLength: 100
         temperatureC:
           type: number
+          format: double
           description: Outside temperature in degrees Celsius.
         droneBroodCut:
           type: boolean
           description: Whether drone brood was cut out.
         hiveWeightKg:
           type: number
+          format: double
           description: Total weight of the hive in kilograms. Basis for estimating food stores. Omit if not weighed.
           minimum: 0
         notes:
@@ -3655,6 +3662,7 @@ components:
       properties:
         value:
           type: number
+          format: double
         unit:
           type: string
           enum:
@@ -3785,6 +3793,7 @@ components:
           format: date-time
         amount:
           type: number
+          format: double
           description: Dose.
           minimum: 0
         unit:
@@ -3975,6 +3984,7 @@ components:
             - other
         amount:
           type: number
+          format: double
           minimum: 0
         unit:
           type: string
@@ -4021,6 +4031,7 @@ components:
           format: date-time
         weightKg:
           type: number
+          format: double
           minimum: 0
         honeyType:
           type: string
@@ -4028,6 +4039,7 @@ components:
           maxLength: 100
         waterContentPercent:
           type: number
+          format: double
           description: Omit if not measured.
           minimum: 0
           maximum: 100
@@ -4177,6 +4189,33 @@ components:
         nextCursor:
           type: string
           description: Absent on the last page.
+    RecordType:
+      type: string
+      enum:
+        - apiary
+        - hive
+        - tag
+        - queen
+        - inspection
+        - varroa_count
+        - treatment_product
+        - treatment
+        - feeding
+        - harvest
+        - task
+        - photo
+      description: Kind of record.
+    DeletedRecord:
+      type: object
+      required:
+        - type
+        - id
+      properties:
+        type:
+          $ref: '#/components/schemas/RecordType'
+        id:
+          type: string
+          format: uuid
     Changes:
       type: object
       required:
@@ -4248,29 +4287,7 @@ components:
           type: array
           description: Records deleted since the cursor.
           items:
-            type: object
-            required:
-              - type
-              - id
-            properties:
-              type:
-                type: string
-                enum:
-                  - apiary
-                  - hive
-                  - tag
-                  - queen
-                  - inspection
-                  - varroa_count
-                  - treatment_product
-                  - treatment
-                  - feeding
-                  - harvest
-                  - task
-                  - photo
-              id:
-                type: string
-                format: uuid
+            $ref: '#/components/schemas/DeletedRecord'
         nextCursor:
           type: string
           description: Send with the next request, also after the last page.

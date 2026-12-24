@@ -15,9 +15,12 @@ func TestAPIDocs(t *testing.T) {
 		t.Error("the page has no content security policy")
 	}
 	c.expect(http.StatusOK, "GET", "/api/docs/swagger-ui/swagger-ui-bundle.js", nil, nil)
-	var spec struct{ Paths map[string]any }
+	var spec struct {
+		Paths   map[string]any
+		Servers []struct{ URL string }
+	}
 	c.expect(http.StatusOK, "GET", "/api/docs/openapi.json", nil, &spec)
-	if spec.Paths["/api/v1/me"] == nil {
+	if spec.Paths["/api/v1/me"] == nil || len(spec.Servers) != 1 || spec.Servers[0].URL != "/" {
 		t.Error("the spec is incomplete")
 	}
 

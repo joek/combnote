@@ -9,31 +9,54 @@ import (
 )
 
 type Querier interface {
+	CountHivesReferringTo(ctx context.Context, hiveID *string) (int64, error)
 	CountMembersByEmail(ctx context.Context, arg CountMembersByEmailParams) (int64, error)
 	CountOtherOwners(ctx context.Context, arg CountOtherOwnersParams) (int64, error)
+	CountPlacementsInApiary(ctx context.Context, apiaryID string) (int64, error)
 	CreateApiToken(ctx context.Context, arg CreateApiTokenParams) (ApiToken, error)
+	CreateApiary(ctx context.Context, arg CreateApiaryParams) error
+	CreateHive(ctx context.Context, arg CreateHiveParams) error
 	CreateInvitation(ctx context.Context, arg CreateInvitationParams) (Invitation, error)
+	CreatePlacement(ctx context.Context, arg CreatePlacementParams) error
+	CreateRecord(ctx context.Context, arg CreateRecordParams) error
 	CreateSession(ctx context.Context, arg CreateSessionParams) error
 	CreateTenant(ctx context.Context, arg CreateTenantParams) (Tenant, error)
 	DeleteApiToken(ctx context.Context, arg DeleteApiTokenParams) (int64, error)
 	DeleteApiTokensOfUser(ctx context.Context, arg DeleteApiTokensOfUserParams) error
+	DeleteApiary(ctx context.Context, id string) error
 	DeleteExpiredSessions(ctx context.Context, now int64) error
+	DeleteHive(ctx context.Context, id string) error
 	DeleteInvitation(ctx context.Context, arg DeleteInvitationParams) (int64, error)
 	DeleteMembership(ctx context.Context, arg DeleteMembershipParams) error
+	DeletePlacements(ctx context.Context, hiveID string) error
 	DeleteSession(ctx context.Context, tokenHash string) error
 	GetApiTokenByHash(ctx context.Context, arg GetApiTokenByHashParams) (GetApiTokenByHashRow, error)
+	GetApiary(ctx context.Context, arg GetApiaryParams) (GetApiaryRow, error)
+	GetHive(ctx context.Context, arg GetHiveParams) (GetHiveRow, error)
+	GetLatestChange(ctx context.Context, id string) (int64, error)
 	GetMember(ctx context.Context, arg GetMemberParams) (GetMemberRow, error)
 	GetMemberRole(ctx context.Context, arg GetMemberRoleParams) (string, error)
+	GetRecord(ctx context.Context, id string) (Record, error)
 	GetSessionUser(ctx context.Context, arg GetSessionUserParams) (User, error)
 	GetTenant(ctx context.Context, id string) (Tenant, error)
 	ListApiTokens(ctx context.Context, tenantID string) ([]ApiToken, error)
+	ListApiaries(ctx context.Context, arg ListApiariesParams) ([]ListApiariesRow, error)
+	ListApiariesByID(ctx context.Context, arg ListApiariesByIDParams) ([]ListApiariesByIDRow, error)
+	ListChangedRecords(ctx context.Context, arg ListChangedRecordsParams) ([]Record, error)
+	ListHives(ctx context.Context, arg ListHivesParams) ([]ListHivesRow, error)
+	ListHivesByID(ctx context.Context, arg ListHivesByIDParams) ([]ListHivesByIDRow, error)
 	ListInvitations(ctx context.Context, tenantID string) ([]Invitation, error)
 	ListMembers(ctx context.Context, tenantID string) ([]ListMembersRow, error)
+	ListPlacements(ctx context.Context, hiveIds []string) ([]HivePlacement, error)
 	ListTenants(ctx context.Context, arg ListTenantsParams) ([]Tenant, error)
 	ListUserMemberships(ctx context.Context, userID string) ([]ListUserMembershipsRow, error)
+	NextChange(ctx context.Context, id string) (int64, error)
 	SetMembership(ctx context.Context, arg SetMembershipParams) error
 	TakeInvitations(ctx context.Context, email string) ([]Invitation, error)
 	TouchApiToken(ctx context.Context, arg TouchApiTokenParams) error
+	TouchRecord(ctx context.Context, arg TouchRecordParams) error
+	UpdateApiary(ctx context.Context, arg UpdateApiaryParams) error
+	UpdateHive(ctx context.Context, arg UpdateHiveParams) error
 	UpdateTenant(ctx context.Context, arg UpdateTenantParams) (Tenant, error)
 	UpsertUser(ctx context.Context, arg UpsertUserParams) (User, error)
 }

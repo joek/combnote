@@ -102,7 +102,8 @@ If the browser proves too limiting, or iOS is needed, the same React code can be
 - The app reads from and writes to a local database (IndexedDB).
 - Local changes go into an outbox and are sent through the normal API. IDs are created on the client, so a repeated request has no additional effect.
 - `GET /api/v1/tenants/{tenantId}/changes?cursor=...` returns changes since the last sync. The cursor is a per-tenant sequence number, not a timestamp.
-- Deleted records remain as markers so that deletions reach every device.
+- All types of records share one table with ID, version and change number. Deleted records keep their row there, without content, so that deletions reach every device. These rows are never removed so far.
+- The app sends records in an order in which references exist: apiaries before hives, and a parent hive before its split. The server rejects references to unknown records.
 - Each record has a version, exposed as an ETag. Updates send `If-Match`; a mismatch returns 412 and the user resolves the conflict. Updates replace the whole record (`PUT`). Repeating an update that was already applied succeeds.
 - If a session expires offline, unsent changes stay in the outbox until the same user logs in again.
 - If a user loses access to a tenant, the app deletes that tenant's local data at the next sync.
