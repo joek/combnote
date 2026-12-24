@@ -20,3 +20,6 @@ WHERE id = sqlc.arg(id);
 SELECT * FROM records
 WHERE tenant_id = sqlc.arg(tenant_id) AND change_seq > sqlc.arg(after_seq)
 ORDER BY change_seq LIMIT sqlc.arg(max_rows);
+
+-- name: RenumberRecord :exec
+UPDATE records SET change_seq = sqlc.arg(change_seq) WHERE id = sqlc.arg(id);

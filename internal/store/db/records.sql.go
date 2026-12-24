@@ -125,6 +125,20 @@ func (q *Queries) NextChange(ctx context.Context, id string) (int64, error) {
 	return change_seq, err
 }
 
+const renumberRecord = `-- name: RenumberRecord :exec
+UPDATE records SET change_seq = ?1 WHERE id = ?2
+`
+
+type RenumberRecordParams struct {
+	ChangeSeq int64
+	ID        string
+}
+
+func (q *Queries) RenumberRecord(ctx context.Context, arg RenumberRecordParams) error {
+	_, err := q.db.ExecContext(ctx, renumberRecord, arg.ChangeSeq, arg.ID)
+	return err
+}
+
 const touchRecord = `-- name: TouchRecord :exec
 UPDATE records
 SET version = version + 1, change_seq = ?1, deleted = ?2, updated_at = ?3, updated_by = ?4

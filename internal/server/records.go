@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	openapi_types "github.com/oapi-codegen/runtime/types"
@@ -124,24 +126,61 @@ type position struct {
 	ID   string `json:"i"`
 }
 
-func (p position) cursor() *string {
-	data, _ := json.Marshal(p) // strings always marshal
-	cursor := base64.RawURLEncoding.EncodeToString(data)
-	return &cursor
+// moment is the last record of a page in a list sorted by time, newest first.
+type moment struct {
+	Time int64  `json:"t"`
+	ID   string `json:"i"`
 }
 
+func encodeCursor[T position | moment](last T) *string {
+	data, _ := json.Marshal(last) // these types always marshal
+	return new(base64.RawURLEncoding.EncodeToString(data))
+}
+
+func decodeCursor[T position | moment](cursor string) (last T, err error) {
+	data, err := base64.RawURLEncoding.DecodeString(cursor)
+	if err != nil || json.Unmarshal(data, &last) != nil {
+		return last, errBadCursor
+	}
+	return last, nil
+}
+
+// pageAfter reads the parameters of a list sorted by name.
 func pageAfter(cursor *string, limit *int) (after position, rows int, err error) {
-	rows = defaultLimit
-	if limit != nil {
-		rows = *limit
-	}
 	if cursor != nil {
-		data, err := base64.RawURLEncoding.DecodeString(*cursor)
-		if err != nil || json.Unmarshal(data, &after) != nil {
-			return after, 0, errBadCursor
-		}
+		after, err = decodeCursor[position](*cursor)
 	}
-	return after, rows, nil
+	return after, limitOrDefault(limit), err
+}
+
+// window selects a page of a list sorted by time, newest first.
+type window struct {
+	from, to int64
+	before   moment
+	limit    int
+}
+
+// eventsBefore reads the parameters of a list sorted by time.
+func eventsBefore(cursor *string, limit *int, from, to *time.Time) (window, error) {
+	w := window{from: math.MinInt64, to: math.MaxInt64, before: moment{Time: math.MaxInt64}, limit: limitOrDefault(limit)}
+	if from != nil {
+		w.from = store.Millis(*from)
+	}
+	if to != nil {
+		w.to = store.Millis(*to)
+	}
+	var err error
+	if cursor != nil {
+		w.before, err = decodeCursor[moment](*cursor)
+	}
+	return w, err
+}
+
+func limitOrDefault(limit *int) int {
+	if limit == nil {
+		return defaultLimit
+	}
+	return *limit
 }
 
 // optionalText trims a text and treats a blank one as missing.

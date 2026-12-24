@@ -153,6 +153,9 @@ A hive also records the hive it was split from, the hive it was merged into, and
 | Does not fill the layers, for example 11 | Was another frame removed, or is the difference intended? An intended difference needs a reason. |
 
 - The server accepts a mismatch and marks the section as `unexplained`. Rejecting it would block offline changes that arrive late or out of order.
+- A difference counts as explained if the latest inspection with an entry for that section gives a reason. "Latest" refers to the date of the inspection, not to when it arrived.
+- When an inspection changes the totals, the hive is sent to offline clients again, but keeps its version, because nobody edited the hive itself.
+- Deleting a hive also deletes its inspections.
 
 ### Hive weight
 

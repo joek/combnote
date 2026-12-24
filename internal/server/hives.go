@@ -42,7 +42,7 @@ func (s *Server) ListHives(ctx context.Context, request api.ListHivesRequestObje
 		if len(rows) > limit {
 			rows = rows[:limit]
 			last := rows[limit-1].Hive
-			page.NextCursor = position{last.Name, last.ID}.cursor()
+			page.NextCursor = encodeCursor(position{last.Name, last.ID})
 		}
 		all := make([]db.GetHiveRow, len(rows))
 		for i, row := range rows {
@@ -165,6 +165,9 @@ func (s *Server) DeleteHive(ctx context.Context, request api.DeleteHiveRequestOb
 		if n > 0 {
 			return errHiveInUse
 		}
+		if err := s.deleteInspectionsOf(ctx, q, id); err != nil {
+			return err
+		}
 		return q.DeleteHive(ctx, id)
 	})
 	if err != nil {
@@ -284,7 +287,7 @@ func loadHive(ctx context.Context, q db.Querier, tenantID, id string) (api.Hive,
 	return hives[0], nil
 }
 
-// toHives loads the placements of all hives at once and converts them.
+// toHives loads what belongs to the hives in one go and converts them.
 func toHives(ctx context.Context, q db.Querier, rows []db.GetHiveRow) ([]api.Hive, error) {
 	hives := make([]api.Hive, 0, len(rows))
 	if len(rows) == 0 {
@@ -302,6 +305,25 @@ func toHives(ctx context.Context, q db.Querier, rows []db.GetHiveRow) ([]api.Hiv
 	for _, p := range all {
 		placements[p.HiveID] = append(placements[p.HiveID], api.Placement{ApiaryId: uuid.MustParse(p.ApiaryID), Since: store.Time(p.Since)})
 	}
+	inspections, err := q.ListSectionEntries(ctx, ids) // oldest first
+	if err != nil {
+		return nil, err
+	}
+	brood, honey := map[string][]sectionEntry{}, map[string][]sectionEntry{}
+	for _, i := range inspections {
+		if i.HasBroodSection {
+			brood[i.HiveID] = append(brood[i.HiveID], sectionEntry{
+				layers: sum(i.BroodLayersAdded), frames: sum(i.BroodFoundationAdded, i.BroodDrawnAdded, i.BroodBroodAdded, i.BroodFoodAdded),
+				explained: i.BroodDeviationReason != nil,
+			})
+		}
+		if i.HasHoneySection {
+			honey[i.HiveID] = append(honey[i.HiveID], sectionEntry{
+				layers: sum(i.HoneyLayersAdded), frames: sum(i.HoneyFoundationAdded, i.HoneyDrawnAdded, i.HoneyHoneyAdded),
+				explained: i.HoneyDeviationReason != nil,
+			})
+		}
+	}
 	for _, row := range rows {
 		r, h := row.Record, row.Hive
 		hive := api.Hive{
@@ -312,23 +334,49 @@ func toHives(ctx context.Context, q db.Querier, rows []db.GetHiveRow) ([]api.Hiv
 			ApiaryId: toOptionalID(&h.ApiaryID), Placements: placements[h.ID],
 			SplitFromHiveId: toOptionalID(h.SplitFromHiveID), MergedIntoHiveId: toOptionalID(h.MergedIntoHiveID), Notes: h.Notes,
 		}
-		hive.BroodSetup, hive.BroodState = section(h.BroodFramesPerLayer, h.BroodInitialLayers, h.BroodInitialFrames)
-		hive.HoneySetup, hive.HoneyState = section(h.HoneyFramesPerLayer, h.HoneyInitialLayers, h.HoneyInitialFrames)
+		hive.BroodSetup, hive.BroodState = section(h.BroodFramesPerLayer, h.BroodInitialLayers, h.BroodInitialFrames, brood[h.ID])
+		hive.HoneySetup, hive.HoneyState = section(h.HoneyFramesPerLayer, h.HoneyInitialLayers, h.HoneyInitialFrames, honey[h.ID])
 		hives = append(hives, hive)
 	}
 	return hives, nil
 }
 
+// sectionEntry is what an inspection says about one section of a hive.
+type sectionEntry struct {
+	layers, frames int64
+	explained      bool
+}
+
 // section returns the setup and the current state of a section, or nil if it is not
-// tracked. Until inspections exist, the state equals the setup.
-func section(framesPerLayer, layers, frames *int64) (*api.SectionSetup, *api.SectionState) {
-	if framesPerLayer == nil || layers == nil || frames == nil {
+// tracked. The entries must be ordered by time.
+func section(framesPerLayer, initialLayers, initialFrames *int64, entries []sectionEntry) (*api.SectionSetup, *api.SectionState) {
+	if framesPerLayer == nil || initialLayers == nil || initialFrames == nil {
 		return nil, nil
 	}
-	status := api.Unexplained
-	if *frames == *layers**framesPerLayer {
-		status = api.Ok
+	layers, frames, explained := *initialLayers, *initialFrames, false
+	for _, e := range entries {
+		layers += e.layers
+		frames += e.frames
+		explained = e.explained // only the latest entry counts
 	}
-	return &api.SectionSetup{FramesPerLayer: new(int(*framesPerLayer)), InitialLayers: int(*layers), InitialFrames: int(*frames)},
-		&api.SectionState{Layers: int(*layers), Frames: int(*frames), Status: status}
+	status := api.Unexplained
+	switch {
+	case layers < 0 || frames < 0: // an entry is missing or wrong
+	case frames == layers**framesPerLayer:
+		status = api.Ok
+	case explained:
+		status = api.Explained
+	}
+	return &api.SectionSetup{FramesPerLayer: toInt(framesPerLayer), InitialLayers: int(*initialLayers), InitialFrames: int(*initialFrames)},
+		&api.SectionState{Layers: int(layers), Frames: int(frames), Status: status}
+}
+
+func sum(values ...*int64) int64 {
+	var total int64
+	for _, v := range values {
+		if v != nil {
+			total += *v
+		}
+	}
+	return total
 }

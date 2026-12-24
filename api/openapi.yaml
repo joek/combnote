@@ -3244,8 +3244,10 @@ components:
         - nucleus
     FrameStatus:
       type: string
-      description: '`ok`: frames equal layers times `framesPerLayer`. `explained`: they differ, and the latest inspection
-        that changed this section gives a reason. `unexplained`: they differ without a reason.'
+      description: |-
+        - `ok`: the frames fill the layers exactly.
+        - `explained`: they do not, and the latest inspection with an entry for this section gives a `deviationReason`.
+        - `unexplained`: they do not, and there is no such reason. Always used for negative totals.
       enum:
         - ok
         - explained
@@ -3266,10 +3268,12 @@ components:
           type: integer
           description: Layers when record-keeping started.
           minimum: 0
+          maximum: 1000
         initialFrames:
           type: integer
           description: Frames when record-keeping started.
           minimum: 0
+          maximum: 1000
     SectionState:
       type: object
       description: Calculated from the setup and all inspections.
@@ -3498,23 +3502,33 @@ components:
           description: Absent on the last page.
     BroodSectionChange:
       type: object
-      description: Layers and frames added to or removed from the brood section. Omit if unchanged.
+      description: Layers and frames added to or removed from the brood section. Omit if unchanged and there is nothing to explain.
       properties:
         layersAdded:
           type: integer
           description: Negative if removed.
+          minimum: -1000
+          maximum: 1000
         foundationFramesAdded:
           type: integer
           description: Frames with foundation. Negative if removed.
+          minimum: -1000
+          maximum: 1000
         drawnFramesAdded:
           type: integer
           description: Drawn frames. Negative if removed.
+          minimum: -1000
+          maximum: 1000
         broodFramesAdded:
           type: integer
           description: Frames with brood. Negative if removed.
+          minimum: -1000
+          maximum: 1000
         foodFramesAdded:
           type: integer
           description: Frames with food. Negative if removed.
+          minimum: -1000
+          maximum: 1000
         deviationReason:
           type: string
           description: Why the number of frames does not fill the layers, for example an extra frame hung in on
@@ -3522,20 +3536,28 @@ components:
           maxLength: 500
     HoneySectionChange:
       type: object
-      description: Layers and frames added to or removed from the honey section. Omit if unchanged.
+      description: Layers and frames added to or removed from the honey section. Omit if unchanged and there is nothing to explain.
       properties:
         layersAdded:
           type: integer
           description: Negative if removed.
+          minimum: -1000
+          maximum: 1000
         foundationFramesAdded:
           type: integer
           description: Frames with foundation. Negative if removed.
+          minimum: -1000
+          maximum: 1000
         drawnFramesAdded:
           type: integer
           description: Drawn frames. Negative if removed.
+          minimum: -1000
+          maximum: 1000
         honeyFramesAdded:
           type: integer
           description: Frames with honey. Negative if removed.
+          minimum: -1000
+          maximum: 1000
         deviationReason:
           type: string
           description: Why the number of frames does not fill the layers, for example an extra frame hung in on

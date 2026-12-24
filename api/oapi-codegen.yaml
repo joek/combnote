@@ -40,4 +40,9 @@ output-options:
     - getHive
     - updateHive
     - deleteHive
+    - listInspections
+    - createInspection
+    - getInspection
+    - updateInspection
+    - deleteInspection
     - listChanges

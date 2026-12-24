@@ -51,6 +51,40 @@ type HivePlacement struct {
 	ApiaryID string
 }
 
+type Inspection struct {
+	ID                   string
+	TenantID             string
+	HiveID               string
+	InspectedAt          int64
+	QueenSeen            *bool
+	Eggs                 *float64
+	OpenBrood            *float64
+	CappedBrood          *float64
+	HasBroodSection      bool
+	BroodLayersAdded     *int64
+	BroodFoundationAdded *int64
+	BroodDrawnAdded      *int64
+	BroodBroodAdded      *int64
+	BroodFoodAdded       *int64
+	BroodDeviationReason *string
+	HasHoneySection      bool
+	HoneyLayersAdded     *int64
+	HoneyFoundationAdded *int64
+	HoneyDrawnAdded      *int64
+	HoneyHoneyAdded      *int64
+	HoneyDeviationReason *string
+	SwarmCells           *string
+	SwarmCellsRemoved    *bool
+	Strength             *float64
+	CombCalmness         *float64
+	Gentleness           *float64
+	Weather              *string
+	TemperatureC         *float64
+	DroneBroodCut        *bool
+	HiveWeightKg         *float64
+	Notes                *string
+}
+
 type Invitation struct {
 	ID        string
 	TenantID  string

@@ -632,7 +632,7 @@ type Application struct {
 // ApplicationUnit defines model for Application.Unit.
 type ApplicationUnit string
 
-// BroodSectionChange Layers and frames added to or removed from the brood section. Omit if unchanged.
+// BroodSectionChange Layers and frames added to or removed from the brood section. Omit if unchanged and there is nothing to explain.
 type BroodSectionChange struct {
 	// BroodFramesAdded Frames with brood. Negative if removed.
 	BroodFramesAdded *int `json:"broodFramesAdded,omitempty"`
@@ -756,7 +756,9 @@ type FieldError struct {
 	Pointer string `json:"pointer"`
 }
 
-// FrameStatus `ok`: frames equal layers times `framesPerLayer`. `explained`: they differ, and the latest inspection that changed this section gives a reason. `unexplained`: they differ without a reason.
+// FrameStatus - `ok`: the frames fill the layers exactly.
+// - `explained`: they do not, and the latest inspection with an entry for this section gives a `deviationReason`.
+// - `unexplained`: they do not, and there is no such reason. Always used for negative totals.
 type FrameStatus string
 
 // Harvest defines model for Harvest.
@@ -944,7 +946,7 @@ type HivePage struct {
 // HiveStatus State of the colony.
 type HiveStatus string
 
-// HoneySectionChange Layers and frames added to or removed from the honey section. Omit if unchanged.
+// HoneySectionChange Layers and frames added to or removed from the honey section. Omit if unchanged and there is nothing to explain.
 type HoneySectionChange struct {
 	// DeviationReason Why the number of frames does not fill the layers, for example an extra frame hung in on purpose.
 	DeviationReason *string `json:"deviationReason,omitempty"`
@@ -964,7 +966,7 @@ type HoneySectionChange struct {
 
 // Inspection defines model for Inspection.
 type Inspection struct {
-	// BroodSection Layers and frames added to or removed from the brood section. Omit if unchanged.
+	// BroodSection Layers and frames added to or removed from the brood section. Omit if unchanged and there is nothing to explain.
 	BroodSection *BroodSectionChange `json:"broodSection,omitempty"`
 
 	// CappedBrood Amount of capped brood. From 0 to 4 in steps of 0.5; omit if not assessed.
@@ -992,7 +994,7 @@ type Inspection struct {
 	// HiveWeightKg Total weight of the hive in kilograms. Basis for estimating food stores. Omit if not weighed.
 	HiveWeightKg *float64 `json:"hiveWeightKg,omitempty"`
 
-	// HoneySection Layers and frames added to or removed from the honey section. Omit if unchanged.
+	// HoneySection Layers and frames added to or removed from the honey section. Omit if unchanged and there is nothing to explain.
 	HoneySection *HoneySectionChange `json:"honeySection,omitempty"`
 	Id           openapi_types.UUID  `json:"id"`
 	InspectedAt  time.Time           `json:"inspectedAt"`
@@ -1027,9 +1029,9 @@ type Inspection struct {
 	Weather *string `json:"weather,omitempty"`
 }
 
-// InspectionInput defines model for InspectionInput.
-type InspectionInput struct {
-	// BroodSection Layers and frames added to or removed from the brood section. Omit if unchanged.
+// InspectionCreate defines model for InspectionCreate.
+type InspectionCreate struct {
+	// BroodSection Layers and frames added to or removed from the brood section. Omit if unchanged and there is nothing to explain.
 	BroodSection *BroodSectionChange `json:"broodSection,omitempty"`
 
 	// CappedBrood Amount of capped brood. From 0 to 4 in steps of 0.5; omit if not assessed.
@@ -1053,7 +1055,63 @@ type InspectionInput struct {
 	// HiveWeightKg Total weight of the hive in kilograms. Basis for estimating food stores. Omit if not weighed.
 	HiveWeightKg *float64 `json:"hiveWeightKg,omitempty"`
 
-	// HoneySection Layers and frames added to or removed from the honey section. Omit if unchanged.
+	// HoneySection Layers and frames added to or removed from the honey section. Omit if unchanged and there is nothing to explain.
+	HoneySection *HoneySectionChange `json:"honeySection,omitempty"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id          *openapi_types.UUID `json:"id,omitempty"`
+	InspectedAt time.Time           `json:"inspectedAt"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// OpenBrood Amount of open brood. From 0 to 4 in steps of 0.5; omit if not assessed.
+	OpenBrood *Rating `json:"openBrood,omitempty"`
+
+	// QueenSeen Omit if not checked.
+	QueenSeen *bool `json:"queenSeen,omitempty"`
+
+	// Strength Colony strength. From 0 to 4 in steps of 0.5; omit if not assessed.
+	Strength *Rating `json:"strength,omitempty"`
+
+	// SwarmCells Most advanced stage found. Omit if not checked.
+	SwarmCells *SwarmCells `json:"swarmCells,omitempty"`
+
+	// SwarmCellsRemoved Whether swarm cells were removed.
+	SwarmCellsRemoved *bool `json:"swarmCellsRemoved,omitempty"`
+
+	// TemperatureC Outside temperature in degrees Celsius.
+	TemperatureC *float64 `json:"temperatureC,omitempty"`
+	Weather      *string  `json:"weather,omitempty"`
+}
+
+// InspectionInput defines model for InspectionInput.
+type InspectionInput struct {
+	// BroodSection Layers and frames added to or removed from the brood section. Omit if unchanged and there is nothing to explain.
+	BroodSection *BroodSectionChange `json:"broodSection,omitempty"`
+
+	// CappedBrood Amount of capped brood. From 0 to 4 in steps of 0.5; omit if not assessed.
+	CappedBrood *Rating `json:"cappedBrood,omitempty"`
+
+	// CombCalmness How calmly the bees stay on the comb; 4 is calmest. From 0 to 4 in steps of 0.5; omit if not assessed.
+	CombCalmness *Rating `json:"combCalmness,omitempty"`
+
+	// DroneBroodCut Whether drone brood was cut out.
+	DroneBroodCut *bool `json:"droneBroodCut,omitempty"`
+
+	// Eggs Amount of eggs. From 0 to 4 in steps of 0.5; omit if not assessed.
+	Eggs *Rating `json:"eggs,omitempty"`
+
+	// Gentleness 4 is gentlest. From 0 to 4 in steps of 0.5; omit if not assessed.
+	Gentleness *Rating `json:"gentleness,omitempty"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// HiveWeightKg Total weight of the hive in kilograms. Basis for estimating food stores. Omit if not weighed.
+	HiveWeightKg *float64 `json:"hiveWeightKg,omitempty"`
+
+	// HoneySection Layers and frames added to or removed from the honey section. Omit if unchanged and there is nothing to explain.
 	HoneySection *HoneySectionChange `json:"honeySection,omitempty"`
 	InspectedAt  time.Time           `json:"inspectedAt"`
 
@@ -1078,6 +1136,14 @@ type InspectionInput struct {
 	// TemperatureC Outside temperature in degrees Celsius.
 	TemperatureC *float64 `json:"temperatureC,omitempty"`
 	Weather      *string  `json:"weather,omitempty"`
+}
+
+// InspectionPage defines model for InspectionPage.
+type InspectionPage struct {
+	Items []Inspection `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
 }
 
 // Invitation defines model for Invitation.
@@ -1321,7 +1387,9 @@ type SectionState struct {
 	// Layers Initial layers plus all layers added.
 	Layers int `json:"layers"`
 
-	// Status `ok`: frames equal layers times `framesPerLayer`. `explained`: they differ, and the latest inspection that changed this section gives a reason. `unexplained`: they differ without a reason.
+	// Status - `ok`: the frames fill the layers exactly.
+	// - `explained`: they do not, and the latest inspection with an entry for this section gives a `deviationReason`.
+	// - `unexplained`: they do not, and there is no such reason. Always used for negative totals.
 	Status FrameStatus `json:"status"`
 }
 
@@ -1683,8 +1751,14 @@ type Cursor = string
 // FeedingId defines model for FeedingId.
 type FeedingId = openapi_types.UUID
 
+// From defines model for From.
+type From = time.Time
+
 // HarvestId defines model for HarvestId.
 type HarvestId = openapi_types.UUID
+
+// HiveFilter defines model for HiveFilter.
+type HiveFilter = openapi_types.UUID
 
 // HiveId defines model for HiveId.
 type HiveId = openapi_types.UUID
@@ -1715,6 +1789,9 @@ type TaskId = openapi_types.UUID
 
 // TenantId defines model for TenantId.
 type TenantId = openapi_types.UUID
+
+// To defines model for To.
+type To = time.Time
 
 // TreatmentId defines model for TreatmentId.
 type TreatmentId = openapi_types.UUID
@@ -1824,6 +1901,36 @@ type UpdateHiveParams struct {
 	IfMatch *IfMatch `json:"If-Match,omitempty"`
 }
 
+// ListInspectionsParams defines parameters for ListInspections.
+type ListInspectionsParams struct {
+	// HiveId Only records of this hive.
+	HiveId *HiveFilter `form:"hiveId,omitempty" json:"hiveId,omitempty"`
+
+	// From Only records at or after this time. For treatments, compares the start.
+	From *From `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Only records before this time. For treatments, compares the start.
+	To *To `form:"to,omitempty" json:"to,omitempty"`
+
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteInspectionParams defines parameters for DeleteInspection.
+type DeleteInspectionParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateInspectionParams defines parameters for UpdateInspection.
+type UpdateInspectionParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
 // LoginCallbackParams defines parameters for LoginCallback.
 type LoginCallbackParams struct {
 	// Code Authorization code.
@@ -1865,6 +1972,12 @@ type CreateHiveJSONRequestBody = HiveCreate
 
 // UpdateHiveJSONRequestBody defines body for UpdateHive for application/json ContentType.
 type UpdateHiveJSONRequestBody = HiveInput
+
+// CreateInspectionJSONRequestBody defines body for CreateInspection for application/json ContentType.
+type CreateInspectionJSONRequestBody = InspectionCreate
+
+// UpdateInspectionJSONRequestBody defines body for UpdateInspection for application/json ContentType.
+type UpdateInspectionJSONRequestBody = InspectionInput
 
 // CreateInvitationJSONRequestBody defines body for CreateInvitation for application/json ContentType.
 type CreateInvitationJSONRequestBody = InvitationCreate
@@ -1934,6 +2047,21 @@ type ServerInterface interface {
 	// UpdateHive Replace a hive
 	// (PUT /api/v1/tenants/{tenantId}/hives/{hiveId})
 	UpdateHive(w http.ResponseWriter, r *http.Request, tenantId TenantId, hiveId HiveId, params UpdateHiveParams)
+	// ListInspections List inspections
+	// (GET /api/v1/tenants/{tenantId}/inspections)
+	ListInspections(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListInspectionsParams)
+	// CreateInspection Create an inspection
+	// (POST /api/v1/tenants/{tenantId}/inspections)
+	CreateInspection(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteInspection Delete an inspection
+	// (DELETE /api/v1/tenants/{tenantId}/inspections/{inspectionId})
+	DeleteInspection(w http.ResponseWriter, r *http.Request, tenantId TenantId, inspectionId InspectionId, params DeleteInspectionParams)
+	// GetInspection Get an inspection
+	// (GET /api/v1/tenants/{tenantId}/inspections/{inspectionId})
+	GetInspection(w http.ResponseWriter, r *http.Request, tenantId TenantId, inspectionId InspectionId)
+	// UpdateInspection Replace an inspection
+	// (PUT /api/v1/tenants/{tenantId}/inspections/{inspectionId})
+	UpdateInspection(w http.ResponseWriter, r *http.Request, tenantId TenantId, inspectionId InspectionId, params UpdateInspectionParams)
 	// ListInvitations List invitations
 	// (GET /api/v1/tenants/{tenantId}/invitations)
 	ListInvitations(w http.ResponseWriter, r *http.Request, tenantId TenantId)
@@ -2766,6 +2894,279 @@ func (siw *ServerInterfaceWrapper) UpdateHive(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// ListInspections operation middleware
+func (siw *ServerInterfaceWrapper) ListInspections(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListInspectionsParams
+
+	// ------------- Optional query parameter "hiveId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "hiveId", r.URL.Query(), &params.HiveId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "hiveId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListInspections(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateInspection operation middleware
+func (siw *ServerInterfaceWrapper) CreateInspection(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateInspection(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteInspection operation middleware
+func (siw *ServerInterfaceWrapper) DeleteInspection(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "inspectionId" -------------
+	var inspectionId InspectionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "inspectionId", r.PathValue("inspectionId"), &inspectionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "inspectionId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteInspectionParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteInspection(w, r, tenantId, inspectionId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetInspection operation middleware
+func (siw *ServerInterfaceWrapper) GetInspection(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "inspectionId" -------------
+	var inspectionId InspectionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "inspectionId", r.PathValue("inspectionId"), &inspectionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "inspectionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetInspection(w, r, tenantId, inspectionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateInspection operation middleware
+func (siw *ServerInterfaceWrapper) UpdateInspection(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "inspectionId" -------------
+	var inspectionId InspectionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "inspectionId", r.PathValue("inspectionId"), &inspectionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "inspectionId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateInspectionParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateInspection(w, r, tenantId, inspectionId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListInvitations operation middleware
 func (siw *ServerInterfaceWrapper) ListInvitations(w http.ResponseWriter, r *http.Request) {
 
@@ -3233,6 +3634,11 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives/{hiveId}", wrapper.DeleteHive)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives/{hiveId}", wrapper.GetHive)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives/{hiveId}", wrapper.UpdateHive)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections", wrapper.ListInspections)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections", wrapper.CreateInspection)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections/{inspectionId}", wrapper.DeleteInspection)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections/{inspectionId}", wrapper.GetInspection)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections/{inspectionId}", wrapper.UpdateInspection)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/changes", wrapper.ListChanges)
 
 	return m
@@ -5216,6 +5622,580 @@ func (response UpdateHive428ApplicationProblemPlusJSONResponse) VisitUpdateHiveR
 	return err
 }
 
+type ListInspectionsRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListInspectionsParams
+}
+
+type ListInspectionsResponseObject interface {
+	VisitListInspectionsResponse(w http.ResponseWriter) error
+}
+
+type ListInspections200JSONResponse InspectionPage
+
+func (response ListInspections200JSONResponse) VisitListInspectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListInspections400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListInspections400ApplicationProblemPlusJSONResponse) VisitListInspectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListInspections401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListInspections401ApplicationProblemPlusJSONResponse) VisitListInspectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListInspections404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListInspections404ApplicationProblemPlusJSONResponse) VisitListInspectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateInspectionRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateInspectionJSONRequestBody
+}
+
+type CreateInspectionResponseObject interface {
+	VisitCreateInspectionResponse(w http.ResponseWriter) error
+}
+
+type CreateInspection200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateInspection200JSONResponse struct {
+	Body    Inspection
+	Headers CreateInspection200ResponseHeaders
+}
+
+func (response CreateInspection200JSONResponse) VisitCreateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateInspection201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateInspection201JSONResponse struct {
+	Body    Inspection
+	Headers CreateInspection201ResponseHeaders
+}
+
+func (response CreateInspection201JSONResponse) VisitCreateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateInspection400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInspection400ApplicationProblemPlusJSONResponse) VisitCreateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateInspection401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInspection401ApplicationProblemPlusJSONResponse) VisitCreateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateInspection403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInspection403ApplicationProblemPlusJSONResponse) VisitCreateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateInspection404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInspection404ApplicationProblemPlusJSONResponse) VisitCreateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateInspection409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInspection409ApplicationProblemPlusJSONResponse) VisitCreateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateInspection422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInspection422ApplicationProblemPlusJSONResponse) VisitCreateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteInspectionRequestObject struct {
+	TenantId     TenantId     `json:"tenantId"`
+	InspectionId InspectionId `json:"inspectionId"`
+	Params       DeleteInspectionParams
+}
+
+type DeleteInspectionResponseObject interface {
+	VisitDeleteInspectionResponse(w http.ResponseWriter) error
+}
+
+type DeleteInspection204Response struct {
+}
+
+func (response DeleteInspection204Response) VisitDeleteInspectionResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteInspection401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteInspection401ApplicationProblemPlusJSONResponse) VisitDeleteInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteInspection403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteInspection403ApplicationProblemPlusJSONResponse) VisitDeleteInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteInspection404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteInspection404ApplicationProblemPlusJSONResponse) VisitDeleteInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteInspection412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteInspection412ApplicationProblemPlusJSONResponse) VisitDeleteInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteInspection428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteInspection428ApplicationProblemPlusJSONResponse) VisitDeleteInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetInspectionRequestObject struct {
+	TenantId     TenantId     `json:"tenantId"`
+	InspectionId InspectionId `json:"inspectionId"`
+}
+
+type GetInspectionResponseObject interface {
+	VisitGetInspectionResponse(w http.ResponseWriter) error
+}
+
+type GetInspection200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetInspection200JSONResponse struct {
+	Body    Inspection
+	Headers GetInspection200ResponseHeaders
+}
+
+func (response GetInspection200JSONResponse) VisitGetInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetInspection401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetInspection401ApplicationProblemPlusJSONResponse) VisitGetInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetInspection404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetInspection404ApplicationProblemPlusJSONResponse) VisitGetInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateInspectionRequestObject struct {
+	TenantId     TenantId     `json:"tenantId"`
+	InspectionId InspectionId `json:"inspectionId"`
+	Params       UpdateInspectionParams
+	Body         *UpdateInspectionJSONRequestBody
+}
+
+type UpdateInspectionResponseObject interface {
+	VisitUpdateInspectionResponse(w http.ResponseWriter) error
+}
+
+type UpdateInspection200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateInspection200JSONResponse struct {
+	Body    Inspection
+	Headers UpdateInspection200ResponseHeaders
+}
+
+func (response UpdateInspection200JSONResponse) VisitUpdateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateInspection400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInspection400ApplicationProblemPlusJSONResponse) VisitUpdateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateInspection401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInspection401ApplicationProblemPlusJSONResponse) VisitUpdateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateInspection403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInspection403ApplicationProblemPlusJSONResponse) VisitUpdateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateInspection404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInspection404ApplicationProblemPlusJSONResponse) VisitUpdateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateInspection409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInspection409ApplicationProblemPlusJSONResponse) VisitUpdateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateInspection412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInspection412ApplicationProblemPlusJSONResponse) VisitUpdateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateInspection422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInspection422ApplicationProblemPlusJSONResponse) VisitUpdateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateInspection428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInspection428ApplicationProblemPlusJSONResponse) VisitUpdateInspectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListInvitationsRequestObject struct {
 	TenantId TenantId `json:"tenantId"`
 }
@@ -5974,6 +6954,21 @@ type StrictServerInterface interface {
 	// UpdateHive Replace a hive
 	// (PUT /api/v1/tenants/{tenantId}/hives/{hiveId})
 	UpdateHive(ctx context.Context, request UpdateHiveRequestObject) (UpdateHiveResponseObject, error)
+	// ListInspections List inspections
+	// (GET /api/v1/tenants/{tenantId}/inspections)
+	ListInspections(ctx context.Context, request ListInspectionsRequestObject) (ListInspectionsResponseObject, error)
+	// CreateInspection Create an inspection
+	// (POST /api/v1/tenants/{tenantId}/inspections)
+	CreateInspection(ctx context.Context, request CreateInspectionRequestObject) (CreateInspectionResponseObject, error)
+	// DeleteInspection Delete an inspection
+	// (DELETE /api/v1/tenants/{tenantId}/inspections/{inspectionId})
+	DeleteInspection(ctx context.Context, request DeleteInspectionRequestObject) (DeleteInspectionResponseObject, error)
+	// GetInspection Get an inspection
+	// (GET /api/v1/tenants/{tenantId}/inspections/{inspectionId})
+	GetInspection(ctx context.Context, request GetInspectionRequestObject) (GetInspectionResponseObject, error)
+	// UpdateInspection Replace an inspection
+	// (PUT /api/v1/tenants/{tenantId}/inspections/{inspectionId})
+	UpdateInspection(ctx context.Context, request UpdateInspectionRequestObject) (UpdateInspectionResponseObject, error)
 	// ListInvitations List invitations
 	// (GET /api/v1/tenants/{tenantId}/invitations)
 	ListInvitations(ctx context.Context, request ListInvitationsRequestObject) (ListInvitationsResponseObject, error)
@@ -6637,6 +7632,156 @@ func (sh *strictHandler) UpdateHive(w http.ResponseWriter, r *http.Request, tena
 	}
 }
 
+// ListInspections operation middleware
+func (sh *strictHandler) ListInspections(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListInspectionsParams) {
+	var request ListInspectionsRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListInspections(ctx, request.(ListInspectionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListInspections")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListInspectionsResponseObject); ok {
+		if err := validResponse.VisitListInspectionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateInspection operation middleware
+func (sh *strictHandler) CreateInspection(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateInspectionRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateInspectionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateInspection(ctx, request.(CreateInspectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateInspection")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateInspectionResponseObject); ok {
+		if err := validResponse.VisitCreateInspectionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteInspection operation middleware
+func (sh *strictHandler) DeleteInspection(w http.ResponseWriter, r *http.Request, tenantId TenantId, inspectionId InspectionId, params DeleteInspectionParams) {
+	var request DeleteInspectionRequestObject
+
+	request.TenantId = tenantId
+	request.InspectionId = inspectionId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteInspection(ctx, request.(DeleteInspectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteInspection")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteInspectionResponseObject); ok {
+		if err := validResponse.VisitDeleteInspectionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetInspection operation middleware
+func (sh *strictHandler) GetInspection(w http.ResponseWriter, r *http.Request, tenantId TenantId, inspectionId InspectionId) {
+	var request GetInspectionRequestObject
+
+	request.TenantId = tenantId
+	request.InspectionId = inspectionId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetInspection(ctx, request.(GetInspectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetInspection")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetInspectionResponseObject); ok {
+		if err := validResponse.VisitGetInspectionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateInspection operation middleware
+func (sh *strictHandler) UpdateInspection(w http.ResponseWriter, r *http.Request, tenantId TenantId, inspectionId InspectionId, params UpdateInspectionParams) {
+	var request UpdateInspectionRequestObject
+
+	request.TenantId = tenantId
+	request.InspectionId = inspectionId
+	request.Params = params
+
+	var body UpdateInspectionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateInspection(ctx, request.(UpdateInspectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateInspection")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateInspectionResponseObject); ok {
+		if err := validResponse.VisitUpdateInspectionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListInvitations operation middleware
 func (sh *strictHandler) ListInvitations(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
 	var request ListInvitationsRequestObject
@@ -6939,161 +8084,168 @@ func (sh *strictHandler) GetReadiness(w http.ResponseWriter, r *http.Request) {
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"hqeOcZfVB2k3H27+/wA=",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

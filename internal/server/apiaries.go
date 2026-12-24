@@ -29,7 +29,7 @@ func (s *Server) ListApiaries(ctx context.Context, request api.ListApiariesReque
 	if len(rows) > limit {
 		rows = rows[:limit]
 		last := rows[limit-1].Apiary
-		page.NextCursor = position{last.Name, last.ID}.cursor()
+		page.NextCursor = encodeCursor(position{last.Name, last.ID})
 	}
 	for _, row := range rows {
 		page.Items = append(page.Items, toApiary(row.Record, row.Apiary))

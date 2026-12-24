@@ -84,6 +84,15 @@ func loadChanged(ctx context.Context, q db.Querier, tenantID string, ids map[api
 	for i, row := range hives {
 		rows[i] = db.GetHiveRow(row)
 	}
-	changes.Hives, err = toHives(ctx, q, rows)
-	return err
+	if changes.Hives, err = toHives(ctx, q, rows); err != nil {
+		return err
+	}
+	inspections, err := q.ListInspectionsByID(ctx, db.ListInspectionsByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypeInspection]})
+	if err != nil {
+		return err
+	}
+	for _, row := range inspections {
+		changes.Inspections = append(changes.Inspections, toInspection(row.Record, row.Inspection))
+	}
+	return nil
 }
