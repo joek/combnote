@@ -264,6 +264,28 @@ test('deletions are sent in a possible order', async () => {
   expect(await db.records.count()).toBe(0)
 })
 
+test('unsent inspections count for the frames of a hive', async () => {
+  const place = await create(db, tenant, 'apiary', { name: 'Garden' })
+  const setup = { framesPerLayer: 10, initialLayers: 1, initialFrames: 10 }
+  const id = await create(db, tenant, 'hive', hiveIn(place, { broodSetup: setup }))
+  await sync()
+  await create(db, tenant, 'inspection', { hiveId: id, inspectedAt: '2026-05-01T10:00:00Z', broodSection: { layersAdded: 1, foundationFramesAdded: 10 } })
+  const states = async () => (await list(db, tenant, 'hive'))[0]!.broodState
+  expect(await states()).toEqual({ layers: 2, frames: 20, status: 'ok' })
+  await sync()
+  expect(await states()).toEqual({ layers: 2, frames: 20, status: 'ok' })
+})
+
+test('deleting an unsent hive also drops its unsent inspections', async () => {
+  const place = await create(db, tenant, 'apiary', { name: 'Garden' })
+  const id = await create(db, tenant, 'hive', hiveIn(place))
+  await create(db, tenant, 'inspection', { hiveId: id, inspectedAt: '2026-05-01T10:00:00Z' })
+  await remove(db, tenant, 'hive', id, {})
+  await sync()
+  expect(server.log).toEqual(['POST apiary'])
+  expect(await db.changes.count()).toBe(0)
+})
+
 test('a record created and deleted offline is never sent', async () => {
   const id = await create(db, tenant, 'apiary', { name: 'one' })
   await remove(db, tenant, 'apiary', id, (await apiary()).basis)

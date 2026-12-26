@@ -5,6 +5,20 @@ export const formatDate = (iso: string) => new Intl.DateTimeFormat(i18next.langu
 export const formatTime = (time: number) =>
   new Intl.DateTimeFormat(i18next.language, { dateStyle: 'medium', timeStyle: 'short' }).format(time)
 
+/** The day in relation to today, such as "yesterday" or "3 days ago". */
+export function formatDaysAgo(iso: string): string {
+  const day = (time: number) => Date.parse(`${toDateField(time)}T00:00Z`) / 86_400_000
+  return new Intl.RelativeTimeFormat(i18next.language, { numeric: 'auto' }).format(day(Date.parse(iso)) - day(Date.now()), 'day')
+}
+
+export const formatNumber = (n: number) => new Intl.NumberFormat(i18next.language, { maximumFractionDigits: 2 }).format(n)
+
+/** A change with its sign, such as +3 or −1. */
+export const signed = (n: number) => (n > 0 ? `+${n}` : String(n).replace('-', '−'))
+
+/** A number for a text field, with the decimal separator of the language. */
+export const toNumberField = (n: number | undefined) => (n === undefined ? '' : new Intl.NumberFormat(i18next.language, { useGrouping: false, maximumFractionDigits: 6 }).format(n))
+
 /** Sorts names as people expect: "Hive 2" before "Hive 10". */
 export const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, i18next.language, { numeric: true, sensitivity: 'base' })
@@ -14,6 +28,16 @@ export function toDateField(time: string | number = Date.now()): string {
   const d = new Date(time)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
+
+/** The local time, for fields with date and time. */
+export function toTimeField(time: string | number = Date.now()): string {
+  const d = new Date(time)
+  return `${toDateField(time)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+/** Keeps the seconds of the previous time if the field was not changed. */
+export const fromTimeField = (value: string, previous?: string) =>
+  previous && toTimeField(previous) === value ? previous : new Date(value).toISOString()
 
 /** Turns a date field into a time. Keeps the previous time if the day is the same;
  * otherwise it is the current time for today and noon for other days. */

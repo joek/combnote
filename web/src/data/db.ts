@@ -49,6 +49,13 @@ export interface StoredImage {
   blob: Blob
 }
 
+/** An inspection that is being entered. It survives if the phone closes the app meanwhile. */
+export interface Draft {
+  tenantId: string
+  hiveId: string
+  form: unknown
+}
+
 export type Key = [tenantId: string, type: RecordType, id: string]
 
 /** The local data of one user. Every user has their own database, so that unsent
@@ -58,6 +65,7 @@ export class Database extends Dexie {
   changes!: Table<Change, Key>
   tenants!: EntityTable<SyncState, 'tenantId'>
   images!: EntityTable<StoredImage, 'id'>
+  drafts!: Table<Draft, [tenantId: string, hiveId: string]>
 
   constructor(readonly userId: string) {
     super(databaseName(userId))
@@ -67,6 +75,7 @@ export class Database extends Dexie {
       tenants: 'tenantId',
     })
     this.version(2).stores({ images: 'id' })
+    this.version(3).stores({ drafts: '[tenantId+hiveId], tenantId' })
   }
 }
 

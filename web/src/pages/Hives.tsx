@@ -12,6 +12,7 @@ import { HiveStack } from '../ui/HiveStack'
 import { PlusIcon, WarnIcon } from '../ui/icons'
 import { Loading, NotFound, Page, Pending } from '../ui/Page'
 import { HiveList } from './HiveList'
+import { InspectionList } from './Inspections'
 
 export function Hives() {
   const { t } = useTranslation()
@@ -175,6 +176,7 @@ export function Hive() {
         </dl>
       </div>
       {hive.notes && <p className="notes">{hive.notes}</p>}
+      <InspectionList hive={hive} />
       <section>
         <div className="section-head">
           <h2>{t('hive.history')}</h2>

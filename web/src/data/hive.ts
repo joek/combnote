@@ -10,7 +10,7 @@ export function byTime(placements: Placement[]): Placement[] {
   return [...placements].sort((a, b) => Date.parse(a.since) - Date.parse(b.since))
 }
 
-/** Calculates what the server would, for hives with unsent changes. */
+/** Calculates the current location and sections of a hive in the same way as the server. */
 export function calculate(input: Schemas['HiveInput'], inspections: Schemas['InspectionInput'][]) {
   const ordered = [...inspections].sort((a, b) => Date.parse(a.inspectedAt) - Date.parse(b.inspectedAt))
   const brood = ordered.flatMap(({ broodSection: s }) =>

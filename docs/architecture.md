@@ -108,6 +108,7 @@ If the browser proves too limiting, or iOS is needed, the same React code can be
 - Local changes go into an outbox and are sent through the normal API. IDs are created on the client, so a repeated request has no additional effect. The outbox holds at most one change per record; editing a record again replaces it. The app shows records with these changes applied, so discarding a change restores the state of the server.
 - Every user has their own local database on a device. Logging out deletes it; an expired session does not.
 - A synchronisation loads changes first and then sends the outbox. This way, the app notices if the server was restored from a backup.
+- An unfinished new inspection is kept as a draft on the device, because phones close apps in the background. It is not synchronised.
 - If a response is lost, the server may have stored a change without the app knowing. The app remembers what it sent, so its own earlier attempt does not count as a conflict.
 - A change that the server refuses waits for the user's decision and does not hold up other changes, except those that depend on it.
 - `GET /api/v1/tenants/{tenantId}/changes?cursor=...` returns changes since the last sync. The cursor is a per-tenant sequence number, not a timestamp.
@@ -161,6 +162,9 @@ A hive also records the hive it was split from, the hive it was merged into, and
 | Fills a different number of layers, for example 10 to 20 | Was a layer added or removed? |
 | Does not fill the layers, for example 11 | Was another frame removed, or is the difference intended? An intended difference needs a reason. |
 
+- If a layer was entered without its frames, the app offers to add or remove a full layer of one kind of frame.
+- An existing mismatch does not prevent an inspection that does not touch the section, such as weighing the hive.
+- The app calculates the totals in the same way as the server, so that they are also right with unsent inspections.
 - The server accepts a mismatch and marks the section as `unexplained`. Rejecting it would block offline changes that arrive late or out of order.
 - A difference counts as explained if the latest inspection with an entry for that section gives a reason. "Latest" refers to the date of the inspection, not to when it arrived.
 - When an inspection changes the totals, the hive is sent to offline clients again, but keeps its version, because nobody edited the hive itself.

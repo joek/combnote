@@ -8,6 +8,7 @@ import { Admin } from './pages/Admin'
 import { Apiaries, Apiary, ApiaryEdit } from './pages/Apiaries'
 import { HiveEdit, HiveMove } from './pages/HiveForms'
 import { Hive, Hives } from './pages/Hives'
+import { Inspection, InspectionEdit, InspectionNew } from './pages/Inspections'
 import { Settings } from './pages/Settings'
 import { EditorPages, Home, Login, TenantPages } from './pages/Start'
 import { SyncPage } from './pages/Sync'
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
         children: [
           { path: 'hives', element: <Hives /> },
           { path: 'hives/:hiveId', element: <Hive /> },
+          { path: 'hives/:hiveId/inspections/:inspectionId', element: <Inspection /> },
           { path: 'apiaries', element: <Apiaries /> },
           { path: 'apiaries/:apiaryId', element: <Apiary /> },
           {
@@ -38,6 +40,8 @@ const router = createBrowserRouter([
               { path: 'hives/new', element: <HiveEdit /> },
               { path: 'hives/:hiveId/edit', element: <HiveEdit /> },
               { path: 'hives/:hiveId/move', element: <HiveMove /> },
+              { path: 'hives/:hiveId/inspections/new', element: <InspectionNew /> },
+              { path: 'hives/:hiveId/inspections/:inspectionId/edit', element: <InspectionEdit /> },
               { path: 'apiaries/new', element: <ApiaryEdit /> },
               { path: 'apiaries/:apiaryId/edit', element: <ApiaryEdit /> },
             ],

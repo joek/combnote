@@ -23,40 +23,34 @@ export const keyOf = (c: { tenantId: string; type: RecordType; id: string }): Ke
 /** Reads all records of a type with the local changes applied. */
 export async function list<T extends RecordType>(db: Database, tenantId: string, type: T): Promise<View<T>[]> {
   return db.transaction('r', db.records, db.changes, async () => {
-    const rows = await db.records.where({ tenantId, type }).toArray()
-    const changes = new Map((await db.changes.where({ tenantId, type }).toArray()).map((c) => [c.id, c]))
-    const inspections =
-      type === 'hive' && changes.size > 0
-        ? ((await db.records.where({ tenantId, type: 'inspection' }).toArray()).map((r) => r.data) as Stored<'inspection'>[])
-        : []
-    const views: View<T>[] = []
-    for (const row of rows) {
-      const view = show<T>(row, changes.get(row.id), inspections)
-      if (view) views.push(view)
-      changes.delete(row.id)
-    }
-    for (const change of changes.values()) {
-      const view = show<T>(undefined, change, inspections)
-      if (view) views.push(view)
-    }
-    return views
+    const views = await overlay(db, tenantId, type)
+    if (type !== 'hive') return views
+    // The layers and frames follow from the inspections, which can have unsent changes too.
+    const inspections = Map.groupBy(await overlay(db, tenantId, 'inspection'), (i) => i.hiveId)
+    return views.map((v) => ({ ...v, ...calculate(v as unknown as Input<'hive'>, inspections.get(v.id) ?? []) }))
   })
 }
 
-function show<T extends RecordType>(row: RecordRow | undefined, change: Change | undefined, inspections: Stored<'inspection'>[]): View<T> | undefined {
+async function overlay<T extends RecordType>(db: Database, tenantId: string, type: T): Promise<View<T>[]> {
+  const rows = await db.records.where({ tenantId, type }).toArray()
+  const changes = new Map((await db.changes.where({ tenantId, type }).toArray()).map((c) => [c.id, c]))
+  const views = rows.map((row) => {
+    const change = changes.get(row.id)
+    changes.delete(row.id)
+    return show<T>(row, change)
+  })
+  return [...views, ...[...changes.values()].map((change) => show<T>(undefined, change))].filter((v) => v !== undefined)
+}
+
+function show<T extends RecordType>(row: RecordRow | undefined, change: Change | undefined): View<T> | undefined {
   if (!change || change.op === 'delete') {
     // A refused deletion must not hide the record.
     if (!row || (change && !change.problem)) return undefined
     const basis = { version: row.data.version, revision: row.revision }
     return { ...row.data, basis, pending: change !== undefined, problem: change?.problem } as unknown as View<T>
   }
-  const input = change.input!
-  const calculated =
-    change.type === 'hive'
-      ? calculate(input as Input<'hive'>, inspections.filter((i) => i.hiveId === change.id))
-      : {}
   const basis = { version: change.version, revision: change.revision }
-  return { ...input, ...calculated, id: change.id, basis, pending: true, problem: change.problem } as unknown as View<T>
+  return { ...change.input, id: change.id, basis, pending: true, problem: change.problem } as unknown as View<T>
 }
 
 /** Stores a new record locally and returns its ID. */
@@ -92,6 +86,8 @@ export async function remove(db: Database, tenantId: string, type: RecordType, i
     const change = await db.changes.get(key)
     if (change?.op === 'create' && change.sent.length === 0) {
       await db.changes.delete(key)
+      // Nothing about this record has been sent either.
+      await db.changes.where({ tenantId }).filter((c) => (c.input as { hiveId?: string } | undefined)?.hiveId === id).delete()
       return
     }
     const row = await db.records.get(key)

@@ -19,8 +19,8 @@ export async function syncTenant(db: Database, request: Request, tenantId: strin
 
 /** Removes the local data of tenants the user no longer belongs to. */
 export async function forgetTenants(db: Database, keep: string[]): Promise<void> {
-  await db.transaction('rw', db.records, db.changes, db.tenants, async () => {
-    for (const table of [db.records, db.changes, db.tenants]) await table.where('tenantId').noneOf(keep).delete()
+  await db.transaction('rw', db.records, db.changes, db.tenants, db.drafts, async () => {
+    for (const table of [db.records, db.changes, db.tenants, db.drafts]) await table.where('tenantId').noneOf(keep).delete()
   })
 }
 

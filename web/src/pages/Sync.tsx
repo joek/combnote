@@ -6,11 +6,12 @@ import type { Change, Database, RecordRow } from '../data/db'
 import { byTime, defaultFramesPerLayer } from '../data/hive'
 import { logIn, sync, useSession } from '../data/session'
 import { discard, keyOf, list, retry } from '../data/store'
-import type { Input } from '../data/types'
+import type { Input, Stored } from '../data/types'
 import { toInput } from '../data/types'
 import { formatDate, formatTime } from '../ui/format'
 import { Page } from '../ui/Page'
 import { problemText } from '../ui/problem'
+import { describeInspection } from './Inspections'
 
 export function SyncPage() {
   const { t } = useTranslation()
@@ -19,8 +20,18 @@ export function SyncPage() {
     if (!db) return undefined
     const changes = await db.changes.orderBy(':id').toArray()
     const rows = await db.records.bulkGet(changes.map(keyOf))
+    // An inspection is named after its hive.
+    const hives = new Map<string, string>()
+    for (const { tenantId, input } of changes) {
+      const hiveId = (input as Partial<Input<'inspection'>> | undefined)?.hiveId
+      if (hiveId && !hives.has(hiveId)) {
+        const change = await db.changes.get([tenantId, 'hive', hiveId])
+        const row = await db.records.get([tenantId, 'hive', hiveId])
+        hives.set(hiveId, (change && nameOf(change)) ?? (row?.data as Stored<'hive'> | undefined)?.name ?? '')
+      }
+    }
     const synced = (await db.tenants.toArray()).map((s) => s.syncedAt)
-    return { changes: changes.map((change, i) => ({ change, row: rows[i] })), synced }
+    return { changes: changes.map((change, i) => ({ change, row: rows[i], name: nameOf(change, rows[i], hives) })), synced }
   }, [db])
   // The oldest time, because the operations are synchronised one after the other.
   const last = data?.synced.length && data.synced.every((s) => s !== undefined) ? Math.min(...(data.synced as number[])) : undefined
@@ -48,8 +59,8 @@ export function SyncPage() {
         <section>
           <h2>{t('sync.decide', { count: problems.length })}</h2>
           <ul className="cards">
-            {problems.map(({ change, row }) => (
-              <ProblemCard key={keyOf(change).join()} db={db} change={change} row={row} tenant={tenantName(change.tenantId)} />
+            {problems.map(({ change, row, name }) => (
+              <ProblemCard key={keyOf(change).join()} db={db} change={change} row={row} name={name ?? t(`types.${change.type}`)} tenant={tenantName(change.tenantId)} />
             ))}
           </ul>
         </section>
@@ -58,10 +69,10 @@ export function SyncPage() {
         <section>
           <h2>{t('sync.waiting')}</h2>
           <ul className="rows">
-            {waiting.map(({ change, row }) => (
+            {waiting.map(({ change, name }) => (
               <li key={keyOf(change).join()} className="row">
                 <span className="row-main">
-                  <strong>{nameOf(change, row) ?? t(`types.${change.type}`)}</strong>
+                  <strong>{name ?? t(`types.${change.type}`)}</strong>
                   <span className="muted">{[t(`types.${change.type}`), tenantName(change.tenantId)].filter(Boolean).join(', ')}</span>
                 </span>
                 <span className="muted">{t(`sync.op.${change.op}`)}</span>
@@ -74,13 +85,13 @@ export function SyncPage() {
   )
 }
 
-function ProblemCard({ db, change, row, tenant }: { db: Database; change: Change; row?: RecordRow; tenant?: string }) {
+function ProblemCard({ db, change, row, name, tenant }: { db: Database; change: Change; row?: RecordRow; name: string; tenant?: string }) {
   const { t } = useTranslation()
   const { type } = change
-  const name = nameOf(change, row) ?? t(`types.${type}`)
   const conflict = change.problem!.code === 'version_mismatch'
   const gone = ['not_found', 'id_deleted'].includes(change.problem!.code)
-  const path = type === 'hive' ? 'hives' : type === 'apiary' ? 'apiaries' : undefined
+  const hiveId = (change.input as Partial<Input<'inspection'>> | undefined)?.hiveId
+  const path = type === 'hive' ? 'hives' : type === 'apiary' ? 'apiaries' : type === 'inspection' ? `hives/${hiveId}/inspections` : undefined
 
   const onDiscard = async () => {
     if (!confirm(t('sync.confirmDiscard', { name }))) return
@@ -124,7 +135,7 @@ function Differences({ db, change, row }: { db: Database; change: Change; row: R
     return new Map(places.map((p) => [p.id, p.name]))
   }, [db, change.tenantId])
   if (!names) return null
-  const describe = change.type === 'hive' ? describeHive : change.type === 'apiary' ? describeApiary : undefined
+  const describe = { hive: describeHive, apiary: describeApiary, inspection: describeInspection }[change.type as string]
   if (!describe) return null
   const mine = describe(t, change.input as never, names)
   const theirs = describe(t, toInput(change.type, row.data) as never, names)
@@ -181,7 +192,8 @@ function describeHive(t: TFunction, h: Input<'hive'>, names: Names): Described {
   ]
 }
 
-function nameOf(change: Change, row?: RecordRow): string | undefined {
-  const content = { ...row?.data, ...change.input } as { name?: string; title?: string }
+function nameOf(change: Change, row?: RecordRow, hives?: Map<string, string>): string | undefined {
+  const content = { ...row?.data, ...change.input } as { name?: string; title?: string; hiveId?: string; inspectedAt?: string }
+  if (content.inspectedAt && content.hiveId) return [hives?.get(content.hiveId), formatDate(content.inspectedAt)].filter(Boolean).join(', ')
   return content.name ?? content.title
 }
