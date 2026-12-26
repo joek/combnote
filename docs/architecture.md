@@ -30,7 +30,7 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 - Order of work for every feature: spec, server, frontend.
 - The server checks every request against the spec before it reaches a handler: login, role (`x-required-role`), parameters and body. An operation without a declared role prevents the server from starting.
 - Base path `/api/v1`. Tenant data is under `/api/v1/tenants/{tenantId}/...`.
-- The server offers Swagger UI at `/api/docs`, limited to the operations it implements. It uses the normal login and can be turned off with `BEEKEEPER_API_DOCS=false`.
+- The server offers Swagger UI at `/api/docs`. It uses the normal login and can be turned off with `BEEKEEPER_API_DOCS=false`.
 - Errors use RFC 9457 problem details. Lists use cursor pagination.
 - Timestamps are UTC in RFC 3339 format.
 
@@ -45,14 +45,17 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 ## Photos
 
 - A photo belongs to exactly one record: an apiary, hive, inspection, varroa count or treatment.
-- SQLite stores the metadata: owning record, content type, size, checksum, time taken and upload state. The image itself is a file on the same volume, at `blobs/{tenantId}/{photoId}`.
-- File access sits behind a `BlobStore` interface, so S3-compatible storage can be added later. It becomes necessary if several server instances are needed.
+- SQLite stores the metadata: owning record, content type, size, checksum, time taken and upload state. The image itself is a file on the same volume, at `blobs/{tenantId}/{photoId}`, with its thumbnail next to it (`.thumbnail`).
+- File access sits behind the `blob.Store` interface, so S3-compatible storage can be added later. It becomes necessary if several server instances are needed.
 - Files never change after upload; replacing a photo creates a new one. The server writes to a temporary file, renames it, and only then marks the photo as uploaded.
 - Upload has two steps: create the metadata, then `PUT` the image. Both can be repeated safely. The app sends records first and photos afterwards, so a slow photo does not hold up inspection data.
-- The app scales photos down before storing them locally. The server enforces a size limit, checks the actual file type, creates a thumbnail and removes embedded location data.
+- The app scales photos down before storing them locally. The server accepts JPEG, PNG and WebP up to 20 MiB and 50 megapixels, checks the actual file type and creates a thumbnail.
+- The server keeps only those parts of an image file that are needed to show the picture. This removes the location, other embedded data, and anything appended to the file. The picture is not compressed again. JPEG images keep their orientation.
+- Images are processed one at a time, because decoding a large one takes a lot of memory.
+- An upload changes the state of a photo, but not its version, because nobody edited the photo.
 - Photos are served only through the API, with the same tenant check as other data. Offline, the app keeps thumbnails and loads full images on demand.
-- Deleting a photo hides it immediately; the file is removed after a grace period.
-- Back up the database first and the files second. With the grace period, every photo in the database backup then has its file.
+- Deleting a photo hides it immediately; the files are removed after 7 days. Deleting a record also deletes its photos.
+- Back up the database first and the files second. With the grace period, every photo in the database backup then has its file, as long as less than 7 days pass between the two.
 
 ## Authentication
 

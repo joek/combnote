@@ -17,6 +17,7 @@ type Querier interface {
 	CountTreatmentsWithProduct(ctx context.Context, productID string) (int64, error)
 	CreateApiToken(ctx context.Context, arg CreateApiTokenParams) (ApiToken, error)
 	CreateApplication(ctx context.Context, arg CreateApplicationParams) error
+	CreateDeletedPhoto(ctx context.Context, arg CreateDeletedPhotoParams) error
 	CreateInvitation(ctx context.Context, arg CreateInvitationParams) (Invitation, error)
 	CreatePlacement(ctx context.Context, arg CreatePlacementParams) error
 	CreateRecord(ctx context.Context, arg CreateRecordParams) error
@@ -33,6 +34,7 @@ type Querier interface {
 	DeleteInspection(ctx context.Context, id string) error
 	DeleteInvitation(ctx context.Context, arg DeleteInvitationParams) (int64, error)
 	DeleteMembership(ctx context.Context, arg DeleteMembershipParams) error
+	DeletePhoto(ctx context.Context, id string) error
 	DeletePlacements(ctx context.Context, hiveID string) error
 	DeleteQueen(ctx context.Context, id string) error
 	DeleteSession(ctx context.Context, tokenHash string) error
@@ -41,6 +43,7 @@ type Querier interface {
 	DeleteTreatment(ctx context.Context, id string) error
 	DeleteTreatmentProduct(ctx context.Context, id string) error
 	DeleteVarroaCount(ctx context.Context, id string) error
+	DropDeletedPhoto(ctx context.Context, id string) error
 	FindTag(ctx context.Context, arg FindTagParams) (string, error)
 	GetApiTokenByHash(ctx context.Context, arg GetApiTokenByHashParams) (GetApiTokenByHashRow, error)
 	GetApiary(ctx context.Context, arg GetApiaryParams) (GetApiaryRow, error)
@@ -51,6 +54,7 @@ type Querier interface {
 	GetLatestChange(ctx context.Context, id string) (int64, error)
 	GetMember(ctx context.Context, arg GetMemberParams) (GetMemberRow, error)
 	GetMemberRole(ctx context.Context, arg GetMemberRoleParams) (string, error)
+	GetPhoto(ctx context.Context, arg GetPhotoParams) (GetPhotoRow, error)
 	GetQueen(ctx context.Context, arg GetQueenParams) (GetQueenRow, error)
 	GetRecord(ctx context.Context, id string) (Record, error)
 	GetSessionUser(ctx context.Context, arg GetSessionUserParams) (User, error)
@@ -65,6 +69,7 @@ type Querier interface {
 	ListApiariesByID(ctx context.Context, arg ListApiariesByIDParams) ([]ListApiariesByIDRow, error)
 	ListApplications(ctx context.Context, treatmentIds []string) ([]TreatmentApplication, error)
 	ListChangedRecords(ctx context.Context, arg ListChangedRecordsParams) ([]Record, error)
+	ListDeletedPhotos(ctx context.Context, until int64) ([]DeletedPhoto, error)
 	ListFeedings(ctx context.Context, arg ListFeedingsParams) ([]ListFeedingsRow, error)
 	ListFeedingsByID(ctx context.Context, arg ListFeedingsByIDParams) ([]ListFeedingsByIDRow, error)
 	ListHarvests(ctx context.Context, arg ListHarvestsParams) ([]ListHarvestsRow, error)
@@ -75,6 +80,9 @@ type Querier interface {
 	ListInspectionsByID(ctx context.Context, arg ListInspectionsByIDParams) ([]ListInspectionsByIDRow, error)
 	ListInvitations(ctx context.Context, tenantID string) ([]Invitation, error)
 	ListMembers(ctx context.Context, tenantID string) ([]ListMembersRow, error)
+	ListPhotoRecordsOf(ctx context.Context, ownerID string) ([]Record, error)
+	ListPhotos(ctx context.Context, arg ListPhotosParams) ([]ListPhotosRow, error)
+	ListPhotosByID(ctx context.Context, arg ListPhotosByIDParams) ([]ListPhotosByIDRow, error)
 	ListPlacements(ctx context.Context, hiveIds []string) ([]HivePlacement, error)
 	ListQueens(ctx context.Context, arg ListQueensParams) ([]ListQueensRow, error)
 	ListQueensByID(ctx context.Context, arg ListQueensByIDParams) ([]ListQueensByIDRow, error)
@@ -105,6 +113,7 @@ type Querier interface {
 	SaveHarvest(ctx context.Context, arg SaveHarvestParams) error
 	SaveHive(ctx context.Context, arg SaveHiveParams) error
 	SaveInspection(ctx context.Context, arg SaveInspectionParams) error
+	SavePhoto(ctx context.Context, arg SavePhotoParams) error
 	SaveQueen(ctx context.Context, arg SaveQueenParams) error
 	SaveTag(ctx context.Context, arg SaveTagParams) error
 	SaveTask(ctx context.Context, arg SaveTaskParams) error
@@ -112,6 +121,7 @@ type Querier interface {
 	SaveTreatmentProduct(ctx context.Context, arg SaveTreatmentProductParams) error
 	SaveVarroaCount(ctx context.Context, arg SaveVarroaCountParams) error
 	SetMembership(ctx context.Context, arg SetMembershipParams) error
+	SetPhotoContent(ctx context.Context, arg SetPhotoContentParams) error
 	TakeInvitations(ctx context.Context, email string) ([]Invitation, error)
 	TouchApiToken(ctx context.Context, arg TouchApiTokenParams) error
 	TouchRecord(ctx context.Context, arg TouchRecordParams) error

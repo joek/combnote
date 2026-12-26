@@ -7,11 +7,13 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"beekeeper/internal/api"
+	"beekeeper/internal/blob"
 	"beekeeper/internal/config"
 	"beekeeper/internal/store"
 )
@@ -22,23 +24,31 @@ type testEnv struct {
 	app      *Server
 	url      string
 	handler  http.Handler
+	blobs    string // directory
 }
 
 func newEnv(t *testing.T) *testEnv {
 	t.Helper()
 	e := &testEnv{t: t, provider: newFakeProvider(t)}
-	db, err := store.Open(t.Context(), t.TempDir())
+	dir := t.TempDir()
+	db, err := store.Open(t.Context(), dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { db.Close() })
+	e.blobs = filepath.Join(dir, "blobs")
+	blobs, err := blob.Open(e.blobs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { blobs.Close() })
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { e.handler.ServeHTTP(w, r) }))
 	t.Cleanup(srv.Close)
 	e.url = srv.URL
 	e.app = New(config.Config{
 		PublicURL: srv.URL, OIDCIssuer: e.provider.URL, OIDCClientID: "client", OIDCClientSecret: "secret",
 		SuperAdmins: []string{"admin"}, SessionTTL: time.Hour, APIDocs: true,
-	}, db)
+	}, db, blobs)
 	if e.handler, err = e.app.Handler(); err != nil {
 		t.Fatal(err)
 	}

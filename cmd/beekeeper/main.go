@@ -10,9 +10,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
+	"beekeeper/internal/blob"
 	"beekeeper/internal/config"
 	"beekeeper/internal/server"
 	"beekeeper/internal/store"
@@ -53,7 +55,13 @@ func serve() error {
 	}
 	defer db.Close()
 
-	app := server.New(c, db)
+	blobs, err := blob.Open(filepath.Join(c.DataDir, "blobs"))
+	if err != nil {
+		return err
+	}
+	defer blobs.Close()
+
+	app := server.New(c, db, blobs)
 	handler, err := app.Handler()
 	if err != nil {
 		return err

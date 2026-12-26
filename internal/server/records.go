@@ -122,6 +122,9 @@ func (s *Server) deleteAll(ctx context.Context, q db.Querier, records []db.Recor
 		if err := remove[api.RecordType(record.Type)](ctx, record.ID); err != nil {
 			return err
 		}
+		if err := s.removePhotosOf(ctx, q, record); err != nil {
+			return err
+		}
 		if err := s.touch(ctx, q, record, true); err != nil {
 			return err
 		}
@@ -146,7 +149,7 @@ func (s *Server) updateRecord(ctx context.Context, q db.Querier, record db.Recor
 }
 
 // deleteRecord checks the version, runs remove, which must delete the content, and
-// marks the record as deleted. Deleting a deleted record succeeds.
+// marks the record as deleted, together with its photos. Deleting a deleted record succeeds.
 func (s *Server) deleteRecord(ctx context.Context, tenantID string, kind api.RecordType, id openapi_types.UUID, ifMatch *string, remove func(db.Querier) error) error {
 	return s.store.InTx(ctx, func(q db.Querier) error {
 		record, err := q.GetRecord(ctx, id.String())
@@ -164,6 +167,9 @@ func (s *Server) deleteRecord(ctx context.Context, tenantID string, kind api.Rec
 			return errVersionMismatch
 		}
 		if err := remove(q); err != nil {
+			return err
+		}
+		if err := s.removePhotosOf(ctx, q, record); err != nil {
 			return err
 		}
 		return s.touch(ctx, q, record, true)

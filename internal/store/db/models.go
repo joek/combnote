@@ -26,6 +26,12 @@ type Apiary struct {
 	Notes     *string
 }
 
+type DeletedPhoto struct {
+	ID        string
+	TenantID  string
+	DeletedAt int64
+}
+
 type Feeding struct {
 	ID       string
 	TenantID string
@@ -121,6 +127,18 @@ type Membership struct {
 	UserID   string
 	Role     string
 	JoinedAt int64
+}
+
+type Photo struct {
+	ID          string
+	TenantID    string
+	OwnerType   string
+	OwnerID     string
+	TakenAt     *int64
+	Caption     *string
+	ContentType *string
+	Size        *int64
+	Sha256      *string
 }
 
 type Queen struct {

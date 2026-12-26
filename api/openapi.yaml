@@ -690,7 +690,7 @@ paths:
       tags:
         - Apiaries and hives
       summary: Delete an apiary
-      description: Returns 409 while a hive refers to the apiary, including in its placement history. Also deletes the tasks of the apiary.
+      description: Returns 409 while a hive refers to the apiary, including in its placement history. Also deletes the tasks and photos of the apiary.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       responses:
@@ -1340,6 +1340,7 @@ paths:
       tags:
         - Records
       summary: Delete an inspection
+      description: Also deletes its photos.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       responses:
@@ -1496,6 +1497,7 @@ paths:
       tags:
         - Varroa
       summary: Delete a varroa count
+      description: Also deletes its photos.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       responses:
@@ -1808,6 +1810,7 @@ paths:
       tags:
         - Varroa
       summary: Delete a treatment
+      description: Also deletes its photos.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       responses:
@@ -2349,7 +2352,7 @@ paths:
         - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: A page of photos, newest first.
+          description: A page of photos, last created first.
           content:
             application/json:
               schema:
@@ -2499,8 +2502,12 @@ paths:
       tags:
         - Photos
       summary: Upload the image
-      description: 'Accepts JPEG, PNG and WebP. Location data embedded in the image is removed. An uploaded image
-        cannot be replaced: sending a different one returns 409. Create a new photo instead.'
+      description: |-
+        Accepts JPEG, PNG and WebP up to 20 MiB and 50 megapixels. The type is detected from the content. Animated WebP images are not supported.
+
+        Embedded data such as the location is removed. The picture itself is not changed. Only JPEG images keep the information how to turn them, so other formats must be sent upright.
+
+        An uploaded image cannot be replaced: sending a different one returns 409 (`image_exists`). Create a new photo instead. The upload does not change the version of the photo.
       requestBody:
         required: true
         content:
@@ -2530,13 +2537,22 @@ paths:
           $ref: '#/components/responses/TooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          description: The image is damaged or incomplete (`invalid_image`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     get:
       operationId: getPhotoContent
       x-required-role: viewer
       tags:
         - Photos
       summary: Download the image
-      description: Returns 404 while the photo is pending.
+      description: |-
+        Returns 404 while the photo is pending. Thumbnails are upright JPEG images with up to 480 pixels on the longer side.
+
+        The image has an `ETag`; with `If-None-Match`, the response is 304 if the client already has it.
       parameters:
         - name: variant
           in: query
@@ -2555,6 +2571,8 @@ paths:
               schema:
                 type: string
                 format: binary
+        '304':
+          description: The client already has the image.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':

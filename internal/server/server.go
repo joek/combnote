@@ -14,6 +14,7 @@ import (
 	"beekeeper/internal/api"
 	"beekeeper/internal/apidocs"
 	"beekeeper/internal/auth"
+	"beekeeper/internal/blob"
 	"beekeeper/internal/config"
 	"beekeeper/internal/store"
 )
@@ -24,13 +25,16 @@ type Server struct {
 	store  *store.Store
 	oidc   *auth.OIDC
 	now    func() time.Time
+	blobs  blob.Store
+	// uploads limits the number of images processed at the same time.
+	uploads chan struct{}
 }
 
 var _ api.StrictServerInterface = (*Server)(nil)
 
-func New(c config.Config, s *store.Store) *Server {
+func New(c config.Config, s *store.Store, blobs blob.Store) *Server {
 	return &Server{
-		config: c, store: s, now: time.Now,
+		config: c, store: s, now: time.Now, blobs: blobs, uploads: make(chan struct{}, 1),
 		oidc: auth.NewOIDC(c.OIDCIssuer, c.OIDCClientID, c.OIDCClientSecret, c.PublicURL+"/auth/callback"),
 	}
 }
@@ -47,7 +51,6 @@ func (s *Server) Handler() (http.Handler, error) {
 		}),
 		api.StdHTTPServerOptions{ErrorHandlerFunc: malformed},
 	)
-	// The generated spec contains only the operations that are implemented.
 	spec, err := api.GetSpec()
 	if err != nil {
 		return nil, fmt.Errorf("load API spec: %w", err)
@@ -70,13 +73,16 @@ func (s *Server) Handler() (http.Handler, error) {
 	return logRequests(mux), nil
 }
 
-// CleanUp removes expired sessions until ctx ends.
+// CleanUp removes expired sessions and the files of deleted photos until ctx ends.
 func (s *Server) CleanUp(ctx context.Context) {
 	ticker := time.NewTicker(time.Hour)
 	defer ticker.Stop()
 	for {
 		if err := s.store.DeleteExpiredSessions(ctx, store.Millis(s.now())); err != nil && ctx.Err() == nil {
 			slog.Error("could not delete expired sessions", "error", err)
+		}
+		if err := s.deletePhotoFiles(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("could not delete the files of photos", "error", err)
 		}
 		select {
 		case <-ctx.Done():

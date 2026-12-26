@@ -33,6 +33,9 @@ const (
 	roleSuperAdmin  = "superAdmin"
 	tenantPrefix    = "/api/v1/tenants/"
 	maxBodySize     = 1 << 20
+	maxImageSize    = 20 << 20
+	imageTimeout    = 10 * time.Minute // for slow mobile connections
+	imageType       = "image/*"
 	tokenTouchEvery = time.Minute
 )
 
@@ -120,6 +123,14 @@ func (a *access) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		ctx = context.WithValue(ctx, principalKey, p)
 	}
 	r = r.WithContext(ctx)
+	if transfersImage(route.Operation) {
+		// The server's own limits are meant for small requests.
+		deadline := time.Now().Add(imageTimeout)
+		c := http.NewResponseController(w)
+		if err := errors.Join(c.SetReadDeadline(deadline), c.SetWriteDeadline(deadline)); err != nil {
+			slog.WarnContext(ctx, "could not extend the time limit", "error", err)
+		}
+	}
 	if err := validate(w, r, route, params); err != nil {
 		writeError(w, r, err)
 		return
@@ -226,13 +237,33 @@ func (a *access) roleIn(ctx context.Context, p *principal, tenantID string) (api
 	return api.Role(stored), nil
 }
 
-// validate checks parameters and JSON body against the spec.
+func transfersImage(op *openapi3.Operation) bool {
+	if receivesImage(op) {
+		return true
+	}
+	ok := op.Responses.Status(http.StatusOK)
+	return ok != nil && ok.Value.Content[imageType] != nil
+}
+
+func receivesImage(op *openapi3.Operation) bool {
+	return op.RequestBody != nil && op.RequestBody.Value.Content[imageType] != nil
+}
+
+// validate checks parameters and JSON body against the spec. Images are only limited
+// in size here; their handler reads and checks them.
 func validate(w http.ResponseWriter, r *http.Request, route *routers.Route, params map[string]string) error {
-	if route.Operation.RequestBody != nil {
+	checked := r
+	if receivesImage(route.Operation) {
+		r.Body = http.MaxBytesReader(w, r.Body, maxImageSize)
+		// The validator would read the whole image, even if told to exclude the body.
+		withoutBody := *r
+		withoutBody.Body = nil
+		checked = &withoutBody
+	} else if route.Operation.RequestBody != nil {
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBodySize))
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
-			return newProblem(http.StatusRequestEntityTooLarge, "too_large", "The request is too large.")
+			return errTooLarge
 		}
 		if err != nil {
 			return newProblem(http.StatusBadRequest, "bad_request", "The request body could not be read.")
@@ -240,8 +271,8 @@ func validate(w http.ResponseWriter, r *http.Request, route *routers.Route, para
 		r.Body = io.NopCloser(bytes.NewReader(body))
 	}
 	err := openapi3filter.ValidateRequest(r.Context(), &openapi3filter.RequestValidationInput{
-		Request: r, PathParams: params, Route: route,
-		Options: &openapi3filter.Options{MultiError: true, AuthenticationFunc: openapi3filter.NoopAuthenticationFunc},
+		Request: checked, PathParams: params, Route: route,
+		Options: &openapi3filter.Options{MultiError: true, ExcludeRequestBody: checked != r, AuthenticationFunc: openapi3filter.NoopAuthenticationFunc},
 	})
 	if err == nil {
 		return nil

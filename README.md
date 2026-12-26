@@ -2,7 +2,7 @@
 
 A self-hosted beekeeping toolkit. Keep records of your apiaries and hives on your own server, and use them at the hive even without mobile reception.
 
-> **Status: early development.** The server handles login, tenants, members, API tokens, apiaries, hives, inspections, varroa counts, treatments, tags, queens, feedings, harvests, tasks and synchronisation. Photos and the web app do not exist yet.
+> **Status: early development.** The server handles login, tenants, members, API tokens, apiaries, hives, inspections, varroa counts, treatments, tags, queens, feedings, harvests, tasks, photos and synchronisation. The web app does not exist yet.
 
 ## Planned features
 
@@ -60,7 +60,7 @@ Open <http://localhost:8080/api/docs> to try the API in Swagger UI. Log in there
 - `admin@example.com`: super admin, may create tenants
 - `owner@example.com`: ordinary user
 
-To add an operation, describe it in `api/openapi.yaml`, list it in `api/oapi-codegen.yaml`, run `make generate` and write the handler in `internal/server`.
+To add an operation, describe it in `api/openapi.yaml`, run `make generate` and write the handler in `internal/server`.
 
 To check the API specification, with Node.js installed:
 

@@ -27,7 +27,7 @@ func (s *Server) ListChanges(ctx context.Context, request api.ListChangesRequest
 			return nil, errBadCursor
 		}
 	}
-	// The spec requires all lists, including those of types that are not implemented yet.
+	// The spec requires all lists, also empty ones.
 	changes := api.ListChanges200JSONResponse{
 		Apiaries: []api.Apiary{}, Hives: []api.Hive{}, Tags: []api.Tag{}, Queens: []api.Queen{}, Inspections: []api.Inspection{},
 		VarroaCounts: []api.VarroaCount{}, TreatmentProducts: []api.TreatmentProduct{}, Treatments: []api.Treatment{},
@@ -150,6 +150,13 @@ func loadChanged(ctx context.Context, q db.Querier, tenantID string, ids map[api
 	}
 	for _, row := range tasks {
 		changes.Tasks = append(changes.Tasks, toTask(row.Record, row.Task))
+	}
+	photos, err := q.ListPhotosByID(ctx, db.ListPhotosByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypePhoto]})
+	if err != nil {
+		return err
+	}
+	for _, row := range photos {
+		changes.Photos = append(changes.Photos, toPhoto(row.Record, row.Photo))
 	}
 	changes.Treatments, err = toTreatments(ctx, q, treatmentRows)
 	return err
