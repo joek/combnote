@@ -2,7 +2,7 @@
 
 A self-hosted beekeeping toolkit. Keep records of your apiaries and hives on your own server, and use them at the hive even without mobile reception.
 
-> **Status: early development.** The server handles login, tenants, members, API tokens, apiaries, hives, inspections, varroa counts, treatments, tags, queens, feedings, harvests, tasks, photos and synchronisation. The web app does not exist yet.
+> **Status: early development.** The server handles login, tenants, members, API tokens, apiaries, hives, inspections, varroa counts, treatments, tags, queens, feedings, harvests, tasks, photos and synchronisation. The web app covers login, tenants, apiaries and hives, also offline; the other records follow.
 
 ## Planned features
 
@@ -43,24 +43,27 @@ cp .env.example .env   # then fill in the values
 docker compose up -d --build
 ```
 
-Beekeeper needs an OpenID Connect provider and a reverse proxy with HTTPS. Data is stored in the volume `beekeeper-data`.
+The container includes the web app. Open the address from `BEEKEEPER_PUBLIC_URL`, log in as a super admin and create the first operation under "Administration". On an Android phone, choose "Add to home screen" in Chrome to install it.
+
+Register the two redirect URIs from `.env.example` at the OpenID Connect provider. Beekeeper needs such a provider and a reverse proxy with HTTPS. Data is stored in the volume `beekeeper-data`.
 
 ## Development
 
-Requires Go 1.27, Docker and Make.
+Requires Go 1.27, Node.js 24, Docker and Make.
 
 ```sh
-make dev       # server on http://localhost:8080 with a local Issuary on port 8090
+make dev       # app and server on http://localhost:8080 with a local Issuary on port 8090
+make web-dev   # in addition: web app with live reload on http://localhost:5173
 make test
 make generate  # after changing api/openapi.yaml or the SQL files
 ```
 
-Open <http://localhost:8080/api/docs> to try the API in Swagger UI. Log in there with password `beekeeper` as:
+Open <http://localhost:8080>, or <http://localhost:8080/api/docs> to try the API in Swagger UI. For live reload, log in on port 8080 first; port 5173 uses the same session. Log in with password `beekeeper` as:
 
 - `admin@example.com`: super admin, may create tenants
 - `owner@example.com`: ordinary user
 
-To add an operation, describe it in `api/openapi.yaml`, run `make generate` and write the handler in `internal/server`.
+To add an operation to the API, describe it in `api/openapi.yaml`, run `make generate` and write the handler in `internal/server`.
 
 To check the API specification, with Node.js installed:
 

@@ -17,7 +17,7 @@ func TestLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.PublicURL != "https://bees.example.com" || len(c.SuperAdmins) != 2 || !c.SecureCookies() || !c.APIDocs {
+	if c.PublicURL != "https://bees.example.com" || len(c.SuperAdmins) != 2 || !c.SecureCookies() || !c.APIDocs || !c.OIDCLogout {
 		t.Errorf("unexpected config: %+v", c)
 	}
 

@@ -4,9 +4,11 @@ package server
 import (
 	"context"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+	"strings"
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -17,6 +19,7 @@ import (
 	"beekeeper/internal/blob"
 	"beekeeper/internal/config"
 	"beekeeper/internal/store"
+	"beekeeper/internal/webapp"
 )
 
 // Server implements api.StrictServerInterface.
@@ -28,13 +31,14 @@ type Server struct {
 	blobs  blob.Store
 	// uploads limits the number of images processed at the same time.
 	uploads chan struct{}
+	app     fs.FS // the built web app
 }
 
 var _ api.StrictServerInterface = (*Server)(nil)
 
-func New(c config.Config, s *store.Store, blobs blob.Store) *Server {
+func New(c config.Config, s *store.Store, blobs blob.Store, app fs.FS) *Server {
 	return &Server{
-		config: c, store: s, now: time.Now, blobs: blobs, uploads: make(chan struct{}, 1),
+		config: c, store: s, now: time.Now, blobs: blobs, uploads: make(chan struct{}, 1), app: app,
 		oidc: auth.NewOIDC(c.OIDCIssuer, c.OIDCClientID, c.OIDCClientSecret, c.PublicURL+"/auth/callback"),
 	}
 }
@@ -61,8 +65,21 @@ func (s *Server) Handler() (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+	app, err := webapp.New(s.app)
+	if err != nil {
+		return nil, fmt.Errorf("load web app: %w", err)
+	}
+	if !app.Built() {
+		slog.Warn("this build does not contain the web app; run make web")
+	}
 	mux := http.NewServeMux()
-	mux.Handle("/", checked)
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if app.Built() && (r.Method == http.MethodGet || r.Method == http.MethodHead) && !isServerPath(r.URL.Path) {
+			app.ServeHTTP(w, r)
+			return
+		}
+		checked.ServeHTTP(w, r)
+	})
 	if s.config.APIDocs {
 		data, err := spec.MarshalJSON()
 		if err != nil {
@@ -71,6 +88,11 @@ func (s *Server) Handler() (http.Handler, error) {
 		mux.Handle(apidocs.Path, apidocs.Handler(data)) // also redirects from the path without a slash
 	}
 	return logRequests(mux), nil
+}
+
+// isServerPath reports whether a path belongs to the API and not to the web app.
+func isServerPath(path string) bool {
+	return path == "/healthz" || path == "/readyz" || path == "/api" || strings.HasPrefix(path, "/api/") || strings.HasPrefix(path, "/auth/")
 }
 
 // CleanUp removes expired sessions and the files of deleted photos until ctx ends.

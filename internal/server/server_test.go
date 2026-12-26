@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"beekeeper/internal/api"
@@ -47,8 +48,8 @@ func newEnv(t *testing.T) *testEnv {
 	e.url = srv.URL
 	e.app = New(config.Config{
 		PublicURL: srv.URL, OIDCIssuer: e.provider.URL, OIDCClientID: "client", OIDCClientSecret: "secret",
-		SuperAdmins: []string{"admin"}, SessionTTL: time.Hour, APIDocs: true,
-	}, db, blobs)
+		SuperAdmins: []string{"admin"}, SessionTTL: time.Hour, APIDocs: true, OIDCLogout: true,
+	}, db, blobs, fstest.MapFS{})
 	if e.handler, err = e.app.Handler(); err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +69,7 @@ func (e *testEnv) browser() *client {
 	jar, _ := cookiejar.New(nil)
 	return &client{e: e, origin: e.url, http: &http.Client{Jar: jar, CheckRedirect: func(r *http.Request, _ []*http.Request) error {
 		if strings.HasPrefix(r.URL.String(), e.url) && r.URL.Path != "/auth/callback" {
-			return http.ErrUseLastResponse // the frontend does not exist yet
+			return http.ErrUseLastResponse // the tests are not about the frontend
 		}
 		return nil
 	}}}

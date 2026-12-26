@@ -2,6 +2,8 @@ module beekeeper
 
 go 1.27.5
 
+ignore ./web/node_modules
+
 require (
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/getkin/kin-openapi v0.154.0

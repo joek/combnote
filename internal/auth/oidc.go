@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -71,6 +72,31 @@ func (o *OIDC) AuthURL(state, nonce, verifier string) (string, error) {
 		return "", err
 	}
 	return config.AuthCodeURL(state, oidc.Nonce(nonce), oauth2.S256ChallengeOption(verifier)), nil
+}
+
+// LogoutURL returns the address that ends the login at the provider and then leads
+// to returnTo, or an empty string if the provider does not offer this or
+// cannot be reached.
+func (o *OIDC) LogoutURL(returnTo string) string {
+	provider, _, err := o.connect()
+	if err != nil {
+		return ""
+	}
+	var metadata struct {
+		EndSession string `json:"end_session_endpoint"`
+	}
+	if provider.Claims(&metadata) != nil || metadata.EndSession == "" {
+		return ""
+	}
+	u, err := url.Parse(metadata.EndSession)
+	if err != nil {
+		return ""
+	}
+	query := u.Query()
+	query.Set("client_id", o.oauth.ClientID)
+	query.Set("post_logout_redirect_uri", returnTo)
+	u.RawQuery = query.Encode()
+	return u.String()
 }
 
 // Exchange redeems an authorization code and verifies the returned ID token.

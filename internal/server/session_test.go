@@ -38,7 +38,7 @@ func TestLoginAndLogout(t *testing.T) {
 	}
 
 	before := *c.http.Jar.Cookies(mustURL(e.url))[0]
-	c.expect(http.StatusNoContent, "POST", "/auth/logout", nil, nil)
+	c.expect(http.StatusOK, "POST", "/auth/logout", nil, nil)
 	c.fails(http.StatusUnauthorized, "unauthorized", "GET", "/api/v1/me", nil)
 	c.http.Jar.SetCookies(mustURL(e.url), []*http.Cookie{&before})
 	c.fails(http.StatusUnauthorized, "unauthorized", "GET", "/api/v1/me", nil) // the old cookie is dead

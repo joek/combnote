@@ -34,6 +34,7 @@ var (
 
 func photoKey(tenantID, id string) string     { return tenantID + "/" + id }
 func thumbnailKey(tenantID, id string) string { return photoKey(tenantID, id) + ".thumbnail" }
+
 func (s *Server) ListPhotos(ctx context.Context, request api.ListPhotosRequestObject) (api.ListPhotosResponseObject, error) {
 	p := request.Params
 	w, err := eventsBefore(p.Cursor, p.Limit, nil, nil)
@@ -139,14 +140,8 @@ func checkPhoto(ctx context.Context, q db.Querier, tenantID, id string, in api.P
 	}, nil
 }
 
-// UploadPhotoContent stores the image of a photo. The version of the photo stays the
-// same, because nobody edited it, but offline clients are told about the new state.
-func (s *Server) UploadPhotoContent(ctx context.Context, request api.UploadPhotoContentRequestObject) (api.UploadPhotoContentResponseObject, error) {
-	tenantID, id := request.TenantId.String(), request.PhotoId.String()
-	if _, err := loadPhoto(ctx, s.store, tenantID, id); err != nil {
-		return nil, err // before receiving the image
-	}
-	data, err := io.ReadAll(request.Body)
+func readImage(body io.Reader) ([]byte, error) {
+	data, err := io.ReadAll(body)
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) {
 		return nil, errTooLarge
@@ -154,24 +149,51 @@ func (s *Server) UploadPhotoContent(ctx context.Context, request api.UploadPhoto
 	if err != nil {
 		return nil, newProblem(http.StatusBadRequest, "bad_request", "The image could not be read.")
 	}
+	return data, nil
+}
 
-	// One at a time: decoding takes much memory, and uploads of the same photo must
-	// not get in each other's way.
+// reserveUpload lets one upload through at a time: decoding takes much memory, and
+// uploads of the same image must not get in each other's way.
+func (s *Server) reserveUpload(ctx context.Context) (release func(), err error) {
 	select {
 	case s.uploads <- struct{}{}:
-		defer func() { <-s.uploads }()
+		return func() { <-s.uploads }, nil
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
+}
+
+func processImage(data []byte) (photo.Photo, error) {
 	image, err := photo.Process(data)
 	switch {
 	case errors.Is(err, photo.ErrUnsupported):
-		return nil, errImageUnsupported
+		return image, errImageUnsupported
 	case errors.Is(err, photo.ErrInvalid):
-		return nil, errImageInvalid
+		return image, errImageInvalid
 	case errors.Is(err, photo.ErrTooLarge):
-		return nil, errTooManyPixels
-	case err != nil:
+		return image, errTooManyPixels
+	}
+	return image, err
+}
+
+// UploadPhotoContent stores the image of a photo. The version of the photo stays the
+// same, because nobody edited it, but offline clients are told about the new state.
+func (s *Server) UploadPhotoContent(ctx context.Context, request api.UploadPhotoContentRequestObject) (api.UploadPhotoContentResponseObject, error) {
+	tenantID, id := request.TenantId.String(), request.PhotoId.String()
+	if _, err := loadPhoto(ctx, s.store, tenantID, id); err != nil {
+		return nil, err // before receiving the image
+	}
+	data, err := readImage(request.Body)
+	if err != nil {
+		return nil, err
+	}
+	release, err := s.reserveUpload(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
+	image, err := processImage(data)
+	if err != nil {
 		return nil, err
 	}
 	sum := sha256.Sum256(image.Data)
@@ -242,7 +264,10 @@ type imageResponse struct {
 	tag         string
 }
 
-func (i imageResponse) VisitGetPhotoContentResponse(w http.ResponseWriter) error {
+func (i imageResponse) VisitGetPhotoContentResponse(w http.ResponseWriter) error { return i.visit(w) }
+func (i imageResponse) VisitGetMyAvatarResponse(w http.ResponseWriter) error     { return i.visit(w) }
+
+func (i imageResponse) visit(w http.ResponseWriter) error {
 	defer i.file.Close()
 	h := w.Header()
 	h.Set("Content-Type", i.contentType)

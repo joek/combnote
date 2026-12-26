@@ -209,7 +209,7 @@ func (q *Queries) DeleteMembership(ctx context.Context, arg DeleteMembershipPara
 }
 
 const getApiTokenByHash = `-- name: GetApiTokenByHash :one
-SELECT api_tokens.id, api_tokens.tenant_id, api_tokens.name, api_tokens.role, api_tokens.token_hash, api_tokens.created_by, api_tokens.created_at, api_tokens.expires_at, api_tokens.last_used_at, users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at
+SELECT api_tokens.id, api_tokens.tenant_id, api_tokens.name, api_tokens.role, api_tokens.token_hash, api_tokens.created_by, api_tokens.created_at, api_tokens.expires_at, api_tokens.last_used_at, users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at, users.display_name, users.avatar
 FROM api_tokens JOIN users ON users.id = api_tokens.created_by
 WHERE api_tokens.token_hash = ?1
   AND (api_tokens.expires_at IS NULL OR api_tokens.expires_at > ?2)
@@ -246,12 +246,14 @@ func (q *Queries) GetApiTokenByHash(ctx context.Context, arg GetApiTokenByHashPa
 		&i.User.EmailVerified,
 		&i.User.CreatedAt,
 		&i.User.LastLoginAt,
+		&i.User.DisplayName,
+		&i.User.Avatar,
 	)
 	return i, err
 }
 
 const getMember = `-- name: GetMember :one
-SELECT users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at, memberships.role, memberships.joined_at
+SELECT users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at, users.display_name, users.avatar, memberships.role, memberships.joined_at
 FROM memberships JOIN users ON users.id = memberships.user_id
 WHERE memberships.tenant_id = ? AND memberships.user_id = ?
 `
@@ -279,6 +281,8 @@ func (q *Queries) GetMember(ctx context.Context, arg GetMemberParams) (GetMember
 		&i.User.EmailVerified,
 		&i.User.CreatedAt,
 		&i.User.LastLoginAt,
+		&i.User.DisplayName,
+		&i.User.Avatar,
 		&i.Role,
 		&i.JoinedAt,
 	)
@@ -393,7 +397,7 @@ func (q *Queries) ListInvitations(ctx context.Context, tenantID string) ([]Invit
 }
 
 const listMembers = `-- name: ListMembers :many
-SELECT users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at, memberships.role, memberships.joined_at
+SELECT users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at, users.display_name, users.avatar, memberships.role, memberships.joined_at
 FROM memberships JOIN users ON users.id = memberships.user_id
 WHERE memberships.tenant_id = ?
 ORDER BY users.name, users.id
@@ -423,6 +427,8 @@ func (q *Queries) ListMembers(ctx context.Context, tenantID string) ([]ListMembe
 			&i.User.EmailVerified,
 			&i.User.CreatedAt,
 			&i.User.LastLoginAt,
+			&i.User.DisplayName,
+			&i.User.Avatar,
 			&i.Role,
 			&i.JoinedAt,
 		); err != nil {

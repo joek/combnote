@@ -23,3 +23,9 @@ SELECT sqlc.embed(tenants), memberships.role
 FROM memberships JOIN tenants ON tenants.id = memberships.tenant_id
 WHERE memberships.user_id = ?
 ORDER BY tenants.name, tenants.id;
+
+-- name: SetDisplayName :one
+UPDATE users SET display_name = sqlc.arg(display_name) WHERE id = sqlc.arg(id) RETURNING *;
+
+-- name: SetAvatar :one
+UPDATE users SET avatar = sqlc.arg(avatar) WHERE id = sqlc.arg(id) RETURNING *;

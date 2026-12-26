@@ -65,12 +65,14 @@ func (r redirect) visit(w http.ResponseWriter) error {
 func (r redirect) VisitLoginResponse(w http.ResponseWriter) error         { return r.visit(w) }
 func (r redirect) VisitLoginCallbackResponse(w http.ResponseWriter) error { return r.visit(w) }
 
-type loggedOut struct{ cookie *http.Cookie }
+type loggedOut struct {
+	cookie *http.Cookie
+	result api.LogoutResult
+}
 
 func (l loggedOut) VisitLogoutResponse(w http.ResponseWriter) error {
 	http.SetCookie(w, l.cookie)
-	w.WriteHeader(http.StatusNoContent)
-	return nil
+	return api.Logout200JSONResponse(l.result).VisitLogoutResponse(w)
 }
 
 func (s *Server) Login(ctx context.Context, request api.LoginRequestObject) (api.LoginResponseObject, error) {
@@ -184,27 +186,11 @@ func (s *Server) Logout(ctx context.Context, _ api.LogoutRequestObject) (api.Log
 	if err := s.store.DeleteSession(ctx, caller(ctx).sessionHash); err != nil {
 		return nil, err
 	}
-	return loggedOut{s.cookie(sessionCookie, "", 0)}, nil
-}
-
-func (s *Server) GetMe(ctx context.Context, _ api.GetMeRequestObject) (api.GetMeResponseObject, error) {
-	p := caller(ctx)
-	rows, err := s.store.ListUserMemberships(ctx, p.user.ID)
-	if err != nil {
-		return nil, err
+	var result api.LogoutResult
+	if s.config.OIDCLogout {
+		result.ProviderLogoutUrl = optionalText(new(s.oidc.LogoutURL(s.config.PublicURL + "/")))
 	}
-	me := api.GetMe200JSONResponse{User: toUser(p.user), SuperAdmin: p.superAdmin, Memberships: []api.Membership{}}
-	for _, row := range rows {
-		role := api.Role(row.Role)
-		if p.token != nil {
-			if p.token.TenantID != row.Tenant.ID {
-				continue
-			}
-			role = auth.Lower(role, api.Role(p.token.Role))
-		}
-		me.Memberships = append(me.Memberships, api.Membership{Tenant: toTenant(row.Tenant), Role: role})
-	}
-	return me, nil
+	return loggedOut{s.cookie(sessionCookie, "", 0), result}, nil
 }
 
 // isLocalPath reports whether a browser stays on this site when redirected to path.

@@ -31,7 +31,7 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 - The server checks every request against the spec before it reaches a handler: login, role (`x-required-role`), parameters and body. An operation without a declared role prevents the server from starting.
 - Base path `/api/v1`. Tenant data is under `/api/v1/tenants/{tenantId}/...`.
 - The server offers Swagger UI at `/api/docs`. It uses the normal login and can be turned off with `BEEKEEPER_API_DOCS=false`.
-- Errors use RFC 9457 problem details. Lists use cursor pagination.
+- Errors use RFC 9457 problem details. If a login fails in a browser, the server instead redirects to the app with the error code. Lists use cursor pagination.
 - Timestamps are UTC in RFC 3339 format.
 
 ## Persistence
@@ -71,6 +71,8 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 - Scopes are `openid profile email`. `offline_access` is not needed, because the server keeps its own session.
 - Users are identified by issuer and `sub`, never by email.
 - The cookie is `HttpOnly`, `Secure` and `SameSite=Lax`. State-changing requests also check the `Origin` header.
+- Logging out ends the session in Beekeeper, removes the local data of the device and then ends the login at the provider (`end_session_endpoint`). Otherwise the next login would need no password. `BEEKEEPER_OIDC_LOGOUT=false` turns the last step off, for providers that several applications share.
+- Users can choose a display name and a profile image in Beekeeper. A login does not overwrite them. The image is stored as a JPEG of up to 480 pixels at `blobs/avatars/{userId}`; so far, only the user can load it.
 - Disabling a user in Issuary does not end an existing Beekeeper session. Sessions therefore have a limited lifetime and can be revoked in Beekeeper.
 
 ### API tokens
@@ -103,7 +105,11 @@ If the browser proves too limiting, or iOS is needed, the same React code can be
 ### Synchronisation
 
 - The app reads from and writes to a local database (IndexedDB).
-- Local changes go into an outbox and are sent through the normal API. IDs are created on the client, so a repeated request has no additional effect.
+- Local changes go into an outbox and are sent through the normal API. IDs are created on the client, so a repeated request has no additional effect. The outbox holds at most one change per record; editing a record again replaces it. The app shows records with these changes applied, so discarding a change restores the state of the server.
+- Every user has their own local database on a device. Logging out deletes it; an expired session does not.
+- A synchronisation loads changes first and then sends the outbox. This way, the app notices if the server was restored from a backup.
+- If a response is lost, the server may have stored a change without the app knowing. The app remembers what it sent, so its own earlier attempt does not count as a conflict.
+- A change that the server refuses waits for the user's decision and does not hold up other changes, except those that depend on it.
 - `GET /api/v1/tenants/{tenantId}/changes?cursor=...` returns changes since the last sync. The cursor is a per-tenant sequence number, not a timestamp.
 - All types of records share one table with ID, version and change number. Deleted records keep their row there, without content, so that deletions reach every device. These rows are never removed so far.
 - The app sends records in an order in which references exist: apiaries before hives, and a parent hive before its split. The server rejects references to unknown records.
@@ -223,15 +229,15 @@ A hive that has treatments cannot be deleted, and neither can a product that tre
 
 ## Languages
 
-- The app is available in German and English from the start. It follows the browser language; the user can change it on each device.
-- Translations are files in the frontend (`react-i18next`). CI fails if a key is missing in one language.
+- The app is available in German and English from the start. It follows the browser language; the user can change it on each device, like the choice between light and dark colours.
+- Translations are files in the frontend (`react-i18next`). The build fails if a key is missing in one language.
 - Numbers, dates and units are formatted for the selected language.
 - The API is language-neutral: clients translate error codes and enum values. Text entered by users is not translated.
 - Code, API and documentation are in English.
 
 ## Operations
 
-- One Docker image contains the server and the React build. The database and photos are on a mounted volume.
+- One Docker image contains the server and the React build. The app is embedded in the server binary and kept in memory. A service worker stores it on the device for offline use; a new version is offered, not forced, so that no form is lost. The database and photos are on a mounted volume.
 - Configuration is through environment variables; see `.env.example`.
 - Migrations are applied when the server starts.
 - `/healthz`: the process is running; no dependency checks.

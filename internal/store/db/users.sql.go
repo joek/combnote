@@ -49,7 +49,7 @@ func (q *Queries) DeleteSession(ctx context.Context, tokenHash string) error {
 }
 
 const getSessionUser = `-- name: GetSessionUser :one
-SELECT users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at FROM sessions JOIN users ON users.id = sessions.user_id
+SELECT users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at, users.display_name, users.avatar FROM sessions JOIN users ON users.id = sessions.user_id
 WHERE sessions.token_hash = ?1 AND sessions.expires_at > ?2
 `
 
@@ -70,6 +70,8 @@ func (q *Queries) GetSessionUser(ctx context.Context, arg GetSessionUserParams) 
 		&i.EmailVerified,
 		&i.CreatedAt,
 		&i.LastLoginAt,
+		&i.DisplayName,
+		&i.Avatar,
 	)
 	return i, err
 }
@@ -119,12 +121,66 @@ func (q *Queries) ListUserMemberships(ctx context.Context, userID string) ([]Lis
 	return items, nil
 }
 
+const setAvatar = `-- name: SetAvatar :one
+UPDATE users SET avatar = ?1 WHERE id = ?2 RETURNING id, issuer, subject, name, email, email_verified, created_at, last_login_at, display_name, avatar
+`
+
+type SetAvatarParams struct {
+	Avatar *string
+	ID     string
+}
+
+func (q *Queries) SetAvatar(ctx context.Context, arg SetAvatarParams) (User, error) {
+	row := q.db.QueryRowContext(ctx, setAvatar, arg.Avatar, arg.ID)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Issuer,
+		&i.Subject,
+		&i.Name,
+		&i.Email,
+		&i.EmailVerified,
+		&i.CreatedAt,
+		&i.LastLoginAt,
+		&i.DisplayName,
+		&i.Avatar,
+	)
+	return i, err
+}
+
+const setDisplayName = `-- name: SetDisplayName :one
+UPDATE users SET display_name = ?1 WHERE id = ?2 RETURNING id, issuer, subject, name, email, email_verified, created_at, last_login_at, display_name, avatar
+`
+
+type SetDisplayNameParams struct {
+	DisplayName *string
+	ID          string
+}
+
+func (q *Queries) SetDisplayName(ctx context.Context, arg SetDisplayNameParams) (User, error) {
+	row := q.db.QueryRowContext(ctx, setDisplayName, arg.DisplayName, arg.ID)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Issuer,
+		&i.Subject,
+		&i.Name,
+		&i.Email,
+		&i.EmailVerified,
+		&i.CreatedAt,
+		&i.LastLoginAt,
+		&i.DisplayName,
+		&i.Avatar,
+	)
+	return i, err
+}
+
 const upsertUser = `-- name: UpsertUser :one
 INSERT INTO users (id, issuer, subject, name, email, email_verified, created_at, last_login_at)
 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
 ON CONFLICT (issuer, subject) DO UPDATE
 SET name = excluded.name, email = excluded.email, email_verified = excluded.email_verified, last_login_at = excluded.last_login_at
-RETURNING id, issuer, subject, name, email, email_verified, created_at, last_login_at
+RETURNING id, issuer, subject, name, email, email_verified, created_at, last_login_at, display_name, avatar
 `
 
 type UpsertUserParams struct {
@@ -157,6 +213,8 @@ func (q *Queries) UpsertUser(ctx context.Context, arg UpsertUserParams) (User, e
 		&i.EmailVerified,
 		&i.CreatedAt,
 		&i.LastLoginAt,
+		&i.DisplayName,
+		&i.Avatar,
 	)
 	return i, err
 }

@@ -1,0 +1,82 @@
+import { StrictMode, useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+import { useTranslation } from 'react-i18next'
+import { createBrowserRouter, RouterProvider, useRouteError } from 'react-router'
+import { start, useSession } from './data/session'
+import './i18n'
+import { Admin } from './pages/Admin'
+import { Apiaries, Apiary, ApiaryEdit } from './pages/Apiaries'
+import { HiveEdit, HiveMove } from './pages/HiveForms'
+import { Hive, Hives } from './pages/Hives'
+import { Settings } from './pages/Settings'
+import { EditorPages, Home, Login, TenantPages } from './pages/Start'
+import { SyncPage } from './pages/Sync'
+import { Layout } from './ui/Layout'
+import { Loading, NotFound } from './ui/Page'
+import './styles.css'
+
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    errorElement: <Crashed />,
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/admin', element: <Admin /> },
+      { path: '/settings', element: <Settings /> },
+      { path: '/sync', element: <SyncPage /> },
+      {
+        path: '/t/:tenantId',
+        element: <TenantPages />,
+        children: [
+          { path: 'hives', element: <Hives /> },
+          { path: 'hives/:hiveId', element: <Hive /> },
+          { path: 'apiaries', element: <Apiaries /> },
+          { path: 'apiaries/:apiaryId', element: <Apiary /> },
+          {
+            element: <EditorPages />,
+            children: [
+              { path: 'hives/new', element: <HiveEdit /> },
+              { path: 'hives/:hiveId/edit', element: <HiveEdit /> },
+              { path: 'hives/:hiveId/move', element: <HiveMove /> },
+              { path: 'apiaries/new', element: <ApiaryEdit /> },
+              { path: 'apiaries/:apiaryId/edit', element: <ApiaryEdit /> },
+            ],
+          },
+          { path: '*', element: <NotFound /> },
+        ],
+      },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+])
+
+function App() {
+  const { phase } = useSession()
+  useEffect(() => {
+    // Ask the browser not to remove the local data when storage runs low.
+    if (phase === 'ready') void navigator.storage?.persist?.()
+  }, [phase])
+  if (phase === 'start') return <Loading />
+  if (phase === 'ready') return <RouterProvider router={router} />
+  return <Login />
+}
+
+function Crashed() {
+  const { t } = useTranslation()
+  console.error(useRouteError())
+  return (
+    <main className="center">
+      <p>{t('common.crashed')}</p>
+      <button className="button" onClick={() => location.reload()}>
+        {t('common.reload')}
+      </button>
+    </main>
+  )
+}
+
+start()
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)

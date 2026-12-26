@@ -120,6 +120,8 @@ type Querier interface {
 	SaveTreatment(ctx context.Context, arg SaveTreatmentParams) error
 	SaveTreatmentProduct(ctx context.Context, arg SaveTreatmentProductParams) error
 	SaveVarroaCount(ctx context.Context, arg SaveVarroaCountParams) error
+	SetAvatar(ctx context.Context, arg SetAvatarParams) (User, error)
+	SetDisplayName(ctx context.Context, arg SetDisplayNameParams) (User, error)
 	SetMembership(ctx context.Context, arg SetMembershipParams) error
 	SetPhotoContent(ctx context.Context, arg SetPhotoContentParams) error
 	TakeInvitations(ctx context.Context, email string) ([]Invitation, error)

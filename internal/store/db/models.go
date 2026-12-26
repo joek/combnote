@@ -255,6 +255,8 @@ type User struct {
 	EmailVerified bool
 	CreatedAt     int64
 	LastLoginAt   int64
+	DisplayName   *string
+	Avatar        *string
 }
 
 type VarroaCount struct {

@@ -77,6 +77,7 @@ paths:
       tags:
         - Authentication
       summary: Start the OIDC login
+      description: "Errors are returned as problem details. Browsers, recognised by `Accept: text/html`, are redirected to `/?loginError=<code>` instead."
       security: []
       parameters:
         - name: returnTo
@@ -104,7 +105,7 @@ paths:
       tags:
         - Authentication
       summary: Finish the OIDC login
-      description: Called by the OIDC provider. Open invitations for the verified email address are accepted here.
+      description: Called by the OIDC provider. Open invitations for the verified email address are accepted here. Errors are reported in the same way as for the login.
       security: []
       parameters:
         - name: code
@@ -142,11 +143,16 @@ paths:
       tags:
         - Authentication
       summary: End the session
+      description: Ends the session in Beekeeper. To also end the login at the OIDC provider, the browser then opens `providerLogoutUrl`, from where it returns to the app.
       security:
         - session: []
       responses:
-        '204':
+        '200':
           description: Session ended.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResult'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /api/v1/me:
@@ -165,6 +171,108 @@ paths:
                 $ref: '#/components/schemas/Me'
         '401':
           $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: updateMe
+      tags:
+        - Authentication
+      summary: Change the own profile
+      description: Not available with an API token.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+      responses:
+        '200':
+          description: The current user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/v1/me/avatar:
+    put:
+      operationId: uploadMyAvatar
+      tags:
+        - Authentication
+      summary: Upload or replace the own profile image
+      description: |-
+        Accepts the same images as for photos. Only a JPEG version with up to 480 pixels on the longer side is stored.
+
+        Not available with an API token.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          image/*:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: The current user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          description: The image is damaged or incomplete (`invalid_image`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    get:
+      operationId: getMyAvatar
+      tags:
+        - Authentication
+      summary: Download the own profile image
+      description: The image has an `ETag`; with `If-None-Match`, the response is 304 if the client already has it.
+      responses:
+        '200':
+          description: The image.
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '304':
+          description: The client already has the image.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteMyAvatar
+      tags:
+        - Authentication
+      summary: Remove the own profile image
+      description: Succeeds if there is none. Not available with an API token.
+      security:
+        - session: []
+      responses:
+        '204':
+          description: Removed.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/v1/admin/tenants:
     get:
       operationId: adminListTenants
@@ -2953,11 +3061,21 @@ components:
       type: object
       required:
         - user
+        - loginName
         - superAdmin
         - memberships
       properties:
         user:
           $ref: '#/components/schemas/User'
+        loginName:
+          type: string
+          description: Name reported by the login provider. Used unless there is a `displayName`.
+        displayName:
+          type: string
+          description: Name chosen in Beekeeper. Absent if none was chosen.
+        avatar:
+          type: string
+          description: Checksum of the profile image, which changes with the image. Absent without an image.
         superAdmin:
           type: boolean
           description: Whether the user can create tenants.
@@ -2965,6 +3083,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Membership'
+    ProfileInput:
+      type: object
+      properties:
+        displayName:
+          type: string
+          description: Shown to other members. Omit to use the name from the login provider.
+          minLength: 1
+          maxLength: 200
+    LogoutResult:
+      type: object
+      properties:
+        providerLogoutUrl:
+          type: string
+          description: Address that ends the login at the OIDC provider. Absent if the provider does not support this or it is turned off.
     TenantInput:
       type: object
       required:

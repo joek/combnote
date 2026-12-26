@@ -5,6 +5,8 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"strings"
 
 	"beekeeper/internal/api"
 )
@@ -39,6 +41,12 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	if !errors.As(err, &p) {
 		slog.ErrorContext(r.Context(), "request failed", "method", r.Method, "path", r.URL.Path, "error", err)
 		p = newProblem(http.StatusInternalServerError, "internal", "An unexpected error occurred.")
+	}
+	if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/auth/") && strings.Contains(r.Header.Get("Accept"), "text/html") {
+		// A person is waiting, so let the app explain the error.
+		w.Header().Set("Location", "/?"+url.Values{"loginError": {p.code}}.Encode())
+		w.WriteHeader(http.StatusFound)
+		return
 	}
 	body := api.Problem{Type: "about:blank", Title: http.StatusText(p.status), Status: p.status, Code: p.code, Detail: &p.detail}
 	if len(p.fields) > 0 {

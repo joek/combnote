@@ -317,7 +317,11 @@ func toEmail(address *string) *openapi_types.Email {
 }
 
 func toUser(u db.User) api.User {
-	return api.User{Id: uuid.MustParse(u.ID), Name: u.Name, Email: toEmail(u.Email)}
+	name := u.Name
+	if u.DisplayName != nil {
+		name = *u.DisplayName
+	}
+	return api.User{Id: uuid.MustParse(u.ID), Name: name, Email: toEmail(u.Email)}
 }
 
 func toTenant(t db.Tenant) api.Tenant {

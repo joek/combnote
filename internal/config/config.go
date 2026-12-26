@@ -20,6 +20,7 @@ type Config struct {
 	OIDCClientSecret string
 	SuperAdmins      []string // OIDC subjects
 	SessionTTL       time.Duration
+	OIDCLogout       bool // logging out also ends the login at the provider
 	APIDocs          bool // serve Swagger UI
 }
 
@@ -72,6 +73,10 @@ func load(getenv func(string) string) (Config, error) {
 	c.APIDocs, err = strconv.ParseBool(withDefault(getenv("BEEKEEPER_API_DOCS"), "true"))
 	if err != nil {
 		errs = append(errs, errors.New("BEEKEEPER_API_DOCS must be true or false"))
+	}
+	c.OIDCLogout, err = strconv.ParseBool(withDefault(getenv("BEEKEEPER_OIDC_LOGOUT"), "true"))
+	if err != nil {
+		errs = append(errs, errors.New("BEEKEEPER_OIDC_LOGOUT must be true or false"))
 	}
 	return c, errors.Join(errs...)
 }

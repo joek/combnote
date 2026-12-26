@@ -18,6 +18,7 @@ import (
 	"beekeeper/internal/config"
 	"beekeeper/internal/server"
 	"beekeeper/internal/store"
+	"beekeeper/web"
 )
 
 func main() {
@@ -61,7 +62,7 @@ func serve() error {
 	}
 	defer blobs.Close()
 
-	app := server.New(c, db, blobs)
+	app := server.New(c, db, blobs, web.Files())
 	handler, err := app.Handler()
 	if err != nil {
 		return err

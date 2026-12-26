@@ -84,7 +84,7 @@ func newAccess(s *Server, spec *openapi3.T, next http.Handler) (*access, error) 
 		for method, op := range item.Operations() {
 			required, _ := op.Extensions[roleExtension].(string)
 			known := required == roleSuperAdmin || auth.Allows(api.Owner, api.Role(required))
-			if strings.HasPrefix(path, "/api/") && path != "/api/v1/me" && !known {
+			if strings.HasPrefix(path, "/api/") && path != "/api/v1/me" && !strings.HasPrefix(path, "/api/v1/me/") && !known {
 				return nil, fmt.Errorf("%s %s: %s is missing or unknown", method, path, roleExtension)
 			}
 		}
