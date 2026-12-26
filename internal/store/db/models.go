@@ -26,6 +26,28 @@ type Apiary struct {
 	Notes     *string
 }
 
+type Feeding struct {
+	ID       string
+	TenantID string
+	HiveID   string
+	FedAt    int64
+	Type     string
+	Amount   float64
+	Unit     string
+	Notes    *string
+}
+
+type Harvest struct {
+	ID                  string
+	TenantID            string
+	HiveID              string
+	HarvestedAt         int64
+	WeightKg            float64
+	HoneyType           *string
+	WaterContentPercent *float64
+	Notes               *string
+}
+
 type Hive struct {
 	ID                  string
 	TenantID            string
@@ -101,6 +123,20 @@ type Membership struct {
 	JoinedAt int64
 }
 
+type Queen struct {
+	ID             string
+	TenantID       string
+	HiveID         *string
+	Year           *int64
+	MarkColor      *string
+	MarkNumber     *string
+	StudbookNumber *string
+	Origin         *string
+	IntroducedAt   *int64
+	EndedAt        *int64
+	Notes          *string
+}
+
 type Record struct {
 	ID        string
 	TenantID  string
@@ -119,6 +155,25 @@ type Session struct {
 	UserID    string
 	CreatedAt int64
 	ExpiresAt int64
+}
+
+type Tag struct {
+	ID       string
+	TenantID string
+	Type     string
+	Value    string
+	HiveID   *string
+}
+
+type Task struct {
+	ID          string
+	TenantID    string
+	Title       string
+	HiveID      *string
+	ApiaryID    *string
+	DueOn       string
+	CompletedAt *int64
+	Notes       *string
 }
 
 type Tenant struct {

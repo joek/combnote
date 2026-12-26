@@ -91,6 +91,13 @@ func (s *Server) DeleteApiary(ctx context.Context, request api.DeleteApiaryReque
 		if n > 0 {
 			return errApiaryInUse
 		}
+		tasks, err := q.ListTaskRecordsOfApiary(ctx, &id)
+		if err != nil {
+			return err
+		}
+		if err := s.deleteAll(ctx, q, tasks); err != nil {
+			return err
+		}
 		return q.DeleteApiary(ctx, id)
 	})
 	if err != nil {

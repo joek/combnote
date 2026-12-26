@@ -111,7 +111,7 @@ If the browser proves too limiting, or iOS is needed, the same React code can be
 
 ## Tag scanning
 
-- A tag identifies a hive and moves with the colony when it changes boxes. It can be released and assigned to another hive. The server stores the tag's type and value, unique within a tenant. No beekeeping data is stored on the tag.
+- A tag identifies a hive and moves with the colony when it changes boxes. It can be released and assigned to another hive. The server stores the tag's type and value, unique within a tenant. NFC and RFID identifiers must be sent as upper-case hexadecimal without separators; the server rejects other forms instead of converting them. No beekeeping data is stored on the tag.
 - Tags are looked up in the local database, so scanning works offline.
 - All sources implement one `TagScanner` interface that emits a type and a value: manual entry, QR code, phone NFC, and later a Bluetooth scanner.
 - **(proposed)** Use NFC tags (13.56 MHz, for example NTAG213), because both a phone and a self-built scanner can read them.
@@ -155,7 +155,7 @@ A hive also records the hive it was split from, the hive it was merged into, and
 - The server accepts a mismatch and marks the section as `unexplained`. Rejecting it would block offline changes that arrive late or out of order.
 - A difference counts as explained if the latest inspection with an entry for that section gives a reason. "Latest" refers to the date of the inspection, not to when it arrived.
 - When an inspection changes the totals, the hive is sent to offline clients again, but keeps its version, because nobody edited the hive itself.
-- Deleting a hive also deletes its inspections and varroa counts.
+- Deleting a hive is meant for mistakes. It also deletes the queens, inspections, varroa counts, feedings, harvests and tasks of the hive, and releases its tags. Deleting an apiary also deletes the tasks of the apiary.
 
 ### Hive weight
 

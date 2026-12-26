@@ -690,7 +690,7 @@ paths:
       tags:
         - Apiaries and hives
       summary: Delete an apiary
-      description: Returns 409 while a hive refers to the apiary, including in its placement history.
+      description: Returns 409 while a hive refers to the apiary, including in its placement history. Also deletes the tasks of the apiary.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       responses:
@@ -902,7 +902,7 @@ paths:
         - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: A page of tags, newest first.
+          description: A page of tags, last created first.
           content:
             application/json:
               schema:
@@ -1057,7 +1057,7 @@ paths:
         - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: A page of queens, newest first.
+          description: A page of queens, last created first.
           content:
             application/json:
               schema:
@@ -2185,7 +2185,7 @@ paths:
         - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: A page of tasks, by due date.
+          description: A page of tasks, by due date. Those without a due date come last.
           content:
             application/json:
               schema:
@@ -3439,6 +3439,15 @@ components:
         nextCursor:
           type: string
           description: Absent on the last page.
+    QueenMarkColor:
+      type: string
+      description: Colour of the mark on her back.
+      enum:
+        - white
+        - yellow
+        - red
+        - green
+        - blue
     QueenInput:
       type: object
       properties:
@@ -3452,13 +3461,7 @@ components:
           minimum: 2000
           maximum: 2100
         markColor:
-          type: string
-          enum:
-            - white
-            - yellow
-            - red
-            - green
-            - blue
+          $ref: '#/components/schemas/QueenMarkColor'
         markNumber:
           type: string
           maxLength: 20
@@ -3474,7 +3477,7 @@ components:
           format: date-time
         endedAt:
           type: string
-          description: When she died, was replaced or was given away.
+          description: When she died, was replaced or was given away. Must not be before `introducedAt`.
           format: date-time
         notes:
           type: string
@@ -3986,6 +3989,21 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/VarroaCount'
+    FeedingType:
+      type: string
+      description: Kind of food.
+      enum:
+        - syrup
+        - fondant
+        - honey
+        - pollen
+        - other
+    FeedingUnit:
+      type: string
+      description: Kilograms or litres.
+      enum:
+        - kg
+        - l
     FeedingInput:
       type: object
       required:
@@ -4003,22 +4021,13 @@ components:
           type: string
           format: date-time
         type:
-          type: string
-          enum:
-            - syrup
-            - fondant
-            - honey
-            - pollen
-            - other
+          $ref: '#/components/schemas/FeedingType'
         amount:
           type: number
           format: double
           minimum: 0
         unit:
-          type: string
-          enum:
-            - kg
-            - l
+          $ref: '#/components/schemas/FeedingUnit'
         notes:
           type: string
           description: Free text.

@@ -62,44 +62,6 @@ func (q *Queries) GetVarroaCount(ctx context.Context, arg GetVarroaCountParams) 
 	return i, err
 }
 
-const listVarroaCountRecordsOfHive = `-- name: ListVarroaCountRecordsOfHive :many
-SELECT records.id, records.tenant_id, records.type, records.version, records.change_seq, records.deleted, records.created_at, records.created_by, records.updated_at, records.updated_by FROM records JOIN varroa_counts ON varroa_counts.id = records.id WHERE varroa_counts.hive_id = ? ORDER BY records.id
-`
-
-func (q *Queries) ListVarroaCountRecordsOfHive(ctx context.Context, hiveID string) ([]Record, error) {
-	rows, err := q.db.QueryContext(ctx, listVarroaCountRecordsOfHive, hiveID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []Record{}
-	for rows.Next() {
-		var i Record
-		if err := rows.Scan(
-			&i.ID,
-			&i.TenantID,
-			&i.Type,
-			&i.Version,
-			&i.ChangeSeq,
-			&i.Deleted,
-			&i.CreatedAt,
-			&i.CreatedBy,
-			&i.UpdatedAt,
-			&i.UpdatedBy,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const listVarroaCounts = `-- name: ListVarroaCounts :many
 SELECT records.id, records.tenant_id, records.type, records.version, records.change_seq, records.deleted, records.created_at, records.created_by, records.updated_at, records.updated_by, varroa_counts.id, varroa_counts.tenant_id, varroa_counts.hive_id, varroa_counts.method, varroa_counts.mites, varroa_counts.counted_at, varroa_counts.period_start, varroa_counts.bees, varroa_counts.notes
 FROM varroa_counts JOIN records ON records.id = varroa_counts.id

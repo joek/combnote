@@ -131,18 +131,23 @@ func (s *Server) DeleteHive(ctx context.Context, request api.DeleteHiveRequestOb
 		if n > 0 {
 			return errHiveHasTreatments
 		}
-		inspections, err := q.ListInspectionRecordsOfHive(ctx, id)
+		tags, err := q.ListTagRecordsOfHive(ctx, &id)
 		if err != nil {
 			return err
 		}
-		if err := s.deleteAll(ctx, q, inspections, q.DeleteInspection); err != nil {
+		if err := q.ReleaseTags(ctx, &id); err != nil {
 			return err
 		}
-		counts, err := q.ListVarroaCountRecordsOfHive(ctx, id)
+		for _, tag := range tags {
+			if err := s.touch(ctx, q, tag, false); err != nil {
+				return err
+			}
+		}
+		records, err := q.ListRecordsOfHive(ctx, id)
 		if err != nil {
 			return err
 		}
-		if err := s.deleteAll(ctx, q, counts, q.DeleteVarroaCount); err != nil {
+		if err := s.deleteAll(ctx, q, records); err != nil {
 			return err
 		}
 		return q.DeleteHive(ctx, id)

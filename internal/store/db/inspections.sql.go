@@ -84,44 +84,6 @@ func (q *Queries) GetInspection(ctx context.Context, arg GetInspectionParams) (G
 	return i, err
 }
 
-const listInspectionRecordsOfHive = `-- name: ListInspectionRecordsOfHive :many
-SELECT records.id, records.tenant_id, records.type, records.version, records.change_seq, records.deleted, records.created_at, records.created_by, records.updated_at, records.updated_by FROM records JOIN inspections ON inspections.id = records.id WHERE inspections.hive_id = ? ORDER BY records.id
-`
-
-func (q *Queries) ListInspectionRecordsOfHive(ctx context.Context, hiveID string) ([]Record, error) {
-	rows, err := q.db.QueryContext(ctx, listInspectionRecordsOfHive, hiveID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []Record{}
-	for rows.Next() {
-		var i Record
-		if err := rows.Scan(
-			&i.ID,
-			&i.TenantID,
-			&i.Type,
-			&i.Version,
-			&i.ChangeSeq,
-			&i.Deleted,
-			&i.CreatedAt,
-			&i.CreatedBy,
-			&i.UpdatedAt,
-			&i.UpdatedBy,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const listInspections = `-- name: ListInspections :many
 SELECT records.id, records.tenant_id, records.type, records.version, records.change_seq, records.deleted, records.created_at, records.created_by, records.updated_at, records.updated_by, inspections.id, inspections.tenant_id, inspections.hive_id, inspections.inspected_at, inspections.queen_seen, inspections.eggs, inspections.open_brood, inspections.capped_brood, inspections.has_brood_section, inspections.brood_layers_added, inspections.brood_foundation_added, inspections.brood_drawn_added, inspections.brood_brood_added, inspections.brood_food_added, inspections.brood_deviation_reason, inspections.has_honey_section, inspections.honey_layers_added, inspections.honey_foundation_added, inspections.honey_drawn_added, inspections.honey_honey_added, inspections.honey_deviation_reason, inspections.swarm_cells, inspections.swarm_cells_removed, inspections.strength, inspections.comb_calmness, inspections.gentleness, inspections.weather, inspections.temperature_c, inspections.drone_brood_cut, inspections.hive_weight_kg, inspections.notes
 FROM inspections JOIN records ON records.id = inspections.id

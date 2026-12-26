@@ -50,6 +50,3 @@ ON CONFLICT (id) DO UPDATE SET
 
 -- name: DeleteInspection :exec
 DELETE FROM inspections WHERE id = ?;
-
--- name: ListInspectionRecordsOfHive :many
-SELECT records.* FROM records JOIN inspections ON inspections.id = records.id WHERE inspections.hive_id = ? ORDER BY records.id;

@@ -27,24 +27,35 @@ type Querier interface {
 	DeleteApiary(ctx context.Context, id string) error
 	DeleteApplications(ctx context.Context, treatmentID string) error
 	DeleteExpiredSessions(ctx context.Context, now int64) error
+	DeleteFeeding(ctx context.Context, id string) error
+	DeleteHarvest(ctx context.Context, id string) error
 	DeleteHive(ctx context.Context, id string) error
 	DeleteInspection(ctx context.Context, id string) error
 	DeleteInvitation(ctx context.Context, arg DeleteInvitationParams) (int64, error)
 	DeleteMembership(ctx context.Context, arg DeleteMembershipParams) error
 	DeletePlacements(ctx context.Context, hiveID string) error
+	DeleteQueen(ctx context.Context, id string) error
 	DeleteSession(ctx context.Context, tokenHash string) error
+	DeleteTag(ctx context.Context, id string) error
+	DeleteTask(ctx context.Context, id string) error
 	DeleteTreatment(ctx context.Context, id string) error
 	DeleteTreatmentProduct(ctx context.Context, id string) error
 	DeleteVarroaCount(ctx context.Context, id string) error
+	FindTag(ctx context.Context, arg FindTagParams) (string, error)
 	GetApiTokenByHash(ctx context.Context, arg GetApiTokenByHashParams) (GetApiTokenByHashRow, error)
 	GetApiary(ctx context.Context, arg GetApiaryParams) (GetApiaryRow, error)
+	GetFeeding(ctx context.Context, arg GetFeedingParams) (GetFeedingRow, error)
+	GetHarvest(ctx context.Context, arg GetHarvestParams) (GetHarvestRow, error)
 	GetHive(ctx context.Context, arg GetHiveParams) (GetHiveRow, error)
 	GetInspection(ctx context.Context, arg GetInspectionParams) (GetInspectionRow, error)
 	GetLatestChange(ctx context.Context, id string) (int64, error)
 	GetMember(ctx context.Context, arg GetMemberParams) (GetMemberRow, error)
 	GetMemberRole(ctx context.Context, arg GetMemberRoleParams) (string, error)
+	GetQueen(ctx context.Context, arg GetQueenParams) (GetQueenRow, error)
 	GetRecord(ctx context.Context, id string) (Record, error)
 	GetSessionUser(ctx context.Context, arg GetSessionUserParams) (User, error)
+	GetTag(ctx context.Context, arg GetTagParams) (GetTagRow, error)
+	GetTask(ctx context.Context, arg GetTaskParams) (GetTaskRow, error)
 	GetTenant(ctx context.Context, id string) (Tenant, error)
 	GetTreatment(ctx context.Context, arg GetTreatmentParams) (GetTreatmentRow, error)
 	GetTreatmentProduct(ctx context.Context, arg GetTreatmentProductParams) (GetTreatmentProductRow, error)
@@ -54,15 +65,28 @@ type Querier interface {
 	ListApiariesByID(ctx context.Context, arg ListApiariesByIDParams) ([]ListApiariesByIDRow, error)
 	ListApplications(ctx context.Context, treatmentIds []string) ([]TreatmentApplication, error)
 	ListChangedRecords(ctx context.Context, arg ListChangedRecordsParams) ([]Record, error)
+	ListFeedings(ctx context.Context, arg ListFeedingsParams) ([]ListFeedingsRow, error)
+	ListFeedingsByID(ctx context.Context, arg ListFeedingsByIDParams) ([]ListFeedingsByIDRow, error)
+	ListHarvests(ctx context.Context, arg ListHarvestsParams) ([]ListHarvestsRow, error)
+	ListHarvestsByID(ctx context.Context, arg ListHarvestsByIDParams) ([]ListHarvestsByIDRow, error)
 	ListHives(ctx context.Context, arg ListHivesParams) ([]ListHivesRow, error)
 	ListHivesByID(ctx context.Context, arg ListHivesByIDParams) ([]ListHivesByIDRow, error)
-	ListInspectionRecordsOfHive(ctx context.Context, hiveID string) ([]Record, error)
 	ListInspections(ctx context.Context, arg ListInspectionsParams) ([]ListInspectionsRow, error)
 	ListInspectionsByID(ctx context.Context, arg ListInspectionsByIDParams) ([]ListInspectionsByIDRow, error)
 	ListInvitations(ctx context.Context, tenantID string) ([]Invitation, error)
 	ListMembers(ctx context.Context, tenantID string) ([]ListMembersRow, error)
 	ListPlacements(ctx context.Context, hiveIds []string) ([]HivePlacement, error)
+	ListQueens(ctx context.Context, arg ListQueensParams) ([]ListQueensRow, error)
+	ListQueensByID(ctx context.Context, arg ListQueensByIDParams) ([]ListQueensByIDRow, error)
+	// Everything that is deleted together with a hive.
+	ListRecordsOfHive(ctx context.Context, hiveID string) ([]Record, error)
 	ListSectionEntries(ctx context.Context, hiveIds []string) ([]Inspection, error)
+	ListTagRecordsOfHive(ctx context.Context, hiveID *string) ([]Record, error)
+	ListTags(ctx context.Context, arg ListTagsParams) ([]ListTagsRow, error)
+	ListTagsByID(ctx context.Context, arg ListTagsByIDParams) ([]ListTagsByIDRow, error)
+	ListTaskRecordsOfApiary(ctx context.Context, apiaryID *string) ([]Record, error)
+	ListTasks(ctx context.Context, arg ListTasksParams) ([]ListTasksRow, error)
+	ListTasksByID(ctx context.Context, arg ListTasksByIDParams) ([]ListTasksByIDRow, error)
 	ListTenants(ctx context.Context, arg ListTenantsParams) ([]Tenant, error)
 	ListTreatmentProducts(ctx context.Context, arg ListTreatmentProductsParams) ([]ListTreatmentProductsRow, error)
 	ListTreatmentProductsByID(ctx context.Context, arg ListTreatmentProductsByIDParams) ([]ListTreatmentProductsByIDRow, error)
@@ -70,15 +94,20 @@ type Querier interface {
 	ListTreatmentsByID(ctx context.Context, arg ListTreatmentsByIDParams) ([]ListTreatmentsByIDRow, error)
 	ListTreatmentsOfHive(ctx context.Context, hiveID string) ([]Treatment, error)
 	ListUserMemberships(ctx context.Context, userID string) ([]ListUserMembershipsRow, error)
-	ListVarroaCountRecordsOfHive(ctx context.Context, hiveID string) ([]Record, error)
 	ListVarroaCounts(ctx context.Context, arg ListVarroaCountsParams) ([]ListVarroaCountsRow, error)
 	ListVarroaCountsByID(ctx context.Context, arg ListVarroaCountsByIDParams) ([]ListVarroaCountsByIDRow, error)
 	ListVarroaCountsOfHive(ctx context.Context, hiveID string) ([]ListVarroaCountsOfHiveRow, error)
 	NextChange(ctx context.Context, id string) (int64, error)
+	ReleaseTags(ctx context.Context, hiveID *string) error
 	RenumberRecord(ctx context.Context, arg RenumberRecordParams) error
 	SaveApiary(ctx context.Context, arg SaveApiaryParams) error
+	SaveFeeding(ctx context.Context, arg SaveFeedingParams) error
+	SaveHarvest(ctx context.Context, arg SaveHarvestParams) error
 	SaveHive(ctx context.Context, arg SaveHiveParams) error
 	SaveInspection(ctx context.Context, arg SaveInspectionParams) error
+	SaveQueen(ctx context.Context, arg SaveQueenParams) error
+	SaveTag(ctx context.Context, arg SaveTagParams) error
+	SaveTask(ctx context.Context, arg SaveTaskParams) error
 	SaveTreatment(ctx context.Context, arg SaveTreatmentParams) error
 	SaveTreatmentProduct(ctx context.Context, arg SaveTreatmentProductParams) error
 	SaveVarroaCount(ctx context.Context, arg SaveVarroaCountParams) error

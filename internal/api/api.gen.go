@@ -76,61 +76,16 @@ func (e FeedingType) Valid() bool {
 
 // Defines values for FeedingUnit.
 const (
-	FeedingUnitKg FeedingUnit = "kg"
-	FeedingUnitL  FeedingUnit = "l"
+	Kg FeedingUnit = "kg"
+	L  FeedingUnit = "l"
 )
 
 // Valid indicates whether the value is a known member of the FeedingUnit enum.
 func (e FeedingUnit) Valid() bool {
 	switch e {
-	case FeedingUnitKg:
+	case Kg:
 		return true
-	case FeedingUnitL:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for FeedingInputType.
-const (
-	FeedingInputTypeFondant FeedingInputType = "fondant"
-	FeedingInputTypeHoney   FeedingInputType = "honey"
-	FeedingInputTypeOther   FeedingInputType = "other"
-	FeedingInputTypePollen  FeedingInputType = "pollen"
-	FeedingInputTypeSyrup   FeedingInputType = "syrup"
-)
-
-// Valid indicates whether the value is a known member of the FeedingInputType enum.
-func (e FeedingInputType) Valid() bool {
-	switch e {
-	case FeedingInputTypeFondant:
-		return true
-	case FeedingInputTypeHoney:
-		return true
-	case FeedingInputTypeOther:
-		return true
-	case FeedingInputTypePollen:
-		return true
-	case FeedingInputTypeSyrup:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for FeedingInputUnit.
-const (
-	FeedingInputUnitKg FeedingInputUnit = "kg"
-	FeedingInputUnitL  FeedingInputUnit = "l"
-)
-
-// Valid indicates whether the value is a known member of the FeedingInputUnit enum.
-func (e FeedingInputUnit) Valid() bool {
-	switch e {
-	case FeedingInputUnitKg:
-		return true
-	case FeedingInputUnitL:
+	case L:
 		return true
 	default:
 		return false
@@ -247,52 +202,25 @@ func (e PhotoState) Valid() bool {
 
 // Defines values for QueenMarkColor.
 const (
-	QueenMarkColorBlue   QueenMarkColor = "blue"
-	QueenMarkColorGreen  QueenMarkColor = "green"
-	QueenMarkColorRed    QueenMarkColor = "red"
-	QueenMarkColorWhite  QueenMarkColor = "white"
-	QueenMarkColorYellow QueenMarkColor = "yellow"
+	Blue   QueenMarkColor = "blue"
+	Green  QueenMarkColor = "green"
+	Red    QueenMarkColor = "red"
+	White  QueenMarkColor = "white"
+	Yellow QueenMarkColor = "yellow"
 )
 
 // Valid indicates whether the value is a known member of the QueenMarkColor enum.
 func (e QueenMarkColor) Valid() bool {
 	switch e {
-	case QueenMarkColorBlue:
+	case Blue:
 		return true
-	case QueenMarkColorGreen:
+	case Green:
 		return true
-	case QueenMarkColorRed:
+	case Red:
 		return true
-	case QueenMarkColorWhite:
+	case White:
 		return true
-	case QueenMarkColorYellow:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for QueenInputMarkColor.
-const (
-	QueenInputMarkColorBlue   QueenInputMarkColor = "blue"
-	QueenInputMarkColorGreen  QueenInputMarkColor = "green"
-	QueenInputMarkColorRed    QueenInputMarkColor = "red"
-	QueenInputMarkColorWhite  QueenInputMarkColor = "white"
-	QueenInputMarkColorYellow QueenInputMarkColor = "yellow"
-)
-
-// Valid indicates whether the value is a known member of the QueenInputMarkColor enum.
-func (e QueenInputMarkColor) Valid() bool {
-	switch e {
-	case QueenInputMarkColorBlue:
-		return true
-	case QueenInputMarkColorGreen:
-		return true
-	case QueenInputMarkColorRed:
-		return true
-	case QueenInputMarkColorWhite:
-		return true
-	case QueenInputMarkColorYellow:
+	case Yellow:
 		return true
 	default:
 		return false
@@ -706,8 +634,12 @@ type Feeding struct {
 	Id     openapi_types.UUID `json:"id"`
 
 	// Notes Free text.
-	Notes     *string     `json:"notes,omitempty"`
-	Type      FeedingType `json:"type"`
+	Notes *string `json:"notes,omitempty"`
+
+	// Type Kind of food.
+	Type FeedingType `json:"type"`
+
+	// Unit Kilograms or litres.
 	Unit      FeedingUnit `json:"unit"`
 	UpdatedAt time.Time   `json:"updatedAt"`
 
@@ -718,11 +650,26 @@ type Feeding struct {
 	Version int64 `json:"version"`
 }
 
-// FeedingType defines model for Feeding.Type.
-type FeedingType string
+// FeedingCreate defines model for FeedingCreate.
+type FeedingCreate struct {
+	Amount float64   `json:"amount"`
+	FedAt  time.Time `json:"fedAt"`
 
-// FeedingUnit defines model for Feeding.Unit.
-type FeedingUnit string
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// Type Kind of food.
+	Type FeedingType `json:"type"`
+
+	// Unit Kilograms or litres.
+	Unit FeedingUnit `json:"unit"`
+}
 
 // FeedingInput defines model for FeedingInput.
 type FeedingInput struct {
@@ -733,16 +680,28 @@ type FeedingInput struct {
 	HiveId openapi_types.UUID `json:"hiveId"`
 
 	// Notes Free text.
-	Notes *string          `json:"notes,omitempty"`
-	Type  FeedingInputType `json:"type"`
-	Unit  FeedingInputUnit `json:"unit"`
+	Notes *string `json:"notes,omitempty"`
+
+	// Type Kind of food.
+	Type FeedingType `json:"type"`
+
+	// Unit Kilograms or litres.
+	Unit FeedingUnit `json:"unit"`
 }
 
-// FeedingInputType defines model for FeedingInput.Type.
-type FeedingInputType string
+// FeedingPage defines model for FeedingPage.
+type FeedingPage struct {
+	Items []Feeding `json:"items"`
 
-// FeedingInputUnit defines model for FeedingInput.Unit.
-type FeedingInputUnit string
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
+}
+
+// FeedingType Kind of food.
+type FeedingType string
+
+// FeedingUnit Kilograms or litres.
+type FeedingUnit string
 
 // FieldError defines model for FieldError.
 type FieldError struct {
@@ -791,6 +750,27 @@ type Harvest struct {
 	WeightKg            float64  `json:"weightKg"`
 }
 
+// HarvestCreate defines model for HarvestCreate.
+type HarvestCreate struct {
+	HarvestedAt time.Time `json:"harvestedAt"`
+
+	// HiveId Hive this record belongs to.
+	HiveId openapi_types.UUID `json:"hiveId"`
+
+	// HoneyType For example spring or summer honey.
+	HoneyType *string `json:"honeyType,omitempty"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// WaterContentPercent Omit if not measured.
+	WaterContentPercent *float64 `json:"waterContentPercent,omitempty"`
+	WeightKg            float64  `json:"weightKg"`
+}
+
 // HarvestInput defines model for HarvestInput.
 type HarvestInput struct {
 	HarvestedAt time.Time `json:"harvestedAt"`
@@ -807,6 +787,14 @@ type HarvestInput struct {
 	// WaterContentPercent Omit if not measured.
 	WaterContentPercent *float64 `json:"waterContentPercent,omitempty"`
 	WeightKg            float64  `json:"weightKg"`
+}
+
+// HarvestPage defines model for HarvestPage.
+type HarvestPage struct {
+	Items []Harvest `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
 }
 
 // Hive defines model for Hive.
@@ -1286,15 +1274,17 @@ type Queen struct {
 	// CreatedBy User ID.
 	CreatedBy openapi_types.UUID `json:"createdBy"`
 
-	// EndedAt When she died, was replaced or was given away.
+	// EndedAt When she died, was replaced or was given away. Must not be before `introducedAt`.
 	EndedAt *time.Time `json:"endedAt,omitempty"`
 
 	// HiveId Hive she heads. Omit if she is not in a hive.
 	HiveId       *openapi_types.UUID `json:"hiveId,omitempty"`
 	Id           openapi_types.UUID  `json:"id"`
 	IntroducedAt *time.Time          `json:"introducedAt,omitempty"`
-	MarkColor    *QueenMarkColor     `json:"markColor,omitempty"`
-	MarkNumber   *string             `json:"markNumber,omitempty"`
+
+	// MarkColor Colour of the mark on her back.
+	MarkColor  *QueenMarkColor `json:"markColor,omitempty"`
+	MarkNumber *string         `json:"markNumber,omitempty"`
 
 	// Notes Free text.
 	Notes *string `json:"notes,omitempty"`
@@ -1314,19 +1304,21 @@ type Queen struct {
 	Year *int `json:"year,omitempty"`
 }
 
-// QueenMarkColor defines model for Queen.MarkColor.
-type QueenMarkColor string
-
-// QueenInput defines model for QueenInput.
-type QueenInput struct {
-	// EndedAt When she died, was replaced or was given away.
+// QueenCreate defines model for QueenCreate.
+type QueenCreate struct {
+	// EndedAt When she died, was replaced or was given away. Must not be before `introducedAt`.
 	EndedAt *time.Time `json:"endedAt,omitempty"`
 
 	// HiveId Hive she heads. Omit if she is not in a hive.
-	HiveId       *openapi_types.UUID  `json:"hiveId,omitempty"`
-	IntroducedAt *time.Time           `json:"introducedAt,omitempty"`
-	MarkColor    *QueenInputMarkColor `json:"markColor,omitempty"`
-	MarkNumber   *string              `json:"markNumber,omitempty"`
+	HiveId *openapi_types.UUID `json:"hiveId,omitempty"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id           *openapi_types.UUID `json:"id,omitempty"`
+	IntroducedAt *time.Time          `json:"introducedAt,omitempty"`
+
+	// MarkColor Colour of the mark on her back.
+	MarkColor  *QueenMarkColor `json:"markColor,omitempty"`
+	MarkNumber *string         `json:"markNumber,omitempty"`
 
 	// Notes Free text.
 	Notes *string `json:"notes,omitempty"`
@@ -1339,8 +1331,40 @@ type QueenInput struct {
 	Year *int `json:"year,omitempty"`
 }
 
-// QueenInputMarkColor defines model for QueenInput.MarkColor.
-type QueenInputMarkColor string
+// QueenInput defines model for QueenInput.
+type QueenInput struct {
+	// EndedAt When she died, was replaced or was given away. Must not be before `introducedAt`.
+	EndedAt *time.Time `json:"endedAt,omitempty"`
+
+	// HiveId Hive she heads. Omit if she is not in a hive.
+	HiveId       *openapi_types.UUID `json:"hiveId,omitempty"`
+	IntroducedAt *time.Time          `json:"introducedAt,omitempty"`
+
+	// MarkColor Colour of the mark on her back.
+	MarkColor  *QueenMarkColor `json:"markColor,omitempty"`
+	MarkNumber *string         `json:"markNumber,omitempty"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+
+	// Origin Breeder, line or own breeding.
+	Origin         *string `json:"origin,omitempty"`
+	StudbookNumber *string `json:"studbookNumber,omitempty"`
+
+	// Year Year of hatching.
+	Year *int `json:"year,omitempty"`
+}
+
+// QueenMarkColor Colour of the mark on her back.
+type QueenMarkColor string
+
+// QueenPage defines model for QueenPage.
+type QueenPage struct {
+	Items []Queen `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
+}
 
 // Rating From 0 to 4 in steps of 0.5. Omit if not assessed.
 type Rating = float64
@@ -1421,6 +1445,21 @@ type Tag struct {
 	Version int64 `json:"version"`
 }
 
+// TagCreate defines model for TagCreate.
+type TagCreate struct {
+	// HiveId Hive carrying the tag. Omit to release the tag.
+	HiveId *openapi_types.UUID `json:"hiveId,omitempty"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+
+	// Type Kind of tag.
+	Type TagType `json:"type"`
+
+	// Value Identifier read from the tag. NFC and RFID identifiers are upper-case hexadecimal without separators.
+	Value string `json:"value"`
+}
+
 // TagInput Type and value are unique within a tenant.
 type TagInput struct {
 	// HiveId Hive carrying the tag. Omit to release the tag.
@@ -1431,6 +1470,14 @@ type TagInput struct {
 
 	// Value Identifier read from the tag. NFC and RFID identifiers are upper-case hexadecimal without separators.
 	Value string `json:"value"`
+}
+
+// TagPage defines model for TagPage.
+type TagPage struct {
+	Items []Tag `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
 }
 
 // TagType Kind of tag.
@@ -1465,6 +1512,26 @@ type Task struct {
 	Version int64 `json:"version"`
 }
 
+// TaskCreate defines model for TaskCreate.
+type TaskCreate struct {
+	// ApiaryId Apiary the task is about.
+	ApiaryId *openapi_types.UUID `json:"apiaryId,omitempty"`
+
+	// CompletedAt Omit while the task is open.
+	CompletedAt *time.Time          `json:"completedAt,omitempty"`
+	DueOn       *openapi_types.Date `json:"dueOn,omitempty"`
+
+	// HiveId Hive the task is about.
+	HiveId *openapi_types.UUID `json:"hiveId,omitempty"`
+
+	// Id UUIDv7 created by the client. If omitted, the server creates one.
+	Id *openapi_types.UUID `json:"id,omitempty"`
+
+	// Notes Free text.
+	Notes *string `json:"notes,omitempty"`
+	Title string  `json:"title"`
+}
+
 // TaskInput Set `hiveId`, `apiaryId` or neither, but not both.
 type TaskInput struct {
 	// ApiaryId Apiary the task is about.
@@ -1480,6 +1547,14 @@ type TaskInput struct {
 	// Notes Free text.
 	Notes *string `json:"notes,omitempty"`
 	Title string  `json:"title"`
+}
+
+// TaskPage defines model for TaskPage.
+type TaskPage struct {
+	Items []Task `json:"items"`
+
+	// NextCursor Absent on the last page.
+	NextCursor *string `json:"nextCursor,omitempty"`
 }
 
 // Tenant defines model for Tenant.
@@ -1986,6 +2061,66 @@ type ListChangesParams struct {
 	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListFeedingsParams defines parameters for ListFeedings.
+type ListFeedingsParams struct {
+	// HiveId Only records of this hive.
+	HiveId *HiveFilter `form:"hiveId,omitempty" json:"hiveId,omitempty"`
+
+	// From Only records at or after this time. For treatments, compares the start.
+	From *From `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Only records before this time. For treatments, compares the start.
+	To *To `form:"to,omitempty" json:"to,omitempty"`
+
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteFeedingParams defines parameters for DeleteFeeding.
+type DeleteFeedingParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateFeedingParams defines parameters for UpdateFeeding.
+type UpdateFeedingParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// ListHarvestsParams defines parameters for ListHarvests.
+type ListHarvestsParams struct {
+	// HiveId Only records of this hive.
+	HiveId *HiveFilter `form:"hiveId,omitempty" json:"hiveId,omitempty"`
+
+	// From Only records at or after this time. For treatments, compares the start.
+	From *From `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Only records before this time. For treatments, compares the start.
+	To *To `form:"to,omitempty" json:"to,omitempty"`
+
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteHarvestParams defines parameters for DeleteHarvest.
+type DeleteHarvestParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateHarvestParams defines parameters for UpdateHarvest.
+type UpdateHarvestParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
 // ListHivesParams defines parameters for ListHives.
 type ListHivesParams struct {
 	// ApiaryId Only hives currently in this apiary.
@@ -2039,6 +2174,87 @@ type DeleteInspectionParams struct {
 
 // UpdateInspectionParams defines parameters for UpdateInspection.
 type UpdateInspectionParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// ListQueensParams defines parameters for ListQueens.
+type ListQueensParams struct {
+	// HiveId Only records of this hive.
+	HiveId *HiveFilter `form:"hiveId,omitempty" json:"hiveId,omitempty"`
+
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteQueenParams defines parameters for DeleteQueen.
+type DeleteQueenParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateQueenParams defines parameters for UpdateQueen.
+type UpdateQueenParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// ListTagsParams defines parameters for ListTags.
+type ListTagsParams struct {
+	// HiveId Only records of this hive.
+	HiveId *HiveFilter `form:"hiveId,omitempty" json:"hiveId,omitempty"`
+
+	// Type Only tags of this type.
+	Type *TagType `form:"type,omitempty" json:"type,omitempty"`
+
+	// Value Only tags with this value. Combine with `type` to look up a scanned tag.
+	Value *string `form:"value,omitempty" json:"value,omitempty"`
+
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteTagParams defines parameters for DeleteTag.
+type DeleteTagParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateTagParams defines parameters for UpdateTag.
+type UpdateTagParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// ListTasksParams defines parameters for ListTasks.
+type ListTasksParams struct {
+	// HiveId Only records of this hive.
+	HiveId *HiveFilter `form:"hiveId,omitempty" json:"hiveId,omitempty"`
+
+	// Open `true` for open tasks, `false` for completed ones.
+	Open *bool `form:"open,omitempty" json:"open,omitempty"`
+
+	// Cursor `nextCursor` of the previous response.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of records.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteTaskParams defines parameters for DeleteTask.
+type DeleteTaskParams struct {
+	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
+	IfMatch *IfMatch `json:"If-Match,omitempty"`
+}
+
+// UpdateTaskParams defines parameters for UpdateTask.
+type UpdateTaskParams struct {
 	// IfMatch ETag of the version the change is based on. Without it, the server returns 428.
 	IfMatch *IfMatch `json:"If-Match,omitempty"`
 }
@@ -2160,6 +2376,18 @@ type CreateApiaryJSONRequestBody = ApiaryCreate
 // UpdateApiaryJSONRequestBody defines body for UpdateApiary for application/json ContentType.
 type UpdateApiaryJSONRequestBody = ApiaryInput
 
+// CreateFeedingJSONRequestBody defines body for CreateFeeding for application/json ContentType.
+type CreateFeedingJSONRequestBody = FeedingCreate
+
+// UpdateFeedingJSONRequestBody defines body for UpdateFeeding for application/json ContentType.
+type UpdateFeedingJSONRequestBody = FeedingInput
+
+// CreateHarvestJSONRequestBody defines body for CreateHarvest for application/json ContentType.
+type CreateHarvestJSONRequestBody = HarvestCreate
+
+// UpdateHarvestJSONRequestBody defines body for UpdateHarvest for application/json ContentType.
+type UpdateHarvestJSONRequestBody = HarvestInput
+
 // CreateHiveJSONRequestBody defines body for CreateHive for application/json ContentType.
 type CreateHiveJSONRequestBody = HiveCreate
 
@@ -2177,6 +2405,24 @@ type CreateInvitationJSONRequestBody = InvitationCreate
 
 // UpdateMemberJSONRequestBody defines body for UpdateMember for application/json ContentType.
 type UpdateMemberJSONRequestBody = MemberInput
+
+// CreateQueenJSONRequestBody defines body for CreateQueen for application/json ContentType.
+type CreateQueenJSONRequestBody = QueenCreate
+
+// UpdateQueenJSONRequestBody defines body for UpdateQueen for application/json ContentType.
+type UpdateQueenJSONRequestBody = QueenInput
+
+// CreateTagJSONRequestBody defines body for CreateTag for application/json ContentType.
+type CreateTagJSONRequestBody = TagCreate
+
+// UpdateTagJSONRequestBody defines body for UpdateTag for application/json ContentType.
+type UpdateTagJSONRequestBody = TagInput
+
+// CreateTaskJSONRequestBody defines body for CreateTask for application/json ContentType.
+type CreateTaskJSONRequestBody = TaskCreate
+
+// UpdateTaskJSONRequestBody defines body for UpdateTask for application/json ContentType.
+type UpdateTaskJSONRequestBody = TaskInput
 
 // CreateTreatmentProductJSONRequestBody defines body for CreateTreatmentProduct for application/json ContentType.
 type CreateTreatmentProductJSONRequestBody = TreatmentProductCreate
@@ -2243,6 +2489,36 @@ type ServerInterface interface {
 	// ListChanges Changes since the last synchronisation
 	// (GET /api/v1/tenants/{tenantId}/changes)
 	ListChanges(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListChangesParams)
+	// ListFeedings List feedings
+	// (GET /api/v1/tenants/{tenantId}/feedings)
+	ListFeedings(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListFeedingsParams)
+	// CreateFeeding Create a feeding
+	// (POST /api/v1/tenants/{tenantId}/feedings)
+	CreateFeeding(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteFeeding Delete a feeding
+	// (DELETE /api/v1/tenants/{tenantId}/feedings/{feedingId})
+	DeleteFeeding(w http.ResponseWriter, r *http.Request, tenantId TenantId, feedingId FeedingId, params DeleteFeedingParams)
+	// GetFeeding Get a feeding
+	// (GET /api/v1/tenants/{tenantId}/feedings/{feedingId})
+	GetFeeding(w http.ResponseWriter, r *http.Request, tenantId TenantId, feedingId FeedingId)
+	// UpdateFeeding Replace a feeding
+	// (PUT /api/v1/tenants/{tenantId}/feedings/{feedingId})
+	UpdateFeeding(w http.ResponseWriter, r *http.Request, tenantId TenantId, feedingId FeedingId, params UpdateFeedingParams)
+	// ListHarvests List harvests
+	// (GET /api/v1/tenants/{tenantId}/harvests)
+	ListHarvests(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListHarvestsParams)
+	// CreateHarvest Create a harvest
+	// (POST /api/v1/tenants/{tenantId}/harvests)
+	CreateHarvest(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteHarvest Delete a harvest
+	// (DELETE /api/v1/tenants/{tenantId}/harvests/{harvestId})
+	DeleteHarvest(w http.ResponseWriter, r *http.Request, tenantId TenantId, harvestId HarvestId, params DeleteHarvestParams)
+	// GetHarvest Get a harvest
+	// (GET /api/v1/tenants/{tenantId}/harvests/{harvestId})
+	GetHarvest(w http.ResponseWriter, r *http.Request, tenantId TenantId, harvestId HarvestId)
+	// UpdateHarvest Replace a harvest
+	// (PUT /api/v1/tenants/{tenantId}/harvests/{harvestId})
+	UpdateHarvest(w http.ResponseWriter, r *http.Request, tenantId TenantId, harvestId HarvestId, params UpdateHarvestParams)
 	// ListHives List hives
 	// (GET /api/v1/tenants/{tenantId}/hives)
 	ListHives(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListHivesParams)
@@ -2291,6 +2567,51 @@ type ServerInterface interface {
 	// UpdateMember Change the role of a member
 	// (PUT /api/v1/tenants/{tenantId}/members/{userId})
 	UpdateMember(w http.ResponseWriter, r *http.Request, tenantId TenantId, userId UserId)
+	// ListQueens List queens
+	// (GET /api/v1/tenants/{tenantId}/queens)
+	ListQueens(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListQueensParams)
+	// CreateQueen Create a queen
+	// (POST /api/v1/tenants/{tenantId}/queens)
+	CreateQueen(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteQueen Delete a queen
+	// (DELETE /api/v1/tenants/{tenantId}/queens/{queenId})
+	DeleteQueen(w http.ResponseWriter, r *http.Request, tenantId TenantId, queenId QueenId, params DeleteQueenParams)
+	// GetQueen Get a queen
+	// (GET /api/v1/tenants/{tenantId}/queens/{queenId})
+	GetQueen(w http.ResponseWriter, r *http.Request, tenantId TenantId, queenId QueenId)
+	// UpdateQueen Replace a queen
+	// (PUT /api/v1/tenants/{tenantId}/queens/{queenId})
+	UpdateQueen(w http.ResponseWriter, r *http.Request, tenantId TenantId, queenId QueenId, params UpdateQueenParams)
+	// ListTags List tags
+	// (GET /api/v1/tenants/{tenantId}/tags)
+	ListTags(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListTagsParams)
+	// CreateTag Create a tag
+	// (POST /api/v1/tenants/{tenantId}/tags)
+	CreateTag(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteTag Delete a tag
+	// (DELETE /api/v1/tenants/{tenantId}/tags/{tagId})
+	DeleteTag(w http.ResponseWriter, r *http.Request, tenantId TenantId, tagId TagId, params DeleteTagParams)
+	// GetTag Get a tag
+	// (GET /api/v1/tenants/{tenantId}/tags/{tagId})
+	GetTag(w http.ResponseWriter, r *http.Request, tenantId TenantId, tagId TagId)
+	// UpdateTag Replace a tag
+	// (PUT /api/v1/tenants/{tenantId}/tags/{tagId})
+	UpdateTag(w http.ResponseWriter, r *http.Request, tenantId TenantId, tagId TagId, params UpdateTagParams)
+	// ListTasks List tasks
+	// (GET /api/v1/tenants/{tenantId}/tasks)
+	ListTasks(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListTasksParams)
+	// CreateTask Create a task
+	// (POST /api/v1/tenants/{tenantId}/tasks)
+	CreateTask(w http.ResponseWriter, r *http.Request, tenantId TenantId)
+	// DeleteTask Delete a task
+	// (DELETE /api/v1/tenants/{tenantId}/tasks/{taskId})
+	DeleteTask(w http.ResponseWriter, r *http.Request, tenantId TenantId, taskId TaskId, params DeleteTaskParams)
+	// GetTask Get a task
+	// (GET /api/v1/tenants/{tenantId}/tasks/{taskId})
+	GetTask(w http.ResponseWriter, r *http.Request, tenantId TenantId, taskId TaskId)
+	// UpdateTask Replace a task
+	// (PUT /api/v1/tenants/{tenantId}/tasks/{taskId})
+	UpdateTask(w http.ResponseWriter, r *http.Request, tenantId TenantId, taskId TaskId, params UpdateTaskParams)
 	// ListTreatmentProducts List treatment products
 	// (GET /api/v1/tenants/{tenantId}/treatment-products)
 	ListTreatmentProducts(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListTreatmentProductsParams)
@@ -2884,6 +3205,552 @@ func (siw *ServerInterfaceWrapper) ListChanges(w http.ResponseWriter, r *http.Re
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListChanges(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListFeedings operation middleware
+func (siw *ServerInterfaceWrapper) ListFeedings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListFeedingsParams
+
+	// ------------- Optional query parameter "hiveId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "hiveId", r.URL.Query(), &params.HiveId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "hiveId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListFeedings(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateFeeding operation middleware
+func (siw *ServerInterfaceWrapper) CreateFeeding(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateFeeding(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteFeeding operation middleware
+func (siw *ServerInterfaceWrapper) DeleteFeeding(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "feedingId" -------------
+	var feedingId FeedingId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "feedingId", r.PathValue("feedingId"), &feedingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "feedingId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteFeedingParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteFeeding(w, r, tenantId, feedingId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetFeeding operation middleware
+func (siw *ServerInterfaceWrapper) GetFeeding(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "feedingId" -------------
+	var feedingId FeedingId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "feedingId", r.PathValue("feedingId"), &feedingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "feedingId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetFeeding(w, r, tenantId, feedingId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateFeeding operation middleware
+func (siw *ServerInterfaceWrapper) UpdateFeeding(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "feedingId" -------------
+	var feedingId FeedingId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "feedingId", r.PathValue("feedingId"), &feedingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "feedingId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateFeedingParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateFeeding(w, r, tenantId, feedingId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListHarvests operation middleware
+func (siw *ServerInterfaceWrapper) ListHarvests(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListHarvestsParams
+
+	// ------------- Optional query parameter "hiveId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "hiveId", r.URL.Query(), &params.HiveId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "hiveId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListHarvests(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateHarvest operation middleware
+func (siw *ServerInterfaceWrapper) CreateHarvest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateHarvest(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteHarvest operation middleware
+func (siw *ServerInterfaceWrapper) DeleteHarvest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "harvestId" -------------
+	var harvestId HarvestId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "harvestId", r.PathValue("harvestId"), &harvestId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "harvestId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteHarvestParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteHarvest(w, r, tenantId, harvestId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetHarvest operation middleware
+func (siw *ServerInterfaceWrapper) GetHarvest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "harvestId" -------------
+	var harvestId HarvestId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "harvestId", r.PathValue("harvestId"), &harvestId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "harvestId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetHarvest(w, r, tenantId, harvestId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateHarvest operation middleware
+func (siw *ServerInterfaceWrapper) UpdateHarvest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "harvestId" -------------
+	var harvestId HarvestId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "harvestId", r.PathValue("harvestId"), &harvestId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "harvestId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateHarvestParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateHarvest(w, r, tenantId, harvestId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3600,6 +4467,786 @@ func (siw *ServerInterfaceWrapper) UpdateMember(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UpdateMember(w, r, tenantId, userId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListQueens operation middleware
+func (siw *ServerInterfaceWrapper) ListQueens(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListQueensParams
+
+	// ------------- Optional query parameter "hiveId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "hiveId", r.URL.Query(), &params.HiveId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "hiveId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListQueens(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateQueen operation middleware
+func (siw *ServerInterfaceWrapper) CreateQueen(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateQueen(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteQueen operation middleware
+func (siw *ServerInterfaceWrapper) DeleteQueen(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "queenId" -------------
+	var queenId QueenId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "queenId", r.PathValue("queenId"), &queenId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "queenId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteQueenParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteQueen(w, r, tenantId, queenId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetQueen operation middleware
+func (siw *ServerInterfaceWrapper) GetQueen(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "queenId" -------------
+	var queenId QueenId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "queenId", r.PathValue("queenId"), &queenId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "queenId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetQueen(w, r, tenantId, queenId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateQueen operation middleware
+func (siw *ServerInterfaceWrapper) UpdateQueen(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "queenId" -------------
+	var queenId QueenId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "queenId", r.PathValue("queenId"), &queenId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "queenId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateQueenParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateQueen(w, r, tenantId, queenId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListTags operation middleware
+func (siw *ServerInterfaceWrapper) ListTags(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTagsParams
+
+	// ------------- Optional query parameter "hiveId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "hiveId", r.URL.Query(), &params.HiveId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "hiveId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "type" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "type", r.URL.Query(), &params.Type, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "type"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "type", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "value" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "value", r.URL.Query(), &params.Value, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "value"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "value", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListTags(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateTag operation middleware
+func (siw *ServerInterfaceWrapper) CreateTag(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateTag(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteTag operation middleware
+func (siw *ServerInterfaceWrapper) DeleteTag(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "tagId" -------------
+	var tagId TagId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tagId", r.PathValue("tagId"), &tagId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tagId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteTagParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteTag(w, r, tenantId, tagId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetTag operation middleware
+func (siw *ServerInterfaceWrapper) GetTag(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "tagId" -------------
+	var tagId TagId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tagId", r.PathValue("tagId"), &tagId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tagId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTag(w, r, tenantId, tagId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateTag operation middleware
+func (siw *ServerInterfaceWrapper) UpdateTag(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "tagId" -------------
+	var tagId TagId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tagId", r.PathValue("tagId"), &tagId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tagId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateTagParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateTag(w, r, tenantId, tagId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListTasks operation middleware
+func (siw *ServerInterfaceWrapper) ListTasks(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTasksParams
+
+	// ------------- Optional query parameter "hiveId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "hiveId", r.URL.Query(), &params.HiveId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "hiveId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hiveId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "open" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "open", r.URL.Query(), &params.Open, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "open"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "open", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListTasks(w, r, tenantId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateTask operation middleware
+func (siw *ServerInterfaceWrapper) CreateTask(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateTask(w, r, tenantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteTask operation middleware
+func (siw *ServerInterfaceWrapper) DeleteTask(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "taskId" -------------
+	var taskId TaskId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "taskId", r.PathValue("taskId"), &taskId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "taskId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteTaskParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteTask(w, r, tenantId, taskId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetTask operation middleware
+func (siw *ServerInterfaceWrapper) GetTask(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "taskId" -------------
+	var taskId TaskId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "taskId", r.PathValue("taskId"), &taskId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "taskId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTask(w, r, tenantId, taskId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateTask operation middleware
+func (siw *ServerInterfaceWrapper) UpdateTask(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "tenantId" -------------
+	var tenantId TenantId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tenantId", r.PathValue("tenantId"), &tenantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tenantId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "taskId" -------------
+	var taskId TaskId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "taskId", r.PathValue("taskId"), &taskId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "taskId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UpdateTaskParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "If-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-Match")]; found {
+		var IfMatch IfMatch
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "If-Match", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-Match", valueList[0], &IfMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "If-Match", Err: err})
+			return
+		}
+
+		params.IfMatch = &IfMatch
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateTask(w, r, tenantId, taskId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -4708,6 +6355,16 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives/{hiveId}", wrapper.DeleteHive)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives/{hiveId}", wrapper.GetHive)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/hives/{hiveId}", wrapper.UpdateHive)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tags", wrapper.ListTags)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tags", wrapper.CreateTag)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tags/{tagId}", wrapper.DeleteTag)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tags/{tagId}", wrapper.GetTag)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tags/{tagId}", wrapper.UpdateTag)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/queens", wrapper.ListQueens)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/queens", wrapper.CreateQueen)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/queens/{queenId}", wrapper.DeleteQueen)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/queens/{queenId}", wrapper.GetQueen)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/queens/{queenId}", wrapper.UpdateQueen)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections", wrapper.ListInspections)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections", wrapper.CreateInspection)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/inspections/{inspectionId}", wrapper.DeleteInspection)
@@ -4729,6 +6386,21 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatments/{treatmentId}", wrapper.GetTreatment)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatments/{treatmentId}", wrapper.UpdateTreatment)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/treatments/{treatmentId}/evaluation", wrapper.GetTreatmentEvaluation)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/feedings", wrapper.ListFeedings)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/feedings", wrapper.CreateFeeding)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/feedings/{feedingId}", wrapper.DeleteFeeding)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/feedings/{feedingId}", wrapper.GetFeeding)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/feedings/{feedingId}", wrapper.UpdateFeeding)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/harvests", wrapper.ListHarvests)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/harvests", wrapper.CreateHarvest)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/harvests/{harvestId}", wrapper.DeleteHarvest)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/harvests/{harvestId}", wrapper.GetHarvest)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/harvests/{harvestId}", wrapper.UpdateHarvest)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tasks", wrapper.ListTasks)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tasks", wrapper.CreateTask)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tasks/{taskId}", wrapper.DeleteTask)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tasks/{taskId}", wrapper.GetTask)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/tasks/{taskId}", wrapper.UpdateTask)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{tenantId}/changes", wrapper.ListChanges)
 
 	return m
@@ -6118,6 +7790,1154 @@ func (response ListChanges410ApplicationProblemPlusJSONResponse) VisitListChange
 	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(410)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFeedingsRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListFeedingsParams
+}
+
+type ListFeedingsResponseObject interface {
+	VisitListFeedingsResponse(w http.ResponseWriter) error
+}
+
+type ListFeedings200JSONResponse FeedingPage
+
+func (response ListFeedings200JSONResponse) VisitListFeedingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFeedings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListFeedings400ApplicationProblemPlusJSONResponse) VisitListFeedingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFeedings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListFeedings401ApplicationProblemPlusJSONResponse) VisitListFeedingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFeedings404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListFeedings404ApplicationProblemPlusJSONResponse) VisitListFeedingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateFeedingRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateFeedingJSONRequestBody
+}
+
+type CreateFeedingResponseObject interface {
+	VisitCreateFeedingResponse(w http.ResponseWriter) error
+}
+
+type CreateFeeding200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateFeeding200JSONResponse struct {
+	Body    Feeding
+	Headers CreateFeeding200ResponseHeaders
+}
+
+func (response CreateFeeding200JSONResponse) VisitCreateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateFeeding201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateFeeding201JSONResponse struct {
+	Body    Feeding
+	Headers CreateFeeding201ResponseHeaders
+}
+
+func (response CreateFeeding201JSONResponse) VisitCreateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateFeeding400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeding400ApplicationProblemPlusJSONResponse) VisitCreateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateFeeding401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeding401ApplicationProblemPlusJSONResponse) VisitCreateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateFeeding403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeding403ApplicationProblemPlusJSONResponse) VisitCreateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateFeeding404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeding404ApplicationProblemPlusJSONResponse) VisitCreateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateFeeding409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeding409ApplicationProblemPlusJSONResponse) VisitCreateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateFeeding422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeding422ApplicationProblemPlusJSONResponse) VisitCreateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteFeedingRequestObject struct {
+	TenantId  TenantId  `json:"tenantId"`
+	FeedingId FeedingId `json:"feedingId"`
+	Params    DeleteFeedingParams
+}
+
+type DeleteFeedingResponseObject interface {
+	VisitDeleteFeedingResponse(w http.ResponseWriter) error
+}
+
+type DeleteFeeding204Response struct {
+}
+
+func (response DeleteFeeding204Response) VisitDeleteFeedingResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteFeeding401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteFeeding401ApplicationProblemPlusJSONResponse) VisitDeleteFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteFeeding403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteFeeding403ApplicationProblemPlusJSONResponse) VisitDeleteFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteFeeding404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteFeeding404ApplicationProblemPlusJSONResponse) VisitDeleteFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteFeeding412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteFeeding412ApplicationProblemPlusJSONResponse) VisitDeleteFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteFeeding428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteFeeding428ApplicationProblemPlusJSONResponse) VisitDeleteFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFeedingRequestObject struct {
+	TenantId  TenantId  `json:"tenantId"`
+	FeedingId FeedingId `json:"feedingId"`
+}
+
+type GetFeedingResponseObject interface {
+	VisitGetFeedingResponse(w http.ResponseWriter) error
+}
+
+type GetFeeding200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetFeeding200JSONResponse struct {
+	Body    Feeding
+	Headers GetFeeding200ResponseHeaders
+}
+
+func (response GetFeeding200JSONResponse) VisitGetFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFeeding401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeding401ApplicationProblemPlusJSONResponse) VisitGetFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFeeding404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeding404ApplicationProblemPlusJSONResponse) VisitGetFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFeedingRequestObject struct {
+	TenantId  TenantId  `json:"tenantId"`
+	FeedingId FeedingId `json:"feedingId"`
+	Params    UpdateFeedingParams
+	Body      *UpdateFeedingJSONRequestBody
+}
+
+type UpdateFeedingResponseObject interface {
+	VisitUpdateFeedingResponse(w http.ResponseWriter) error
+}
+
+type UpdateFeeding200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateFeeding200JSONResponse struct {
+	Body    Feeding
+	Headers UpdateFeeding200ResponseHeaders
+}
+
+func (response UpdateFeeding200JSONResponse) VisitUpdateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFeeding400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeding400ApplicationProblemPlusJSONResponse) VisitUpdateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFeeding401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeding401ApplicationProblemPlusJSONResponse) VisitUpdateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFeeding403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeding403ApplicationProblemPlusJSONResponse) VisitUpdateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFeeding404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeding404ApplicationProblemPlusJSONResponse) VisitUpdateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFeeding409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeding409ApplicationProblemPlusJSONResponse) VisitUpdateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFeeding412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeding412ApplicationProblemPlusJSONResponse) VisitUpdateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFeeding422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeding422ApplicationProblemPlusJSONResponse) VisitUpdateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateFeeding428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeding428ApplicationProblemPlusJSONResponse) VisitUpdateFeedingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHarvestsRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListHarvestsParams
+}
+
+type ListHarvestsResponseObject interface {
+	VisitListHarvestsResponse(w http.ResponseWriter) error
+}
+
+type ListHarvests200JSONResponse HarvestPage
+
+func (response ListHarvests200JSONResponse) VisitListHarvestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHarvests400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListHarvests400ApplicationProblemPlusJSONResponse) VisitListHarvestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHarvests401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListHarvests401ApplicationProblemPlusJSONResponse) VisitListHarvestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHarvests404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListHarvests404ApplicationProblemPlusJSONResponse) VisitListHarvestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHarvestRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateHarvestJSONRequestBody
+}
+
+type CreateHarvestResponseObject interface {
+	VisitCreateHarvestResponse(w http.ResponseWriter) error
+}
+
+type CreateHarvest200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateHarvest200JSONResponse struct {
+	Body    Harvest
+	Headers CreateHarvest200ResponseHeaders
+}
+
+func (response CreateHarvest200JSONResponse) VisitCreateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHarvest201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateHarvest201JSONResponse struct {
+	Body    Harvest
+	Headers CreateHarvest201ResponseHeaders
+}
+
+func (response CreateHarvest201JSONResponse) VisitCreateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHarvest400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHarvest400ApplicationProblemPlusJSONResponse) VisitCreateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHarvest401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHarvest401ApplicationProblemPlusJSONResponse) VisitCreateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHarvest403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHarvest403ApplicationProblemPlusJSONResponse) VisitCreateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHarvest404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHarvest404ApplicationProblemPlusJSONResponse) VisitCreateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHarvest409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHarvest409ApplicationProblemPlusJSONResponse) VisitCreateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHarvest422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateHarvest422ApplicationProblemPlusJSONResponse) VisitCreateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHarvestRequestObject struct {
+	TenantId  TenantId  `json:"tenantId"`
+	HarvestId HarvestId `json:"harvestId"`
+	Params    DeleteHarvestParams
+}
+
+type DeleteHarvestResponseObject interface {
+	VisitDeleteHarvestResponse(w http.ResponseWriter) error
+}
+
+type DeleteHarvest204Response struct {
+}
+
+func (response DeleteHarvest204Response) VisitDeleteHarvestResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteHarvest401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHarvest401ApplicationProblemPlusJSONResponse) VisitDeleteHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHarvest403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHarvest403ApplicationProblemPlusJSONResponse) VisitDeleteHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHarvest404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHarvest404ApplicationProblemPlusJSONResponse) VisitDeleteHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHarvest412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHarvest412ApplicationProblemPlusJSONResponse) VisitDeleteHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHarvest428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteHarvest428ApplicationProblemPlusJSONResponse) VisitDeleteHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarvestRequestObject struct {
+	TenantId  TenantId  `json:"tenantId"`
+	HarvestId HarvestId `json:"harvestId"`
+}
+
+type GetHarvestResponseObject interface {
+	VisitGetHarvestResponse(w http.ResponseWriter) error
+}
+
+type GetHarvest200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetHarvest200JSONResponse struct {
+	Body    Harvest
+	Headers GetHarvest200ResponseHeaders
+}
+
+func (response GetHarvest200JSONResponse) VisitGetHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarvest401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetHarvest401ApplicationProblemPlusJSONResponse) VisitGetHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarvest404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetHarvest404ApplicationProblemPlusJSONResponse) VisitGetHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHarvestRequestObject struct {
+	TenantId  TenantId  `json:"tenantId"`
+	HarvestId HarvestId `json:"harvestId"`
+	Params    UpdateHarvestParams
+	Body      *UpdateHarvestJSONRequestBody
+}
+
+type UpdateHarvestResponseObject interface {
+	VisitUpdateHarvestResponse(w http.ResponseWriter) error
+}
+
+type UpdateHarvest200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateHarvest200JSONResponse struct {
+	Body    Harvest
+	Headers UpdateHarvest200ResponseHeaders
+}
+
+func (response UpdateHarvest200JSONResponse) VisitUpdateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHarvest400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHarvest400ApplicationProblemPlusJSONResponse) VisitUpdateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHarvest401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHarvest401ApplicationProblemPlusJSONResponse) VisitUpdateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHarvest403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHarvest403ApplicationProblemPlusJSONResponse) VisitUpdateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHarvest404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHarvest404ApplicationProblemPlusJSONResponse) VisitUpdateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHarvest409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHarvest409ApplicationProblemPlusJSONResponse) VisitUpdateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHarvest412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHarvest412ApplicationProblemPlusJSONResponse) VisitUpdateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHarvest422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHarvest422ApplicationProblemPlusJSONResponse) VisitUpdateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateHarvest428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateHarvest428ApplicationProblemPlusJSONResponse) VisitUpdateHarvestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -7791,6 +10611,1728 @@ func (response UpdateMember422ApplicationProblemPlusJSONResponse) VisitUpdateMem
 	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListQueensRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListQueensParams
+}
+
+type ListQueensResponseObject interface {
+	VisitListQueensResponse(w http.ResponseWriter) error
+}
+
+type ListQueens200JSONResponse QueenPage
+
+func (response ListQueens200JSONResponse) VisitListQueensResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListQueens400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListQueens400ApplicationProblemPlusJSONResponse) VisitListQueensResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListQueens401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListQueens401ApplicationProblemPlusJSONResponse) VisitListQueensResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListQueens404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListQueens404ApplicationProblemPlusJSONResponse) VisitListQueensResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateQueenRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateQueenJSONRequestBody
+}
+
+type CreateQueenResponseObject interface {
+	VisitCreateQueenResponse(w http.ResponseWriter) error
+}
+
+type CreateQueen200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateQueen200JSONResponse struct {
+	Body    Queen
+	Headers CreateQueen200ResponseHeaders
+}
+
+func (response CreateQueen200JSONResponse) VisitCreateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateQueen201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateQueen201JSONResponse struct {
+	Body    Queen
+	Headers CreateQueen201ResponseHeaders
+}
+
+func (response CreateQueen201JSONResponse) VisitCreateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateQueen400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateQueen400ApplicationProblemPlusJSONResponse) VisitCreateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateQueen401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateQueen401ApplicationProblemPlusJSONResponse) VisitCreateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateQueen403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateQueen403ApplicationProblemPlusJSONResponse) VisitCreateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateQueen404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateQueen404ApplicationProblemPlusJSONResponse) VisitCreateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateQueen409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateQueen409ApplicationProblemPlusJSONResponse) VisitCreateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateQueen422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateQueen422ApplicationProblemPlusJSONResponse) VisitCreateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteQueenRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	QueenId  QueenId  `json:"queenId"`
+	Params   DeleteQueenParams
+}
+
+type DeleteQueenResponseObject interface {
+	VisitDeleteQueenResponse(w http.ResponseWriter) error
+}
+
+type DeleteQueen204Response struct {
+}
+
+func (response DeleteQueen204Response) VisitDeleteQueenResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteQueen401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteQueen401ApplicationProblemPlusJSONResponse) VisitDeleteQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteQueen403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteQueen403ApplicationProblemPlusJSONResponse) VisitDeleteQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteQueen404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteQueen404ApplicationProblemPlusJSONResponse) VisitDeleteQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteQueen412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteQueen412ApplicationProblemPlusJSONResponse) VisitDeleteQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteQueen428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteQueen428ApplicationProblemPlusJSONResponse) VisitDeleteQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetQueenRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	QueenId  QueenId  `json:"queenId"`
+}
+
+type GetQueenResponseObject interface {
+	VisitGetQueenResponse(w http.ResponseWriter) error
+}
+
+type GetQueen200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetQueen200JSONResponse struct {
+	Body    Queen
+	Headers GetQueen200ResponseHeaders
+}
+
+func (response GetQueen200JSONResponse) VisitGetQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetQueen401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetQueen401ApplicationProblemPlusJSONResponse) VisitGetQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetQueen404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetQueen404ApplicationProblemPlusJSONResponse) VisitGetQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateQueenRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	QueenId  QueenId  `json:"queenId"`
+	Params   UpdateQueenParams
+	Body     *UpdateQueenJSONRequestBody
+}
+
+type UpdateQueenResponseObject interface {
+	VisitUpdateQueenResponse(w http.ResponseWriter) error
+}
+
+type UpdateQueen200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateQueen200JSONResponse struct {
+	Body    Queen
+	Headers UpdateQueen200ResponseHeaders
+}
+
+func (response UpdateQueen200JSONResponse) VisitUpdateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateQueen400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateQueen400ApplicationProblemPlusJSONResponse) VisitUpdateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateQueen401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateQueen401ApplicationProblemPlusJSONResponse) VisitUpdateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateQueen403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateQueen403ApplicationProblemPlusJSONResponse) VisitUpdateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateQueen404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateQueen404ApplicationProblemPlusJSONResponse) VisitUpdateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateQueen409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateQueen409ApplicationProblemPlusJSONResponse) VisitUpdateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateQueen412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateQueen412ApplicationProblemPlusJSONResponse) VisitUpdateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateQueen422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateQueen422ApplicationProblemPlusJSONResponse) VisitUpdateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateQueen428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateQueen428ApplicationProblemPlusJSONResponse) VisitUpdateQueenResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTagsRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListTagsParams
+}
+
+type ListTagsResponseObject interface {
+	VisitListTagsResponse(w http.ResponseWriter) error
+}
+
+type ListTags200JSONResponse TagPage
+
+func (response ListTags200JSONResponse) VisitListTagsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTags400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTags400ApplicationProblemPlusJSONResponse) VisitListTagsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTags401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTags401ApplicationProblemPlusJSONResponse) VisitListTagsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTags404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTags404ApplicationProblemPlusJSONResponse) VisitListTagsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTagRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateTagJSONRequestBody
+}
+
+type CreateTagResponseObject interface {
+	VisitCreateTagResponse(w http.ResponseWriter) error
+}
+
+type CreateTag200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateTag200JSONResponse struct {
+	Body    Tag
+	Headers CreateTag200ResponseHeaders
+}
+
+func (response CreateTag200JSONResponse) VisitCreateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTag201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateTag201JSONResponse struct {
+	Body    Tag
+	Headers CreateTag201ResponseHeaders
+}
+
+func (response CreateTag201JSONResponse) VisitCreateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTag400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTag400ApplicationProblemPlusJSONResponse) VisitCreateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTag401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTag401ApplicationProblemPlusJSONResponse) VisitCreateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTag403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTag403ApplicationProblemPlusJSONResponse) VisitCreateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTag404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTag404ApplicationProblemPlusJSONResponse) VisitCreateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTag409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTag409ApplicationProblemPlusJSONResponse) VisitCreateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTag422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTag422ApplicationProblemPlusJSONResponse) VisitCreateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTagRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	TagId    TagId    `json:"tagId"`
+	Params   DeleteTagParams
+}
+
+type DeleteTagResponseObject interface {
+	VisitDeleteTagResponse(w http.ResponseWriter) error
+}
+
+type DeleteTag204Response struct {
+}
+
+func (response DeleteTag204Response) VisitDeleteTagResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTag401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTag401ApplicationProblemPlusJSONResponse) VisitDeleteTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTag403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTag403ApplicationProblemPlusJSONResponse) VisitDeleteTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTag404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTag404ApplicationProblemPlusJSONResponse) VisitDeleteTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTag412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTag412ApplicationProblemPlusJSONResponse) VisitDeleteTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTag428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTag428ApplicationProblemPlusJSONResponse) VisitDeleteTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTagRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	TagId    TagId    `json:"tagId"`
+}
+
+type GetTagResponseObject interface {
+	VisitGetTagResponse(w http.ResponseWriter) error
+}
+
+type GetTag200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetTag200JSONResponse struct {
+	Body    Tag
+	Headers GetTag200ResponseHeaders
+}
+
+func (response GetTag200JSONResponse) VisitGetTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTag401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTag401ApplicationProblemPlusJSONResponse) VisitGetTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTag404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTag404ApplicationProblemPlusJSONResponse) VisitGetTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTagRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	TagId    TagId    `json:"tagId"`
+	Params   UpdateTagParams
+	Body     *UpdateTagJSONRequestBody
+}
+
+type UpdateTagResponseObject interface {
+	VisitUpdateTagResponse(w http.ResponseWriter) error
+}
+
+type UpdateTag200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateTag200JSONResponse struct {
+	Body    Tag
+	Headers UpdateTag200ResponseHeaders
+}
+
+func (response UpdateTag200JSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTag400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTag400ApplicationProblemPlusJSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTag401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTag401ApplicationProblemPlusJSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTag403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTag403ApplicationProblemPlusJSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTag404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTag404ApplicationProblemPlusJSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTag409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTag409ApplicationProblemPlusJSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTag412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTag412ApplicationProblemPlusJSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTag422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTag422ApplicationProblemPlusJSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTag428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTag428ApplicationProblemPlusJSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTasksRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Params   ListTasksParams
+}
+
+type ListTasksResponseObject interface {
+	VisitListTasksResponse(w http.ResponseWriter) error
+}
+
+type ListTasks200JSONResponse TaskPage
+
+func (response ListTasks200JSONResponse) VisitListTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTasks400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTasks400ApplicationProblemPlusJSONResponse) VisitListTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTasks401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTasks401ApplicationProblemPlusJSONResponse) VisitListTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTasks404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTasks404ApplicationProblemPlusJSONResponse) VisitListTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTaskRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	Body     *CreateTaskJSONRequestBody
+}
+
+type CreateTaskResponseObject interface {
+	VisitCreateTaskResponse(w http.ResponseWriter) error
+}
+
+type CreateTask200ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateTask200JSONResponse struct {
+	Body    Task
+	Headers CreateTask200ResponseHeaders
+}
+
+func (response CreateTask200JSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTask201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateTask201JSONResponse struct {
+	Body    Task
+	Headers CreateTask201ResponseHeaders
+}
+
+func (response CreateTask201JSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTask400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTask400ApplicationProblemPlusJSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTask401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTask401ApplicationProblemPlusJSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTask403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTask403ApplicationProblemPlusJSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTask404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTask404ApplicationProblemPlusJSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTask409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTask409ApplicationProblemPlusJSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTask422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTask422ApplicationProblemPlusJSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	TaskId   TaskId   `json:"taskId"`
+	Params   DeleteTaskParams
+}
+
+type DeleteTaskResponseObject interface {
+	VisitDeleteTaskResponse(w http.ResponseWriter) error
+}
+
+type DeleteTask204Response struct {
+}
+
+func (response DeleteTask204Response) VisitDeleteTaskResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTask401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTask401ApplicationProblemPlusJSONResponse) VisitDeleteTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTask403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTask403ApplicationProblemPlusJSONResponse) VisitDeleteTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTask404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTask404ApplicationProblemPlusJSONResponse) VisitDeleteTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTask412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTask412ApplicationProblemPlusJSONResponse) VisitDeleteTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTask428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTask428ApplicationProblemPlusJSONResponse) VisitDeleteTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTaskRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	TaskId   TaskId   `json:"taskId"`
+}
+
+type GetTaskResponseObject interface {
+	VisitGetTaskResponse(w http.ResponseWriter) error
+}
+
+type GetTask200ResponseHeaders struct {
+	ETag *string
+}
+
+type GetTask200JSONResponse struct {
+	Body    Task
+	Headers GetTask200ResponseHeaders
+}
+
+func (response GetTask200JSONResponse) VisitGetTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTask401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTask401ApplicationProblemPlusJSONResponse) VisitGetTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTask404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTask404ApplicationProblemPlusJSONResponse) VisitGetTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTaskRequestObject struct {
+	TenantId TenantId `json:"tenantId"`
+	TaskId   TaskId   `json:"taskId"`
+	Params   UpdateTaskParams
+	Body     *UpdateTaskJSONRequestBody
+}
+
+type UpdateTaskResponseObject interface {
+	VisitUpdateTaskResponse(w http.ResponseWriter) error
+}
+
+type UpdateTask200ResponseHeaders struct {
+	ETag *string
+}
+
+type UpdateTask200JSONResponse struct {
+	Body    Task
+	Headers UpdateTask200ResponseHeaders
+}
+
+func (response UpdateTask200JSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTask400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTask400ApplicationProblemPlusJSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTask401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTask401ApplicationProblemPlusJSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTask403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTask403ApplicationProblemPlusJSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTask404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTask404ApplicationProblemPlusJSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTask409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTask409ApplicationProblemPlusJSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTask412ApplicationProblemPlusJSONResponse struct {
+	PreconditionFailedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTask412ApplicationProblemPlusJSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionFailedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(412)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTask422ApplicationProblemPlusJSONResponse struct {
+	InvalidApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTask422ApplicationProblemPlusJSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTask428ApplicationProblemPlusJSONResponse struct {
+	PreconditionRequiredApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTask428ApplicationProblemPlusJSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.PreconditionRequiredApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(428)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -9822,6 +14364,36 @@ type StrictServerInterface interface {
 	// ListChanges Changes since the last synchronisation
 	// (GET /api/v1/tenants/{tenantId}/changes)
 	ListChanges(ctx context.Context, request ListChangesRequestObject) (ListChangesResponseObject, error)
+	// ListFeedings List feedings
+	// (GET /api/v1/tenants/{tenantId}/feedings)
+	ListFeedings(ctx context.Context, request ListFeedingsRequestObject) (ListFeedingsResponseObject, error)
+	// CreateFeeding Create a feeding
+	// (POST /api/v1/tenants/{tenantId}/feedings)
+	CreateFeeding(ctx context.Context, request CreateFeedingRequestObject) (CreateFeedingResponseObject, error)
+	// DeleteFeeding Delete a feeding
+	// (DELETE /api/v1/tenants/{tenantId}/feedings/{feedingId})
+	DeleteFeeding(ctx context.Context, request DeleteFeedingRequestObject) (DeleteFeedingResponseObject, error)
+	// GetFeeding Get a feeding
+	// (GET /api/v1/tenants/{tenantId}/feedings/{feedingId})
+	GetFeeding(ctx context.Context, request GetFeedingRequestObject) (GetFeedingResponseObject, error)
+	// UpdateFeeding Replace a feeding
+	// (PUT /api/v1/tenants/{tenantId}/feedings/{feedingId})
+	UpdateFeeding(ctx context.Context, request UpdateFeedingRequestObject) (UpdateFeedingResponseObject, error)
+	// ListHarvests List harvests
+	// (GET /api/v1/tenants/{tenantId}/harvests)
+	ListHarvests(ctx context.Context, request ListHarvestsRequestObject) (ListHarvestsResponseObject, error)
+	// CreateHarvest Create a harvest
+	// (POST /api/v1/tenants/{tenantId}/harvests)
+	CreateHarvest(ctx context.Context, request CreateHarvestRequestObject) (CreateHarvestResponseObject, error)
+	// DeleteHarvest Delete a harvest
+	// (DELETE /api/v1/tenants/{tenantId}/harvests/{harvestId})
+	DeleteHarvest(ctx context.Context, request DeleteHarvestRequestObject) (DeleteHarvestResponseObject, error)
+	// GetHarvest Get a harvest
+	// (GET /api/v1/tenants/{tenantId}/harvests/{harvestId})
+	GetHarvest(ctx context.Context, request GetHarvestRequestObject) (GetHarvestResponseObject, error)
+	// UpdateHarvest Replace a harvest
+	// (PUT /api/v1/tenants/{tenantId}/harvests/{harvestId})
+	UpdateHarvest(ctx context.Context, request UpdateHarvestRequestObject) (UpdateHarvestResponseObject, error)
 	// ListHives List hives
 	// (GET /api/v1/tenants/{tenantId}/hives)
 	ListHives(ctx context.Context, request ListHivesRequestObject) (ListHivesResponseObject, error)
@@ -9870,6 +14442,51 @@ type StrictServerInterface interface {
 	// UpdateMember Change the role of a member
 	// (PUT /api/v1/tenants/{tenantId}/members/{userId})
 	UpdateMember(ctx context.Context, request UpdateMemberRequestObject) (UpdateMemberResponseObject, error)
+	// ListQueens List queens
+	// (GET /api/v1/tenants/{tenantId}/queens)
+	ListQueens(ctx context.Context, request ListQueensRequestObject) (ListQueensResponseObject, error)
+	// CreateQueen Create a queen
+	// (POST /api/v1/tenants/{tenantId}/queens)
+	CreateQueen(ctx context.Context, request CreateQueenRequestObject) (CreateQueenResponseObject, error)
+	// DeleteQueen Delete a queen
+	// (DELETE /api/v1/tenants/{tenantId}/queens/{queenId})
+	DeleteQueen(ctx context.Context, request DeleteQueenRequestObject) (DeleteQueenResponseObject, error)
+	// GetQueen Get a queen
+	// (GET /api/v1/tenants/{tenantId}/queens/{queenId})
+	GetQueen(ctx context.Context, request GetQueenRequestObject) (GetQueenResponseObject, error)
+	// UpdateQueen Replace a queen
+	// (PUT /api/v1/tenants/{tenantId}/queens/{queenId})
+	UpdateQueen(ctx context.Context, request UpdateQueenRequestObject) (UpdateQueenResponseObject, error)
+	// ListTags List tags
+	// (GET /api/v1/tenants/{tenantId}/tags)
+	ListTags(ctx context.Context, request ListTagsRequestObject) (ListTagsResponseObject, error)
+	// CreateTag Create a tag
+	// (POST /api/v1/tenants/{tenantId}/tags)
+	CreateTag(ctx context.Context, request CreateTagRequestObject) (CreateTagResponseObject, error)
+	// DeleteTag Delete a tag
+	// (DELETE /api/v1/tenants/{tenantId}/tags/{tagId})
+	DeleteTag(ctx context.Context, request DeleteTagRequestObject) (DeleteTagResponseObject, error)
+	// GetTag Get a tag
+	// (GET /api/v1/tenants/{tenantId}/tags/{tagId})
+	GetTag(ctx context.Context, request GetTagRequestObject) (GetTagResponseObject, error)
+	// UpdateTag Replace a tag
+	// (PUT /api/v1/tenants/{tenantId}/tags/{tagId})
+	UpdateTag(ctx context.Context, request UpdateTagRequestObject) (UpdateTagResponseObject, error)
+	// ListTasks List tasks
+	// (GET /api/v1/tenants/{tenantId}/tasks)
+	ListTasks(ctx context.Context, request ListTasksRequestObject) (ListTasksResponseObject, error)
+	// CreateTask Create a task
+	// (POST /api/v1/tenants/{tenantId}/tasks)
+	CreateTask(ctx context.Context, request CreateTaskRequestObject) (CreateTaskResponseObject, error)
+	// DeleteTask Delete a task
+	// (DELETE /api/v1/tenants/{tenantId}/tasks/{taskId})
+	DeleteTask(ctx context.Context, request DeleteTaskRequestObject) (DeleteTaskResponseObject, error)
+	// GetTask Get a task
+	// (GET /api/v1/tenants/{tenantId}/tasks/{taskId})
+	GetTask(ctx context.Context, request GetTaskRequestObject) (GetTaskResponseObject, error)
+	// UpdateTask Replace a task
+	// (PUT /api/v1/tenants/{tenantId}/tasks/{taskId})
+	UpdateTask(ctx context.Context, request UpdateTaskRequestObject) (UpdateTaskResponseObject, error)
 	// ListTreatmentProducts List treatment products
 	// (GET /api/v1/tenants/{tenantId}/treatment-products)
 	ListTreatmentProducts(ctx context.Context, request ListTreatmentProductsRequestObject) (ListTreatmentProductsResponseObject, error)
@@ -10413,6 +15030,306 @@ func (sh *strictHandler) ListChanges(w http.ResponseWriter, r *http.Request, ten
 	}
 }
 
+// ListFeedings operation middleware
+func (sh *strictHandler) ListFeedings(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListFeedingsParams) {
+	var request ListFeedingsRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListFeedings(ctx, request.(ListFeedingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListFeedings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListFeedingsResponseObject); ok {
+		if err := validResponse.VisitListFeedingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateFeeding operation middleware
+func (sh *strictHandler) CreateFeeding(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateFeedingRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateFeedingJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateFeeding(ctx, request.(CreateFeedingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateFeeding")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateFeedingResponseObject); ok {
+		if err := validResponse.VisitCreateFeedingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteFeeding operation middleware
+func (sh *strictHandler) DeleteFeeding(w http.ResponseWriter, r *http.Request, tenantId TenantId, feedingId FeedingId, params DeleteFeedingParams) {
+	var request DeleteFeedingRequestObject
+
+	request.TenantId = tenantId
+	request.FeedingId = feedingId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteFeeding(ctx, request.(DeleteFeedingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteFeeding")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteFeedingResponseObject); ok {
+		if err := validResponse.VisitDeleteFeedingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetFeeding operation middleware
+func (sh *strictHandler) GetFeeding(w http.ResponseWriter, r *http.Request, tenantId TenantId, feedingId FeedingId) {
+	var request GetFeedingRequestObject
+
+	request.TenantId = tenantId
+	request.FeedingId = feedingId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetFeeding(ctx, request.(GetFeedingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFeeding")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetFeedingResponseObject); ok {
+		if err := validResponse.VisitGetFeedingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateFeeding operation middleware
+func (sh *strictHandler) UpdateFeeding(w http.ResponseWriter, r *http.Request, tenantId TenantId, feedingId FeedingId, params UpdateFeedingParams) {
+	var request UpdateFeedingRequestObject
+
+	request.TenantId = tenantId
+	request.FeedingId = feedingId
+	request.Params = params
+
+	var body UpdateFeedingJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateFeeding(ctx, request.(UpdateFeedingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateFeeding")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateFeedingResponseObject); ok {
+		if err := validResponse.VisitUpdateFeedingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListHarvests operation middleware
+func (sh *strictHandler) ListHarvests(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListHarvestsParams) {
+	var request ListHarvestsRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListHarvests(ctx, request.(ListHarvestsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListHarvests")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListHarvestsResponseObject); ok {
+		if err := validResponse.VisitListHarvestsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateHarvest operation middleware
+func (sh *strictHandler) CreateHarvest(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateHarvestRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateHarvestJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateHarvest(ctx, request.(CreateHarvestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateHarvest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateHarvestResponseObject); ok {
+		if err := validResponse.VisitCreateHarvestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteHarvest operation middleware
+func (sh *strictHandler) DeleteHarvest(w http.ResponseWriter, r *http.Request, tenantId TenantId, harvestId HarvestId, params DeleteHarvestParams) {
+	var request DeleteHarvestRequestObject
+
+	request.TenantId = tenantId
+	request.HarvestId = harvestId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteHarvest(ctx, request.(DeleteHarvestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteHarvest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteHarvestResponseObject); ok {
+		if err := validResponse.VisitDeleteHarvestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetHarvest operation middleware
+func (sh *strictHandler) GetHarvest(w http.ResponseWriter, r *http.Request, tenantId TenantId, harvestId HarvestId) {
+	var request GetHarvestRequestObject
+
+	request.TenantId = tenantId
+	request.HarvestId = harvestId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetHarvest(ctx, request.(GetHarvestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetHarvest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetHarvestResponseObject); ok {
+		if err := validResponse.VisitGetHarvestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateHarvest operation middleware
+func (sh *strictHandler) UpdateHarvest(w http.ResponseWriter, r *http.Request, tenantId TenantId, harvestId HarvestId, params UpdateHarvestParams) {
+	var request UpdateHarvestRequestObject
+
+	request.TenantId = tenantId
+	request.HarvestId = harvestId
+	request.Params = params
+
+	var body UpdateHarvestJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateHarvest(ctx, request.(UpdateHarvestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateHarvest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateHarvestResponseObject); ok {
+		if err := validResponse.VisitUpdateHarvestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListHives operation middleware
 func (sh *strictHandler) ListHives(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListHivesParams) {
 	var request ListHivesRequestObject
@@ -10879,6 +15796,456 @@ func (sh *strictHandler) UpdateMember(w http.ResponseWriter, r *http.Request, te
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UpdateMemberResponseObject); ok {
 		if err := validResponse.VisitUpdateMemberResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListQueens operation middleware
+func (sh *strictHandler) ListQueens(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListQueensParams) {
+	var request ListQueensRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListQueens(ctx, request.(ListQueensRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListQueens")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListQueensResponseObject); ok {
+		if err := validResponse.VisitListQueensResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateQueen operation middleware
+func (sh *strictHandler) CreateQueen(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateQueenRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateQueenJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateQueen(ctx, request.(CreateQueenRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateQueen")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateQueenResponseObject); ok {
+		if err := validResponse.VisitCreateQueenResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteQueen operation middleware
+func (sh *strictHandler) DeleteQueen(w http.ResponseWriter, r *http.Request, tenantId TenantId, queenId QueenId, params DeleteQueenParams) {
+	var request DeleteQueenRequestObject
+
+	request.TenantId = tenantId
+	request.QueenId = queenId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteQueen(ctx, request.(DeleteQueenRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteQueen")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteQueenResponseObject); ok {
+		if err := validResponse.VisitDeleteQueenResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetQueen operation middleware
+func (sh *strictHandler) GetQueen(w http.ResponseWriter, r *http.Request, tenantId TenantId, queenId QueenId) {
+	var request GetQueenRequestObject
+
+	request.TenantId = tenantId
+	request.QueenId = queenId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetQueen(ctx, request.(GetQueenRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetQueen")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetQueenResponseObject); ok {
+		if err := validResponse.VisitGetQueenResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateQueen operation middleware
+func (sh *strictHandler) UpdateQueen(w http.ResponseWriter, r *http.Request, tenantId TenantId, queenId QueenId, params UpdateQueenParams) {
+	var request UpdateQueenRequestObject
+
+	request.TenantId = tenantId
+	request.QueenId = queenId
+	request.Params = params
+
+	var body UpdateQueenJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateQueen(ctx, request.(UpdateQueenRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateQueen")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateQueenResponseObject); ok {
+		if err := validResponse.VisitUpdateQueenResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListTags operation middleware
+func (sh *strictHandler) ListTags(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListTagsParams) {
+	var request ListTagsRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListTags(ctx, request.(ListTagsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTags")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListTagsResponseObject); ok {
+		if err := validResponse.VisitListTagsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateTag operation middleware
+func (sh *strictHandler) CreateTag(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateTagRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateTagJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateTag(ctx, request.(CreateTagRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTag")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateTagResponseObject); ok {
+		if err := validResponse.VisitCreateTagResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteTag operation middleware
+func (sh *strictHandler) DeleteTag(w http.ResponseWriter, r *http.Request, tenantId TenantId, tagId TagId, params DeleteTagParams) {
+	var request DeleteTagRequestObject
+
+	request.TenantId = tenantId
+	request.TagId = tagId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteTag(ctx, request.(DeleteTagRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTag")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteTagResponseObject); ok {
+		if err := validResponse.VisitDeleteTagResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetTag operation middleware
+func (sh *strictHandler) GetTag(w http.ResponseWriter, r *http.Request, tenantId TenantId, tagId TagId) {
+	var request GetTagRequestObject
+
+	request.TenantId = tenantId
+	request.TagId = tagId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetTag(ctx, request.(GetTagRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTag")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTagResponseObject); ok {
+		if err := validResponse.VisitGetTagResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateTag operation middleware
+func (sh *strictHandler) UpdateTag(w http.ResponseWriter, r *http.Request, tenantId TenantId, tagId TagId, params UpdateTagParams) {
+	var request UpdateTagRequestObject
+
+	request.TenantId = tenantId
+	request.TagId = tagId
+	request.Params = params
+
+	var body UpdateTagJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateTag(ctx, request.(UpdateTagRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTag")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateTagResponseObject); ok {
+		if err := validResponse.VisitUpdateTagResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListTasks operation middleware
+func (sh *strictHandler) ListTasks(w http.ResponseWriter, r *http.Request, tenantId TenantId, params ListTasksParams) {
+	var request ListTasksRequestObject
+
+	request.TenantId = tenantId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListTasks(ctx, request.(ListTasksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTasks")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListTasksResponseObject); ok {
+		if err := validResponse.VisitListTasksResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateTask operation middleware
+func (sh *strictHandler) CreateTask(w http.ResponseWriter, r *http.Request, tenantId TenantId) {
+	var request CreateTaskRequestObject
+
+	request.TenantId = tenantId
+
+	var body CreateTaskJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateTask(ctx, request.(CreateTaskRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTask")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateTaskResponseObject); ok {
+		if err := validResponse.VisitCreateTaskResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteTask operation middleware
+func (sh *strictHandler) DeleteTask(w http.ResponseWriter, r *http.Request, tenantId TenantId, taskId TaskId, params DeleteTaskParams) {
+	var request DeleteTaskRequestObject
+
+	request.TenantId = tenantId
+	request.TaskId = taskId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteTask(ctx, request.(DeleteTaskRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTask")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteTaskResponseObject); ok {
+		if err := validResponse.VisitDeleteTaskResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetTask operation middleware
+func (sh *strictHandler) GetTask(w http.ResponseWriter, r *http.Request, tenantId TenantId, taskId TaskId) {
+	var request GetTaskRequestObject
+
+	request.TenantId = tenantId
+	request.TaskId = taskId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetTask(ctx, request.(GetTaskRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTask")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTaskResponseObject); ok {
+		if err := validResponse.VisitGetTaskResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateTask operation middleware
+func (sh *strictHandler) UpdateTask(w http.ResponseWriter, r *http.Request, tenantId TenantId, taskId TaskId, params UpdateTaskParams) {
+	var request UpdateTaskRequestObject
+
+	request.TenantId = tenantId
+	request.TaskId = taskId
+	request.Params = params
+
+	var body UpdateTaskJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateTask(ctx, request.(UpdateTaskRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTask")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateTaskResponseObject); ok {
+		if err := validResponse.VisitUpdateTaskResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -11492,183 +16859,200 @@ func (sh *strictHandler) GetReadiness(w http.ResponseWriter, r *http.Request) {
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"gKIx3rjyBIl2eeNxKWRodxp/stiU8urj1f8bAA==",
+	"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",
+	"/wYA",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

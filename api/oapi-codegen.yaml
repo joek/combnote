@@ -61,4 +61,29 @@ output-options:
     - updateTreatment
     - deleteTreatment
     - getTreatmentEvaluation
+    - listTags
+    - createTag
+    - getTag
+    - updateTag
+    - deleteTag
+    - listQueens
+    - createQueen
+    - getQueen
+    - updateQueen
+    - deleteQueen
+    - listFeedings
+    - createFeeding
+    - getFeeding
+    - updateFeeding
+    - deleteFeeding
+    - listHarvests
+    - createHarvest
+    - getHarvest
+    - updateHarvest
+    - deleteHarvest
+    - listTasks
+    - createTask
+    - getTask
+    - updateTask
+    - deleteTask
     - listChanges

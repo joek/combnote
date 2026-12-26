@@ -116,6 +116,41 @@ func loadChanged(ctx context.Context, q db.Querier, tenantID string, ids map[api
 	for i, row := range treatments {
 		treatmentRows[i] = db.GetTreatmentRow(row)
 	}
+	tags, err := q.ListTagsByID(ctx, db.ListTagsByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypeTag]})
+	if err != nil {
+		return err
+	}
+	for _, row := range tags {
+		changes.Tags = append(changes.Tags, toTag(row.Record, row.Tag))
+	}
+	queens, err := q.ListQueensByID(ctx, db.ListQueensByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypeQueen]})
+	if err != nil {
+		return err
+	}
+	for _, row := range queens {
+		changes.Queens = append(changes.Queens, toQueen(row.Record, row.Queen))
+	}
+	feedings, err := q.ListFeedingsByID(ctx, db.ListFeedingsByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypeFeeding]})
+	if err != nil {
+		return err
+	}
+	for _, row := range feedings {
+		changes.Feedings = append(changes.Feedings, toFeeding(row.Record, row.Feeding))
+	}
+	harvests, err := q.ListHarvestsByID(ctx, db.ListHarvestsByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypeHarvest]})
+	if err != nil {
+		return err
+	}
+	for _, row := range harvests {
+		changes.Harvests = append(changes.Harvests, toHarvest(row.Record, row.Harvest))
+	}
+	tasks, err := q.ListTasksByID(ctx, db.ListTasksByIDParams{TenantID: tenantID, Ids: ids[api.RecordTypeTask]})
+	if err != nil {
+		return err
+	}
+	for _, row := range tasks {
+		changes.Tasks = append(changes.Tasks, toTask(row.Record, row.Task))
+	}
 	changes.Treatments, err = toTreatments(ctx, q, treatmentRows)
 	return err
 }

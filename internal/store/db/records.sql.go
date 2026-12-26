@@ -114,6 +114,52 @@ func (q *Queries) ListChangedRecords(ctx context.Context, arg ListChangedRecords
 	return items, nil
 }
 
+const listRecordsOfHive = `-- name: ListRecordsOfHive :many
+SELECT records.id, records.tenant_id, records.type, records.version, records.change_seq, records.deleted, records.created_at, records.created_by, records.updated_at, records.updated_by FROM records WHERE records.id IN (
+    SELECT inspections.id FROM inspections WHERE inspections.hive_id = ?1
+    UNION ALL SELECT varroa_counts.id FROM varroa_counts WHERE varroa_counts.hive_id = ?1
+    UNION ALL SELECT queens.id FROM queens WHERE queens.hive_id = ?1
+    UNION ALL SELECT feedings.id FROM feedings WHERE feedings.hive_id = ?1
+    UNION ALL SELECT harvests.id FROM harvests WHERE harvests.hive_id = ?1
+    UNION ALL SELECT tasks.id FROM tasks WHERE tasks.hive_id = ?1
+) ORDER BY records.id
+`
+
+// Everything that is deleted together with a hive.
+func (q *Queries) ListRecordsOfHive(ctx context.Context, hiveID string) ([]Record, error) {
+	rows, err := q.db.QueryContext(ctx, listRecordsOfHive, hiveID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Record{}
+	for rows.Next() {
+		var i Record
+		if err := rows.Scan(
+			&i.ID,
+			&i.TenantID,
+			&i.Type,
+			&i.Version,
+			&i.ChangeSeq,
+			&i.Deleted,
+			&i.CreatedAt,
+			&i.CreatedBy,
+			&i.UpdatedAt,
+			&i.UpdatedBy,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const nextChange = `-- name: NextChange :one
 UPDATE tenants SET change_seq = change_seq + 1 WHERE id = ? RETURNING change_seq
 `

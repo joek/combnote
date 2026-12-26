@@ -40,6 +40,3 @@ SELECT sqlc.embed(records), sqlc.embed(varroa_counts)
 FROM varroa_counts JOIN records ON records.id = varroa_counts.id
 WHERE varroa_counts.hive_id = ?
 ORDER BY varroa_counts.counted_at, varroa_counts.id;
-
--- name: ListVarroaCountRecordsOfHive :many
-SELECT records.* FROM records JOIN varroa_counts ON varroa_counts.id = records.id WHERE varroa_counts.hive_id = ? ORDER BY records.id;

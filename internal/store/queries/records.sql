@@ -23,3 +23,14 @@ ORDER BY change_seq LIMIT sqlc.arg(max_rows);
 
 -- name: RenumberRecord :exec
 UPDATE records SET change_seq = sqlc.arg(change_seq) WHERE id = sqlc.arg(id);
+
+-- name: ListRecordsOfHive :many
+-- Everything that is deleted together with a hive.
+SELECT records.* FROM records WHERE records.id IN (
+    SELECT inspections.id FROM inspections WHERE inspections.hive_id = sqlc.arg(hive_id)
+    UNION ALL SELECT varroa_counts.id FROM varroa_counts WHERE varroa_counts.hive_id = sqlc.arg(hive_id)
+    UNION ALL SELECT queens.id FROM queens WHERE queens.hive_id = sqlc.arg(hive_id)
+    UNION ALL SELECT feedings.id FROM feedings WHERE feedings.hive_id = sqlc.arg(hive_id)
+    UNION ALL SELECT harvests.id FROM harvests WHERE harvests.hive_id = sqlc.arg(hive_id)
+    UNION ALL SELECT tasks.id FROM tasks WHERE tasks.hive_id = sqlc.arg(hive_id)
+) ORDER BY records.id;

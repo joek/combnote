@@ -112,10 +112,14 @@ func changeRecord[T any](ctx context.Context, s *Server, tenantID string, kind a
 	return result, err
 }
 
-// deleteAll deletes records that belong to another record that is being deleted.
-func (s *Server) deleteAll(ctx context.Context, q db.Querier, records []db.Record, remove func(ctx context.Context, id string) error) error {
+// deleteAll deletes records that belong to a hive or apiary that is being deleted.
+func (s *Server) deleteAll(ctx context.Context, q db.Querier, records []db.Record) error {
+	remove := map[api.RecordType]func(context.Context, string) error{
+		api.RecordTypeInspection: q.DeleteInspection, api.RecordTypeVarroaCount: q.DeleteVarroaCount, api.RecordTypeQueen: q.DeleteQueen,
+		api.RecordTypeFeeding: q.DeleteFeeding, api.RecordTypeHarvest: q.DeleteHarvest, api.RecordTypeTask: q.DeleteTask,
+	}
 	for _, record := range records {
-		if err := remove(ctx, record.ID); err != nil {
+		if err := remove[api.RecordType(record.Type)](ctx, record.ID); err != nil {
 			return err
 		}
 		if err := s.touch(ctx, q, record, true); err != nil {
