@@ -53,4 +53,10 @@ export function parseNumber(text: string): number | undefined {
   return trimmed === '' ? undefined : Number(trimmed)
 }
 
+/** Reads a whole number. Returns undefined for anything else, also outside of the limits. */
+export function parseWhole(text: string, min: number, max: number): number | undefined {
+  const n = /^\d+$/.test(text.trim()) ? Number(text) : NaN
+  return n >= min && n <= max ? n : undefined
+}
+
 export const optional = (text: string) => text.trim() || undefined

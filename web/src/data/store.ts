@@ -3,6 +3,7 @@ import { calculate } from './hive'
 import type { Input, RecordType, Stored } from './types'
 import { sameContent, toInput } from './types'
 import { newId } from './uuid'
+import { resultOf, timesOf } from './varroa'
 
 /** What an edit is based on. A form keeps this from when it was opened, so that a
  * change arriving from another device meanwhile is not overwritten silently. */
@@ -24,6 +25,9 @@ export const keyOf = (c: { tenantId: string; type: RecordType; id: string }): Ke
 export async function list<T extends RecordType>(db: Database, tenantId: string, type: T): Promise<View<T>[]> {
   return db.transaction('r', db.records, db.changes, async () => {
     const views = await overlay(db, tenantId, type)
+    // What the server calculates is also needed for unsent changes.
+    if (type === 'varroa_count') return views.map((v) => ({ ...v, result: resultOf(v as unknown as Input<'varroa_count'>) }))
+    if (type === 'treatment') return views.map((v) => ({ ...v, ...timesOf(v as unknown as Input<'treatment'>) }))
     if (type !== 'hive') return views
     // The layers and frames follow from the inspections, which can have unsent changes too.
     const inspections = Map.groupBy(await overlay(db, tenantId, 'inspection'), (i) => i.hiveId)

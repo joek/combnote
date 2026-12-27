@@ -25,18 +25,25 @@ export async function addPhoto(db: Database, tenantId: string, owner: Owner, { i
   })
 }
 
-/** Keeps a photo for an inspection that is still being entered. */
+/** New records that are kept on the device while they are being entered. */
+export type DraftType = 'inspection' | 'varroa_count'
+
+/** The value of `hiveId` in the draft tables. A hive has one draft of each type. */
+export const draftId = (type: DraftType, hiveId: string) => (type === 'inspection' ? hiveId : `${type}:${hiveId}`)
+
+/** Keeps a photo for a record that is still being entered. */
 export async function addDraftPhoto(db: Database, tenantId: string, hiveId: string, picture: Picture): Promise<void> {
   await db.draftPhotos.put({ tenantId, hiveId, id: newId(), ...picture })
 }
 
-/** Stores a new inspection with its photos, and removes the draft. */
-export async function finishDraft(db: Database, tenantId: string, input: Input<'inspection'>): Promise<string> {
+/** Stores a new record with its photos, and removes the draft. */
+export async function finishDraft<T extends DraftType>(db: Database, tenantId: string, type: T, input: Input<T>): Promise<string> {
   return db.transaction('rw', db.changes, db.uploads, db.thumbnails, db.drafts, db.draftPhotos, async () => {
-    const id = await create(db, tenantId, 'inspection', input)
-    const photos = await db.draftPhotos.where({ tenantId, hiveId: input.hiveId }).sortBy('id')
-    for (const photo of photos) await addPhoto(db, tenantId, { ownerType: 'inspection', ownerId: id }, photo)
-    await dropDraft(db, tenantId, input.hiveId)
+    const id = await create(db, tenantId, type, input)
+    const draft = draftId(type, input.hiveId)
+    const photos = await db.draftPhotos.where({ tenantId, hiveId: draft }).sortBy('id')
+    for (const photo of photos) await addPhoto(db, tenantId, { ownerType: type, ownerId: id }, photo)
+    await dropDraft(db, tenantId, draft)
     return id
   })
 }

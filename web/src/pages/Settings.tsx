@@ -1,7 +1,7 @@
 import type { ChangeEvent, FormEvent } from 'react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import type { Me } from '../data/session'
 import { changeProfile, useSession } from '../data/session'
 import { languages, setLanguage, type Language } from '../i18n'
@@ -19,6 +19,7 @@ export function Settings() {
   const { me } = useSession()
   const [theme, setTheme] = useTheme()
   if (!me) return null
+  const tenant = currentTenant(me)?.tenant
   return (
     <Page title={t('nav.settings')}>
       <section>
@@ -50,6 +51,12 @@ export function Settings() {
           <p className="field-help">{t('settings.install')}</p>
         </div>
       </section>
+      {tenant && (
+        <section>
+          <h2>{tenant.name}</h2>
+          <Link to={`/t/${tenant.id}/products`}>{t('product.list')}</Link>
+        </section>
+      )}
       <section>
         <a href="/api/docs/">{t('settings.api')}</a>
       </section>

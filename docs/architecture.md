@@ -50,7 +50,7 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 - Files never change after upload; replacing a photo creates a new one. The server writes to a temporary file, renames it, and only then marks the photo as uploaded.
 - Upload has two steps: create the metadata, then `PUT` the image. Both can be repeated safely. The app sends records first and photos afterwards, so a slow photo does not hold up inspection data.
 - The app scales photos down to 2,560 pixels on the longer side before storing them locally, and creates its own thumbnail. Images are sent while the app is open, after the records of all tenants; new entries go before the next image.
-- Photos of an unfinished inspection are part of its draft. They become records when the inspection is saved.
+- Photos of an unfinished inspection or varroa count are part of its draft. They become records when it is saved.
 - The server accepts JPEG, PNG and WebP up to 20 MiB and 50 megapixels, checks the actual file type and creates a thumbnail.
 - The server keeps only those parts of an image file that are needed to show the picture. This removes the location, other embedded data, and anything appended to the file. The picture is not compressed again. JPEG images keep their orientation.
 - Images are processed one at a time, because decoding a large one takes a lot of memory.
@@ -110,7 +110,7 @@ If the browser proves too limiting, or iOS is needed, the same React code can be
 - Local changes go into an outbox and are sent through the normal API. IDs are created on the client, so a repeated request has no additional effect. The outbox holds at most one change per record; editing a record again replaces it. The app shows records with these changes applied, so discarding a change restores the state of the server.
 - Every user has their own local database on a device. Logging out deletes it; an expired session does not.
 - A synchronisation loads changes first and then sends the outbox. This way, the app notices if the server was restored from a backup.
-- An unfinished new inspection is kept as a draft on the device, because phones close apps in the background. It is not synchronised.
+- An unfinished new inspection or varroa count is kept as a draft on the device, because phones close apps in the background. It is not synchronised.
 - If a response is lost, the server may have stored a change without the app knowing. The app remembers what it sent, so its own earlier attempt does not count as a conflict.
 - A change that the server refuses waits for the user's decision and does not hold up other changes, except those that depend on it.
 - `GET /api/v1/tenants/{tenantId}/changes?cursor=...` returns changes since the last sync. The cursor is a per-tenant sequence number, not a timestamp.
@@ -213,7 +213,9 @@ Counts are not linked to treatments by hand. Their phase follows from the dates:
 - One count can be "after" for one treatment and "before" for the next.
 - Before and after only include counts up to the neighbouring treatment of the same hive. "Before" reaches back to the time until which earlier treatments worked, and "after" ends when the next treatment starts.
 - The phase is calculated, never stored, so correcting a date corrects the evaluation. The test cases for this rule are in `api/testcases/treatment-phases.json`, so that the app can use the same ones as the server.
-- Treating several hives at once creates one treatment per hive.
+- Treating several hives at once creates one treatment per hive. The app offers the next dose or the removal for all hives that have been treated together so far.
+- To show the effect, the app compares the last count before a treatment with the first one after it, if both have the same unit.
+- For a new treatment, the app suggests the values of the last one with the same product, including batch, supplier and receipt. It points out that these have to be checked.
 
 ### Treatment register
 

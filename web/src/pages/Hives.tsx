@@ -14,6 +14,8 @@ import { Loading, NotFound, Page, Pending } from '../ui/Page'
 import { HiveList } from './HiveList'
 import { InspectionList } from './Inspections'
 import { PhotoSection } from './Photos'
+import { TreatmentList } from './Treatments'
+import { CountList } from './VarroaCounts'
 
 export function Hives() {
   const { t } = useTranslation()
@@ -178,6 +180,8 @@ export function Hive() {
       </div>
       {hive.notes && <p className="notes">{hive.notes}</p>}
       <InspectionList hive={hive} />
+      <CountList hive={hive} />
+      <TreatmentList hive={hive} />
       <PhotoSection ownerType="hive" ownerId={hive.id} />
       <section>
         <div className="section-head">

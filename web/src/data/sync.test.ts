@@ -344,7 +344,7 @@ test('photos of an unfinished inspection are sent after it', async () => {
   await addDraftPhoto(db, tenant, hiveId, picture())
   await syncAll()
   expect(server.log).toEqual(['POST apiary', 'POST hive'])
-  const id = await finishDraft(db, tenant, { hiveId, inspectedAt: '2026-05-01T10:00:00Z' })
+  const id = await finishDraft(db, tenant, 'inspection', { hiveId, inspectedAt: '2026-05-01T10:00:00Z' })
   expect(await db.drafts.count() + (await db.draftPhotos.count())).toBe(0)
   expect((await unsent(db)).count).toBe(2) // the image is not counted separately
   await syncAll()

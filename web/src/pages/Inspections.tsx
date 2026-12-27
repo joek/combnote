@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import type { TFunction } from 'i18next'
 import type { FormEvent } from 'react'
 import { useRef, useState } from 'react'
@@ -7,16 +6,16 @@ import { Link, useNavigate, useParams } from 'react-router'
 import type { Schemas } from '../api/client'
 import { questionAbout, sectionsWith } from '../data/frames'
 import type { DraftPhoto } from '../data/db'
-import { addDraftPhoto, dropDraft, finishDraft } from '../data/photos'
 import { sync } from '../data/session'
 import { remove, update, type View } from '../data/store'
 import type { Input } from '../data/types'
 import { useRecords, useTenant } from '../ui/context'
-import { Choice, FormButtons, NotesField, RatingField, Stepper, TextField } from '../ui/forms'
+import { Choice, focusFirstInvalid, FormButtons, NotesField, RatingField, Stepper, TextField } from '../ui/forms'
 import { formatDate, formatNumber, formatTime, fromTimeField, optional, parseNumber, signed, toNumberField, toTimeField } from '../ui/format'
 import { PlusIcon } from '../ui/icons'
 import { Loading, NotFound, Page, Pending } from '../ui/Page'
-import { DraftPhotos, PhotoSection, usePhotoAdder } from './Photos'
+import { DraftNotice, useDraft, useDraftKeeper } from './drafts'
+import { DraftPhotos, PhotoSection } from './Photos'
 
 type Hive = View<'hive'>
 type InspectionView = View<'inspection'>
@@ -271,16 +270,14 @@ function toInspection(form: Form, hiveId: string, previous?: Input<'inspection'>
 }
 
 export function InspectionNew() {
-  const { db, id: tenantId } = useTenant()
   const data = useInspections()
   const hiveId = data?.hive?.id
-  const draft = useLiveQuery(async () => (hiveId ? ((await db.drafts.get([tenantId, hiveId])) ?? null) : undefined), [db, tenantId, hiveId])
-  const photos = useLiveQuery(async () => (hiveId ? db.draftPhotos.where({ tenantId, hiveId }).sortBy('id') : undefined), [db, tenantId, hiveId])
+  const draft = useDraft<Form>('inspection', hiveId)
   if (!data) return <Loading />
   if (!data.hive) return <NotFound />
-  if (draft === undefined || !photos) return <Loading />
+  if (!draft) return <Loading />
   const others = data.all.filter((i) => i.hiveId === hiveId)
-  return <InspectionForm key={hiveId} hive={data.hive} others={others} fresh={{ ...toForm(), ...sameWeather(data.hives, data.all, data.hive) }} draft={draft?.form as Form | undefined} photos={photos} />
+  return <InspectionForm key={hiveId} hive={data.hive} others={others} fresh={{ ...toForm(), ...sameWeather(data.hives, data.all, data.hive) }} draft={draft.form} photos={draft.photos} />
 }
 
 /** Several hives are usually inspected one after the other, in the same weather. */
@@ -320,18 +317,13 @@ function InspectionForm({ hive, others, inspection: current, fresh, draft, photo
   const [submitted, setSubmitted] = useState(false)
   const back = `/t/${tenantId}/hives/${hive.id}${inspection ? `/inspections/${inspection.id}` : ''}`
 
+  const keeper = useDraftKeeper('inspection', hive.id, form)
   const change = (part: Partial<Form>) => {
     const next = { ...form, ...part }
     setForm(next)
-    if (!inspection) void db.drafts.put({ tenantId, hiveId: hive.id, form: next })
+    if (!inspection) keeper.save(next)
   }
-  const adder = usePhotoAdder((picture) => addDraftPhoto(db, tenantId, hive.id, picture))
   const saving = useRef(false)
-  const abandon = async () => {
-    if (inspection) return
-    await adder.settled()
-    await dropDraft(db, tenantId, hive.id)
-  }
 
   const input = toInspection(form, hive.id, inspection)
   const before = sectionsWith(hive, others)
@@ -357,9 +349,7 @@ function InspectionForm({ hive, others, inspection: current, fresh, draft, photo
     event.preventDefault()
     setSubmitted(true)
     if (weightInvalid || temperatureInvalid || checks.brood?.blocked || checks.honey?.blocked) {
-      // Show the first problem, which can be far up in the form.
-      const element = event.currentTarget
-      requestAnimationFrame(() => element.querySelector<HTMLElement>('[aria-invalid]')?.focus())
+      focusFirstInvalid(event.currentTarget)
       return
     }
     const sectionOf = (name: 'brood' | 'honey') => {
@@ -371,9 +361,8 @@ function InspectionForm({ hive, others, inspection: current, fresh, draft, photo
     if (saving.current) return // pressed twice while a picture was being prepared
     saving.current = true
     try {
-      await adder.settled()
       if (inspection) await update(db, tenantId, 'inspection', inspection.id, complete, inspection.basis)
-      else await finishDraft(db, tenantId, complete)
+      else await keeper.finish(complete)
     } finally {
       saving.current = false
     }
@@ -392,20 +381,13 @@ function InspectionForm({ hive, others, inspection: current, fresh, draft, photo
     <Page title={`${hive.name}: ${t(inspection ? 'inspection.edit' : 'inspection.new')}`} back={back}>
       <form onSubmit={(e) => void onSubmit(e)}>
         {restored && (
-          <div className="question" role="status">
-            <p>{t('inspection.draft')}</p>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => {
-                void abandon()
-                setForm(fresh)
-                setRestored(false)
-              }}
-            >
-              {t('inspection.draftDiscard')}
-            </button>
-          </div>
+          <DraftNotice
+            onDiscard={() => {
+              void keeper.abandon()
+              setForm(fresh)
+              setRestored(false)
+            }}
+          />
         )}
         <TextField label={t('inspection.at')} type="datetime-local" required value={form.inspectedAt} onChange={(inspectedAt) => change({ inspectedAt })} />
         <Choice
@@ -483,19 +465,8 @@ function InspectionForm({ hive, others, inspection: current, fresh, draft, photo
           </div>
           <NotesField value={form.notes} onChange={(notes) => change({ notes })} />
         </div>
-        {photos && (
-          <DraftPhotos
-            photos={photos}
-            adder={{
-              ...adder,
-              add: (files) => {
-                change({}) // a photo alone also makes a draft
-                adder.add(files)
-              },
-            }}
-          />
-        )}
-        <FormButtons back={back} onCancel={() => void abandon()} />
+        {photos && <DraftPhotos photos={photos} adder={keeper.photos} />}
+        <FormButtons back={back} onCancel={() => void (inspection ? undefined : keeper.abandon())} />
       </form>
     </Page>
   )

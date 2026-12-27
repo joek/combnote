@@ -70,7 +70,7 @@ function PhotoTile({ photo }: { photo: PhotoView }) {
 
 const nameOf = (t: TFunction, p: PhotoView) => p.caption ?? (p.takenAt ? t('photo.of', { date: formatDate(p.takenAt) }) : t('types.photo'))
 
-/** Photos of an inspection that is still being entered. */
+/** Photos of a record that is still being entered. */
 export function DraftPhotos({ photos, adder }: { photos: DraftPhoto[]; adder: PhotoAdder }) {
   const { t } = useTranslation()
   const { db } = useTenant()
@@ -180,16 +180,22 @@ function useOwner(photo: PhotoView | undefined): { name: string; path: string } 
   const apiaries = useRecords('apiary')
   const hives = useRecords('hive')
   const inspections = useRecords('inspection')
+  const counts = useRecords('varroa_count')
+  const treatments = useRecords('treatment')
   const { id: tenantId } = useTenant()
-  if (!photo || !apiaries || !hives || !inspections) return undefined
+  if (!photo || !apiaries || !hives || !inspections || !counts || !treatments) return undefined
   const base = `/t/${tenantId}`
   const apiary = apiaries.find((a) => a.id === photo.ownerId)
   if (apiary) return { name: apiary.name, path: `${base}/apiaries/${apiary.id}` }
+  const hiveName = (id: string) => hives.find((h) => h.id === id)?.name ?? ''
   const inspection = inspections.find((i) => i.id === photo.ownerId)
-  const hive = hives.find((h) => h.id === (inspection?.hiveId ?? photo.ownerId))
-  if (!hive) return { name: '', path: `${base}/hives` }
-  if (!inspection) return { name: hive.name, path: `${base}/hives/${hive.id}` }
-  return { name: `${hive.name}, ${formatDate(inspection.inspectedAt)}`, path: `${base}/hives/${hive.id}/inspections/${inspection.id}` }
+  if (inspection) return { name: `${hiveName(inspection.hiveId)}, ${formatDate(inspection.inspectedAt)}`, path: `${base}/hives/${inspection.hiveId}/inspections/${inspection.id}` }
+  const count = counts.find((c) => c.id === photo.ownerId)
+  if (count) return { name: `${hiveName(count.hiveId)}, ${formatDate(count.countedAt)}`, path: `${base}/varroa-counts/${count.id}` }
+  const treatment = treatments.find((x) => x.id === photo.ownerId)
+  if (treatment) return { name: `${hiveName(treatment.hiveId)}, ${formatDate(treatment.startedAt)}`, path: `${base}/treatments/${treatment.id}` }
+  const hive = hives.find((h) => h.id === photo.ownerId)
+  return hive ? { name: hive.name, path: `${base}/hives/${hive.id}` } : { name: '', path: `${base}/hives` }
 }
 
 export function Photo() {

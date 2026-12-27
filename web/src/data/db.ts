@@ -65,7 +65,7 @@ export interface Thumbnail {
   image: Blob
 }
 
-/** A photo for an inspection that is being entered. */
+/** A photo for a record that is being entered. */
 export interface DraftPhoto {
   tenantId: string
   hiveId: string
@@ -75,7 +75,7 @@ export interface DraftPhoto {
   takenAt: string
 }
 
-/** An inspection that is being entered. It survives if the phone closes the app meanwhile. */
+/** A record that is being entered, see `draftId`. It survives if the phone closes the app meanwhile. */
 export interface Draft {
   tenantId: string
   hiveId: string

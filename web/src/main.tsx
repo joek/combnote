@@ -10,9 +10,13 @@ import { HiveEdit, HiveMove } from './pages/HiveForms'
 import { Hive, Hives } from './pages/Hives'
 import { Inspection, InspectionEdit, InspectionNew } from './pages/Inspections'
 import { Photo } from './pages/Photos'
+import { Product, Products } from './pages/Products'
 import { Settings } from './pages/Settings'
 import { EditorPages, Home, Login, TenantPages } from './pages/Start'
 import { SyncPage } from './pages/Sync'
+import { TreatmentEdit, TreatmentNew, TreatmentStep } from './pages/TreatmentForms'
+import { Treatment } from './pages/Treatments'
+import { VarroaCount, VarroaCountEdit, VarroaCountNew } from './pages/VarroaCounts'
 import { Layout } from './ui/Layout'
 import { Loading, NotFound } from './ui/Page'
 import './styles.css'
@@ -33,6 +37,10 @@ const router = createBrowserRouter([
           { path: 'hives', element: <Hives /> },
           { path: 'hives/:hiveId', element: <Hive /> },
           { path: 'hives/:hiveId/inspections/:inspectionId', element: <Inspection /> },
+          { path: 'varroa-counts/:countId', element: <VarroaCount /> },
+          { path: 'treatments/:treatmentId', element: <Treatment /> },
+          { path: 'products', element: <Products /> },
+          { path: 'products/:productId', element: <Product /> },
           { path: 'photos/:photoId', element: <Photo /> },
           { path: 'apiaries', element: <Apiaries /> },
           { path: 'apiaries/:apiaryId', element: <Apiary /> },
@@ -44,6 +52,12 @@ const router = createBrowserRouter([
               { path: 'hives/:hiveId/move', element: <HiveMove /> },
               { path: 'hives/:hiveId/inspections/new', element: <InspectionNew /> },
               { path: 'hives/:hiveId/inspections/:inspectionId/edit', element: <InspectionEdit /> },
+              { path: 'hives/:hiveId/varroa-counts/new', element: <VarroaCountNew /> },
+              { path: 'varroa-counts/:countId/edit', element: <VarroaCountEdit /> },
+              { path: 'treatments/new', element: <TreatmentNew /> },
+              { path: 'treatments/:treatmentId/edit', element: <TreatmentEdit /> },
+              { path: 'treatments/:treatmentId/dose', element: <TreatmentStep step="dose" /> },
+              { path: 'treatments/:treatmentId/removal', element: <TreatmentStep step="removal" /> },
               { path: 'apiaries/new', element: <ApiaryEdit /> },
               { path: 'apiaries/:apiaryId/edit', element: <ApiaryEdit /> },
             ],

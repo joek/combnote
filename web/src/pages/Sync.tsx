@@ -7,13 +7,16 @@ import { byTime, defaultFramesPerLayer } from '../data/hive'
 import { discardUpload, retryUpload, unsent } from '../data/photos'
 import { logIn, sync, useSession } from '../data/session'
 import { discard, keyOf, list, retry } from '../data/store'
-import type { Input } from '../data/types'
+import type { Input, RecordType } from '../data/types'
 import { toInput } from '../data/types'
 import { formatDate, formatTime } from '../ui/format'
 import { Page } from '../ui/Page'
 import { problemText } from '../ui/problem'
 import { describeInspection } from './Inspections'
 import { describePhoto } from './Photos'
+import { describeProduct } from './Products'
+import { describeTreatment } from './Treatments'
+import { describeCount } from './VarroaCounts'
 
 export function SyncPage() {
   const { t } = useTranslation()
@@ -102,7 +105,16 @@ function ProblemCard({ db, change, row, name, tenant }: { db: Database; change: 
   const conflict = change.problem!.code === 'version_mismatch'
   const gone = ['not_found', 'id_deleted'].includes(change.problem!.code)
   const hiveId = (change.input as Partial<Input<'inspection'>> | undefined)?.hiveId
-  const path = type === 'hive' ? 'hives' : type === 'apiary' ? 'apiaries' : type === 'inspection' ? `hives/${hiveId}/inspections` : type === 'photo' ? 'photos' : undefined
+  const paths: Partial<Record<RecordType, string>> = {
+    hive: 'hives',
+    apiary: 'apiaries',
+    inspection: `hives/${hiveId}/inspections`,
+    varroa_count: 'varroa-counts',
+    treatment: 'treatments',
+    treatment_product: 'products',
+    photo: 'photos',
+  }
+  const path = paths[type]
 
   const onDiscard = async () => {
     if (!confirm(t('sync.confirmDiscard', { name }))) return
@@ -174,11 +186,11 @@ function UploadCard({ db, upload, name, tenant }: { db: Database; upload: Upload
 function Differences({ db, change, row }: { db: Database; change: Change; row: RecordRow }) {
   const { t } = useTranslation()
   const names = useLiveQuery(async () => {
-    const places = [...(await list(db, change.tenantId, 'apiary')), ...(await list(db, change.tenantId, 'hive'))]
+    const places = [...(await list(db, change.tenantId, 'apiary')), ...(await list(db, change.tenantId, 'hive')), ...(await list(db, change.tenantId, 'treatment_product'))]
     return new Map(places.map((p) => [p.id, p.name]))
   }, [db, change.tenantId])
   if (!names) return null
-  const describe = { hive: describeHive, apiary: describeApiary, inspection: describeInspection, photo: describePhoto }[change.type as string]
+  const describe = { hive: describeHive, apiary: describeApiary, inspection: describeInspection, photo: describePhoto, varroa_count: describeCount, treatment: describeTreatment, treatment_product: describeProduct }[change.type as string]
   if (!describe) return null
   const mine = describe(t, change.input as never, names)
   const theirs = describe(t, toInput(change.type, row.data) as never, names)
@@ -235,13 +247,14 @@ function describeHive(t: TFunction, h: Input<'hive'>, names: Names): Described {
   ]
 }
 
-/** Names a record. Inspections and photos are named after what they belong to. */
+/** Names a record. Inspections, photos and the like are named after what they belong to. */
 async function nameOf(db: Database, key: Key): Promise<string | undefined> {
   const [tenantId] = key
   const content = { ...(await db.records.get(key))?.data, ...(await db.changes.get(key))?.input } as Partial<
-    Input<'hive'> & Input<'task'> & Input<'inspection'> & Input<'photo'>
+    Pick<Input<'hive'>, 'name'> & Pick<Input<'task'>, 'title'> & Input<'photo'> & Pick<Input<'inspection'>, 'hiveId' | 'inspectedAt'> & Pick<Input<'varroa_count'>, 'countedAt'> & Pick<Input<'treatment'>, 'applications'>
   >
   if (content.ownerType && content.ownerId) return nameOf(db, [tenantId, content.ownerType, content.ownerId])
-  if (content.inspectedAt && content.hiveId) return [await nameOf(db, [tenantId, 'hive', content.hiveId]), formatDate(content.inspectedAt)].filter(Boolean).join(', ')
+  const date = content.inspectedAt ?? content.countedAt ?? content.applications?.[0]?.appliedAt
+  if (date && content.hiveId) return [await nameOf(db, [tenantId, 'hive', content.hiveId]), formatDate(date)].filter(Boolean).join(', ')
   return content.name ?? content.title
 }

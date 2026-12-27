@@ -148,6 +148,11 @@ export function Stepper({ label, value, onChange }: { label: string; value: numb
   )
 }
 
+/** Shows the first problem after a failed submit, which can be far up in the form. */
+export function focusFirstInvalid(form: HTMLFormElement) {
+  requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid]')?.focus())
+}
+
 export function FormButtons({ back, onCancel }: { back: string; onCancel?: () => void }) {
   const { t } = useTranslation()
   return (

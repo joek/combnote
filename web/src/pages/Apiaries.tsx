@@ -115,6 +115,13 @@ export function Apiary() {
           )}
         </div>
         {here.length === 0 ? <p className="muted">{t('apiary.noHives')}</p> : <HiveList hives={here} />}
+        {canEdit && here.length > 0 && (
+          <p className="below-list">
+            <Link className="button secondary" to={`/t/${tenantId}/treatments/new?apiary=${apiary.id}`}>
+              {t('treatment.several')}
+            </Link>
+          </p>
+        )}
       </section>
       <PhotoSection ownerType="apiary" ownerId={apiary.id} />
       {canEdit && (
