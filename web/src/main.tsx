@@ -6,6 +6,8 @@ import { start, useSession } from './data/session'
 import './i18n'
 import { Admin } from './pages/Admin'
 import { Apiaries, Apiary, ApiaryEdit } from './pages/Apiaries'
+import { Feeding, FeedingNew } from './pages/Feedings'
+import { Harvest, HarvestNew } from './pages/Harvests'
 import { HiveEdit, HiveMove } from './pages/HiveForms'
 import { Hive, Hives } from './pages/Hives'
 import { Inspection, InspectionEdit, InspectionNew } from './pages/Inspections'
@@ -14,6 +16,7 @@ import { Product, Products } from './pages/Products'
 import { Settings } from './pages/Settings'
 import { EditorPages, Home, Login, TenantPages } from './pages/Start'
 import { SyncPage } from './pages/Sync'
+import { Task, TaskNew, Tasks } from './pages/Tasks'
 import { TreatmentEdit, TreatmentNew, TreatmentStep } from './pages/TreatmentForms'
 import { Treatment } from './pages/Treatments'
 import { VarroaCount, VarroaCountEdit, VarroaCountNew } from './pages/VarroaCounts'
@@ -39,6 +42,10 @@ const router = createBrowserRouter([
           { path: 'hives/:hiveId/inspections/:inspectionId', element: <Inspection /> },
           { path: 'varroa-counts/:countId', element: <VarroaCount /> },
           { path: 'treatments/:treatmentId', element: <Treatment /> },
+          { path: 'feedings/:feedingId', element: <Feeding /> },
+          { path: 'harvests/:harvestId', element: <Harvest /> },
+          { path: 'tasks', element: <Tasks /> },
+          { path: 'tasks/:taskId', element: <Task /> },
           { path: 'products', element: <Products /> },
           { path: 'products/:productId', element: <Product /> },
           { path: 'photos/:photoId', element: <Photo /> },
@@ -58,6 +65,9 @@ const router = createBrowserRouter([
               { path: 'treatments/:treatmentId/edit', element: <TreatmentEdit /> },
               { path: 'treatments/:treatmentId/dose', element: <TreatmentStep step="dose" /> },
               { path: 'treatments/:treatmentId/removal', element: <TreatmentStep step="removal" /> },
+              { path: 'feedings/new', element: <FeedingNew /> },
+              { path: 'harvests/new', element: <HarvestNew /> },
+              { path: 'tasks/new', element: <TaskNew /> },
               { path: 'apiaries/new', element: <ApiaryEdit /> },
               { path: 'apiaries/:apiaryId/edit', element: <ApiaryEdit /> },
             ],

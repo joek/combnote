@@ -9,7 +9,7 @@ import type { Input } from '../data/types'
 import { useRecords, useTenant } from '../ui/context'
 import { focusFirstInvalid, FormButtons, NotesField, TextField } from '../ui/forms'
 import { byName, optional, parseWhole } from '../ui/format'
-import { Loading, NotFound, Page, Pending } from '../ui/Page'
+import { Loading, NotFound, Page, Pending, Values } from '../ui/Page'
 
 export function Products() {
   const { t } = useTranslation()
@@ -61,16 +61,7 @@ export function Product() {
   if (canEdit) return <ProductForm key={product.id} product={product} inUse={treatments.some((x) => x.productId === product.id)} />
   return (
     <Page title={product.name} back={`/t/${tenantId}/products`}>
-      <dl className="values">
-        {describeProduct(t, product)
-          .filter(([, value]) => value)
-          .map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-      </dl>
+      <Values items={describeProduct(t, product)} />
     </Page>
   )
 }

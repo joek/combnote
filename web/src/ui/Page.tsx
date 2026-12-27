@@ -46,6 +46,22 @@ export function NotFound() {
   )
 }
 
+/** Labels with their values. Empty values are left out. */
+export function Values({ items }: { items: [label: string, value: string | undefined][] }) {
+  return (
+    <dl className="values">
+      {items
+        .filter(([, value]) => value)
+        .map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+    </dl>
+  )
+}
+
 /** Shows whether a record has an unsent or refused change. */
 export function Pending({ view }: { view: { pending: boolean; problem?: Problem } }) {
   const { t } = useTranslation()

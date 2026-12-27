@@ -2,6 +2,9 @@ import i18next from 'i18next'
 
 export const formatDate = (iso: string) => new Intl.DateTimeFormat(i18next.language, { dateStyle: 'medium' }).format(new Date(iso))
 
+/** A day without a time, such as 2027-05-01. It is the same day in every time zone. */
+export const formatDay = (day: string) => formatDate(`${day}T12:00`)
+
 export const formatTime = (time: number) =>
   new Intl.DateTimeFormat(i18next.language, { dateStyle: 'medium', timeStyle: 'short' }).format(time)
 
@@ -51,6 +54,12 @@ export function fromDateField(date: string, previous?: string): string {
 export function parseNumber(text: string): number | undefined {
   const trimmed = text.trim().replace(',', '.').replace('−', '-')
   return trimmed === '' ? undefined : Number(trimmed)
+}
+
+/** Reads a number from 0. Returns undefined for anything else, also for an empty field. */
+export function parseAmount(text: string): number | undefined {
+  const n = parseNumber(text)
+  return n !== undefined && Number.isFinite(n) && n >= 0 ? n : undefined
 }
 
 /** Reads a whole number. Returns undefined for anything else, also outside of the limits. */

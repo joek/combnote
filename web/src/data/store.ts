@@ -90,10 +90,10 @@ export async function remove(db: Database, tenantId: string, type: RecordType, i
     const change = await db.changes.get(key)
     if (change?.op === 'create' && change.sent.length === 0) {
       await db.changes.delete(key)
-      // What belongs to this record has not been sent either: first its inspections and
-      // the like, then the photos of all of them.
+      // What belongs to this record has not been sent either: first the tasks of an apiary,
+      // or the inspections and the like of a hive, then the photos of all of them.
       const gone = new Set([id])
-      for (const field of ['hiveId', 'ownerId'] as const) {
+      for (const field of ['apiaryId', 'hiveId', 'ownerId'] as const) {
         const parts = await db.changes
           .where({ tenantId })
           .filter((c) => gone.has((c.input as Partial<Record<typeof field, string>> | undefined)?.[field] ?? ''))

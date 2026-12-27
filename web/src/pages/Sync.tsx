@@ -12,9 +12,12 @@ import { toInput } from '../data/types'
 import { formatDate, formatTime } from '../ui/format'
 import { Page } from '../ui/Page'
 import { problemText } from '../ui/problem'
+import { describeFeeding } from './Feedings'
+import { describeHarvest } from './Harvests'
 import { describeInspection } from './Inspections'
 import { describePhoto } from './Photos'
 import { describeProduct } from './Products'
+import { describeTask } from './Tasks'
 import { describeTreatment } from './Treatments'
 import { describeCount } from './VarroaCounts'
 
@@ -112,6 +115,9 @@ function ProblemCard({ db, change, row, name, tenant }: { db: Database; change: 
     varroa_count: 'varroa-counts',
     treatment: 'treatments',
     treatment_product: 'products',
+    feeding: 'feedings',
+    harvest: 'harvests',
+    task: 'tasks',
     photo: 'photos',
   }
   const path = paths[type]
@@ -190,7 +196,7 @@ function Differences({ db, change, row }: { db: Database; change: Change; row: R
     return new Map(places.map((p) => [p.id, p.name]))
   }, [db, change.tenantId])
   if (!names) return null
-  const describe = { hive: describeHive, apiary: describeApiary, inspection: describeInspection, photo: describePhoto, varroa_count: describeCount, treatment: describeTreatment, treatment_product: describeProduct }[change.type as string]
+  const describe = { hive: describeHive, apiary: describeApiary, inspection: describeInspection, photo: describePhoto, varroa_count: describeCount, treatment: describeTreatment, treatment_product: describeProduct, feeding: describeFeeding, harvest: describeHarvest, task: describeTask }[change.type as string]
   if (!describe) return null
   const mine = describe(t, change.input as never, names)
   const theirs = describe(t, toInput(change.type, row.data) as never, names)
@@ -251,10 +257,10 @@ function describeHive(t: TFunction, h: Input<'hive'>, names: Names): Described {
 async function nameOf(db: Database, key: Key): Promise<string | undefined> {
   const [tenantId] = key
   const content = { ...(await db.records.get(key))?.data, ...(await db.changes.get(key))?.input } as Partial<
-    Pick<Input<'hive'>, 'name'> & Pick<Input<'task'>, 'title'> & Input<'photo'> & Pick<Input<'inspection'>, 'hiveId' | 'inspectedAt'> & Pick<Input<'varroa_count'>, 'countedAt'> & Pick<Input<'treatment'>, 'applications'>
+    Pick<Input<'hive'>, 'name'> & Pick<Input<'task'>, 'title'> & Input<'photo'> & Pick<Input<'inspection'>, 'hiveId' | 'inspectedAt'> & Pick<Input<'varroa_count'>, 'countedAt'> & Pick<Input<'treatment'>, 'applications'> & Pick<Input<'feeding'>, 'fedAt'> & Pick<Input<'harvest'>, 'harvestedAt'>
   >
   if (content.ownerType && content.ownerId) return nameOf(db, [tenantId, content.ownerType, content.ownerId])
-  const date = content.inspectedAt ?? content.countedAt ?? content.applications?.[0]?.appliedAt
+  const date = content.inspectedAt ?? content.countedAt ?? content.applications?.[0]?.appliedAt ?? content.fedAt ?? content.harvestedAt
   if (date && content.hiveId) return [await nameOf(db, [tenantId, 'hive', content.hiveId]), formatDate(date)].filter(Boolean).join(', ')
   return content.name ?? content.title
 }

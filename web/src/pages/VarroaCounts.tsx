@@ -12,9 +12,9 @@ import { resultOf } from '../data/varroa'
 import { useRecords, useTenant } from '../ui/context'
 import { Choice, focusFirstInvalid, FormButtons, NotesField, TextField } from '../ui/forms'
 import { formatDate, formatNumber, formatTime, fromTimeField, optional, parseWhole, toTimeField } from '../ui/format'
-import { PlusIcon } from '../ui/icons'
-import { Loading, NotFound, Page, Pending } from '../ui/Page'
+import { Loading, NotFound, Page, Pending, Values } from '../ui/Page'
 import { DraftNotice, useDraft, useDraftKeeper } from './drafts'
+import { HiveRecords } from './HiveRecords'
 import { DraftPhotos, PhotoSection } from './Photos'
 
 type Hive = View<'hive'>
@@ -22,7 +22,6 @@ type CountView = View<'varroa_count'>
 type Method = Schemas['VarroaMethod']
 
 const methods: Method[] = ['mite_drop', 'sugar_roll', 'alcohol_wash', 'co2']
-const initiallyShown = 5
 
 export const newestCountFirst = (a: Input<'varroa_count'>, b: Input<'varroa_count'>) => Date.parse(b.countedAt) - Date.parse(a.countedAt)
 
@@ -31,28 +30,11 @@ export const formatResult = (t: TFunction, r: Schemas['VarroaResult']) => t(`var
 /** The varroa counts of a hive, as part of its page. */
 export function CountList({ hive }: { hive: Hive }) {
   const { t } = useTranslation()
-  const { id: tenantId, canEdit } = useTenant()
-  const all = useRecords('varroa_count')
-  const [expanded, setExpanded] = useState(false)
-  const counts = all?.filter((c) => c.hiveId === hive.id).sort(newestCountFirst)
+  const counts = useRecords('varroa_count')?.filter((c) => c.hiveId === hive.id).sort(newestCountFirst)
   return (
-    <section>
-      <div className="section-head">
-        <h2>{t('varroa.list')}</h2>
-        {canEdit && hive.status === 'active' && (
-          <Link className="button secondary" to={`/t/${tenantId}/hives/${hive.id}/varroa-counts/new`}>
-            <PlusIcon /> {t('varroa.new')}
-          </Link>
-        )}
-      </div>
-      {counts?.length === 0 && <p className="muted">{t('varroa.none')}</p>}
-      {counts && counts.length > 0 && <CountRows counts={counts.slice(0, expanded ? undefined : initiallyShown)} />}
-      {counts && !expanded && counts.length > initiallyShown && (
-        <button className="link-button" onClick={() => setExpanded(true)}>
-          {t('inspection.showAll', { count: counts.length })}
-        </button>
-      )}
-    </section>
+    <HiveRecords hive={hive} title={t('varroa.list')} none={t('varroa.none')} add={{ label: t('varroa.new'), path: `hives/${hive.id}/varroa-counts/new` }} records={counts}>
+      {(shown) => <CountRows counts={shown} />}
+    </HiveRecords>
   )
 }
 
@@ -128,16 +110,7 @@ export function VarroaCount() {
       }
     >
       <Pending view={count} />
-      <dl className="values">
-        {describeCount(t, { ...count, notes: undefined })
-          .filter(([, value]) => value)
-          .map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-      </dl>
+      <Values items={describeCount(t, { ...count, notes: undefined })} />
       {count.notes && <p className="notes">{count.notes}</p>}
       <PhotoSection ownerType="varroa_count" ownerId={count.id} />
       {canEdit && (

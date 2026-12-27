@@ -11,9 +11,12 @@ import { byName, formatDate } from '../ui/format'
 import { HiveStack } from '../ui/HiveStack'
 import { PlusIcon, WarnIcon } from '../ui/icons'
 import { Loading, NotFound, Page, Pending } from '../ui/Page'
+import { FeedingList } from './Feedings'
+import { HarvestList } from './Harvests'
 import { HiveList } from './HiveList'
 import { InspectionList } from './Inspections'
 import { PhotoSection } from './Photos'
+import { TaskSection } from './Tasks'
 import { TreatmentList } from './Treatments'
 import { CountList } from './VarroaCounts'
 
@@ -179,9 +182,12 @@ export function Hive() {
         </dl>
       </div>
       {hive.notes && <p className="notes">{hive.notes}</p>}
+      <TaskSection hiveId={hive.id} canAdd={hive.status === 'active'} />
       <InspectionList hive={hive} />
       <CountList hive={hive} />
       <TreatmentList hive={hive} />
+      <FeedingList hive={hive} />
+      <HarvestList hive={hive} />
       <PhotoSection ownerType="hive" ownerId={hive.id} />
       <section>
         <div className="section-head">

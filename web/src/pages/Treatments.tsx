@@ -1,5 +1,4 @@
 import type { TFunction } from 'i18next'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Schemas } from '../api/client'
@@ -11,13 +10,13 @@ import { useRecords, useTenant } from '../ui/context'
 import { formatDate, formatNumber, formatTime, signed } from '../ui/format'
 import { PlusIcon, WarnIcon } from '../ui/icons'
 import { Loading, NotFound, Page, Pending } from '../ui/Page'
+import { HiveRecords } from './HiveRecords'
 import { PhotoSection } from './Photos'
 import { CountRows, formatResult, newestCountFirst } from './VarroaCounts'
 
 type TreatmentView = View<'treatment'>
 type Application = Schemas['Application']
 
-const initiallyShown = 5
 const newestFirst = (a: TreatmentView, b: TreatmentView) => Date.parse(b.startedAt) - Date.parse(a.startedAt)
 
 export const formatAmount = (t: TFunction, a: Pick<Application, 'amount' | 'unit'>) => `${formatNumber(a.amount)} ${t(`treatment.units.${a.unit}`)}`
@@ -25,29 +24,18 @@ export const formatAmount = (t: TFunction, a: Pick<Application, 'amount' | 'unit
 /** The treatments of a hive, as part of its page. */
 export function TreatmentList({ hive }: { hive: View<'hive'> }) {
   const { t } = useTranslation()
-  const { id: tenantId, canEdit } = useTenant()
-  const all = useRecords('treatment')
+  const { id: tenantId } = useTenant()
+  const treatments = useRecords('treatment')?.filter((x) => x.hiveId === hive.id).sort(newestFirst)
   const products = useRecords('treatment_product')
-  const [expanded, setExpanded] = useState(false)
-  const treatments = all?.filter((x) => x.hiveId === hive.id).sort(newestFirst)
   return (
-    <section>
-      <div className="section-head">
-        <h2>{t('treatment.list')}</h2>
-        {canEdit && hive.status === 'active' && (
-          <Link className="button secondary" to={`/t/${tenantId}/treatments/new?hive=${hive.id}`}>
-            <PlusIcon /> {t('treatment.new')}
-          </Link>
-        )}
-      </div>
-      {treatments?.length === 0 && <p className="muted">{t('treatment.none')}</p>}
-      {treatments && products && treatments.length > 0 && (
+    <HiveRecords hive={hive} title={t('treatment.list')} none={t('treatment.none')} add={{ label: t('treatment.new'), path: `treatments/new?hive=${hive.id}` }} records={products && treatments}>
+      {(shown) => (
         <ul className="rows">
-          {treatments.slice(0, expanded ? undefined : initiallyShown).map((x) => (
+          {shown.map((x) => (
             <li key={x.id}>
               <Link className="row" to={`/t/${tenantId}/treatments/${x.id}`}>
                 <span className="row-main">
-                  <strong>{products.find((p) => p.id === x.productId)?.name ?? t('common.unknown')}</strong>
+                  <strong>{products?.find((p) => p.id === x.productId)?.name ?? t('common.unknown')}</strong>
                   <span className="muted">{periodOf(t, x)}</span>
                 </span>
                 <span className="muted">{stateOf(t, x)}</span>
@@ -57,12 +45,7 @@ export function TreatmentList({ hive }: { hive: View<'hive'> }) {
           ))}
         </ul>
       )}
-      {treatments && !expanded && treatments.length > initiallyShown && (
-        <button className="link-button" onClick={() => setExpanded(true)}>
-          {t('inspection.showAll', { count: treatments.length })}
-        </button>
-      )}
-    </section>
+    </HiveRecords>
   )
 }
 

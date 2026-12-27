@@ -5,8 +5,10 @@ import { useRegisterSW } from 'virtual:pwa-register/react'
 import { unsent } from '../data/photos'
 import type { Session } from '../data/session'
 import { logIn, loginError, useSession } from '../data/session'
+import { countDue } from '../data/tasks'
 import { currentTenant } from './current'
-import { AdminIcon, CheckIcon, HiveIcon, OfflineIcon, PlaceIcon, SyncIcon, WarnIcon } from './icons'
+import { toDateField } from './format'
+import { AdminIcon, CheckIcon, HiveIcon, OfflineIcon, PlaceIcon, SyncIcon, TaskIcon, WarnIcon } from './icons'
 import { problemText } from './problem'
 import { ProfileMenu } from './ProfileMenu'
 
@@ -31,6 +33,10 @@ export function Layout() {
                 </NavLink>
                 <NavLink to={`${base}/apiaries`}>
                   <PlaceIcon /> <span>{t('nav.apiaries')}</span>
+                </NavLink>
+                <NavLink to={`${base}/tasks`}>
+                  <TaskIcon /> <span>{t('nav.tasks')}</span>
+                  <DueCount tenantId={membership.tenant.id} />
                 </NavLink>
               </>
             )}
@@ -58,6 +64,20 @@ export function Layout() {
       <UpdateBanner />
       <Outlet />
     </div>
+  )
+}
+
+/** The number of tasks that are due. */
+function DueCount({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation()
+  const { db } = useSession()
+  const today = toDateField()
+  const count = useLiveQuery(async () => (db ? countDue(db, tenantId, today) : 0), [db, tenantId, today])
+  if (!count) return null
+  return (
+    <strong className="due-count" aria-label={t('task.dueCount', { count })}>
+      {count}
+    </strong>
   )
 }
 

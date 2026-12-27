@@ -9,9 +9,10 @@ import type { Input } from '../data/types'
 import { byApplication } from '../data/varroa'
 import { useRecords, useTenant } from '../ui/context'
 import { Choice, focusFirstInvalid, FormButtons, NotesField, SelectField, TextField } from '../ui/forms'
-import { byName, fromTimeField, optional, parseNumber, parseWhole, toNumberField, toTimeField } from '../ui/format'
+import { byName, fromTimeField, optional, parseAmount, parseWhole, toNumberField, toTimeField } from '../ui/format'
 import { PlusIcon } from '../ui/icons'
 import { Loading, NotFound, Page } from '../ui/Page'
+import { HiveChoice } from './HiveChoice'
 
 type TreatmentView = View<'treatment'>
 type Application = Schemas['Application']
@@ -52,7 +53,7 @@ const toDose = (a: Partial<Application> | undefined, key: number, previous?: App
 
 const toApplication = (d: Dose): Application => ({
   appliedAt: fromTimeField(d.appliedAt, d.previous?.appliedAt),
-  amount: parseNumber(d.amount)!,
+  amount: parseAmount(d.amount)!,
   unit: d.unit,
   batchNumber: optional(d.batchNumber),
   supplierName: optional(d.supplierName),
@@ -69,8 +70,6 @@ function useOwnName(): string | undefined {
   return name?.includes('@') ? undefined : name
 }
 
-const amountValid = (text: string) => (parseNumber(text) ?? NaN) >= 0 && Number.isFinite(parseNumber(text))
-
 /** The next dose usually comes from the same package. */
 const copyOf = (a: Application | undefined, treatedBy: string | undefined): Partial<Application> => ({ ...a, appliedAt: undefined, treatedBy })
 
@@ -85,7 +84,7 @@ function DoseFields({ dose, showError, copied, onChange }: { dose: Dose; showErr
           label={t('treatment.amount')}
           inputMode="decimal"
           value={dose.amount}
-          error={showError && !amountValid(dose.amount) ? t('inspection.weightInvalid') : undefined}
+          error={showError && parseAmount(dose.amount) === undefined ? t('inspection.weightInvalid') : undefined}
           onChange={(amount) => set({ amount })}
         />
         <SelectField label={t('treatment.unit')} value={dose.unit} onChange={(unit) => set({ unit: unit as Dose['unit'] })} options={units.map((value) => ({ value, label: t(`treatment.units.${value}`) }))} />
@@ -99,43 +98,6 @@ function DoseFields({ dose, showError, copied, onChange }: { dose: Dose; showErr
       </div>
       <TextField label={t('treatment.treatedBy')} optional maxLength={200} value={dose.treatedBy} onChange={(treatedBy) => set({ treatedBy })} />
     </>
-  )
-}
-
-/** Several hives are usually treated at once. */
-function HiveChoice({ hives, value, showError, onChange }: { hives: Named[]; value: Set<string>; showError: boolean; onChange: (value: Set<string>) => void }) {
-  const { t } = useTranslation()
-  const all = hives.every((h) => value.has(h.id))
-  return (
-    <fieldset className="field">
-      <legend>{t('nav.hives')}</legend>
-      <ul className="hive-choice">
-        {hives.map((h) => (
-          <li key={h.id}>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={value.has(h.id)}
-                aria-invalid={showError && value.size === 0 ? true : undefined}
-                onChange={(e) => {
-                  const next = new Set(value)
-                  if (e.target.checked) next.add(h.id)
-                  else next.delete(h.id)
-                  onChange(next)
-                }}
-              />
-              {h.name}
-            </label>
-          </li>
-        ))}
-      </ul>
-      {hives.length > 2 && (
-        <button type="button" className="link-button" onClick={() => onChange(new Set(all ? [] : hives.map((h) => h.id)))}>
-          {t(all ? 'treatment.selectNone' : 'treatment.selectAll')}
-        </button>
-      )}
-      {showError && value.size === 0 && <p className="field-error">{t('treatment.hiveRequired')}</p>}
-    </fieldset>
   )
 }
 
@@ -227,7 +189,7 @@ function TreatmentForm({ hives, selected: preselected, products, treatments, tre
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSubmitted(true)
-    if (selected.size === 0 || nameMissing || effect === undefined || withdrawal === undefined || tooMany || removalEarly || !method || !doses.every((d) => amountValid(d.amount))) {
+    if (selected.size === 0 || nameMissing || effect === undefined || withdrawal === undefined || tooMany || removalEarly || !method || doses.some((d) => parseAmount(d.amount) === undefined)) {
       focusFirstInvalid(event.currentTarget)
       return
     }
@@ -396,7 +358,7 @@ function StepForm({ step, treatment, candidates: current }: { step: 'dose' | 're
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSubmitted(true)
-    if (selected.size === 0 || early || (step === 'dose' && !amountValid(dose.amount))) {
+    if (selected.size === 0 || early || (step === 'dose' && parseAmount(dose.amount) === undefined)) {
       focusFirstInvalid(event.currentTarget)
       return
     }

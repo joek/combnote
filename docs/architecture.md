@@ -110,7 +110,7 @@ If the browser proves too limiting, or iOS is needed, the same React code can be
 - Local changes go into an outbox and are sent through the normal API. IDs are created on the client, so a repeated request has no additional effect. The outbox holds at most one change per record; editing a record again replaces it. The app shows records with these changes applied, so discarding a change restores the state of the server.
 - Every user has their own local database on a device. Logging out deletes it; an expired session does not.
 - A synchronisation loads changes first and then sends the outbox. This way, the app notices if the server was restored from a backup.
-- An unfinished new inspection or varroa count is kept as a draft on the device, because phones close apps in the background. It is not synchronised.
+- An unfinished new inspection, varroa count or harvest is kept as a draft on the device, because phones close apps in the background. It is not synchronised.
 - If a response is lost, the server may have stored a change without the app knowing. The app remembers what it sent, so its own earlier attempt does not count as a conflict.
 - A change that the server refuses waits for the user's decision and does not hold up other changes, except those that depend on it.
 - `GET /api/v1/tenants/{tenantId}/changes?cursor=...` returns changes since the last sync. The cursor is a per-tenant sequence number, not a timestamp.
