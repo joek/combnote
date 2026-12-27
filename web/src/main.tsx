@@ -12,6 +12,7 @@ import { HiveEdit, HiveMove } from './pages/HiveForms'
 import { Hive, Hives } from './pages/Hives'
 import { Inspection, InspectionEdit, InspectionNew } from './pages/Inspections'
 import { Members } from './pages/Members'
+import { Operation } from './pages/Operation'
 import { Photo } from './pages/Photos'
 import { Product, Products } from './pages/Products'
 import { Queen, QueenNew, Queens } from './pages/Queens'
@@ -20,6 +21,7 @@ import { EditorPages, Home, Login, TenantPages } from './pages/Start'
 import { SyncPage } from './pages/Sync'
 import { Scan } from './pages/Tags'
 import { Task, TaskNew, Tasks } from './pages/Tasks'
+import { Tokens } from './pages/Tokens'
 import { TreatmentEdit, TreatmentNew, TreatmentStep } from './pages/TreatmentForms'
 import { Treatment } from './pages/Treatments'
 import { VarroaCount, VarroaCountEdit, VarroaCountNew } from './pages/VarroaCounts'
@@ -49,6 +51,8 @@ const router = createBrowserRouter([
           { path: 'harvests/:harvestId', element: <Harvest /> },
           { path: 'tasks', element: <Tasks /> },
           { path: 'tasks/:taskId', element: <Task /> },
+          { path: 'operation', element: <Operation /> },
+          { path: 'tokens', element: <Tokens /> },
           { path: 'members', element: <Members /> },
           { path: 'scan', element: <Scan /> },
           { path: 'queens', element: <Queens /> },

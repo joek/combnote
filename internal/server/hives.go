@@ -10,9 +10,9 @@ import (
 	"github.com/google/uuid"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/store"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 const defaultFramesPerLayer = 10

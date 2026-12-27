@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Beekeeper API
+  title: CombNote API
   version: 0.1.0
   description: |-
     API for keeping beekeeping records.
@@ -143,7 +143,7 @@ paths:
       tags:
         - Authentication
       summary: End the session
-      description: Ends the session in Beekeeper. To also end the login at the OIDC provider, the browser then opens `providerLogoutUrl`, from where it returns to the app.
+      description: Ends the session in CombNote. To also end the login at the OIDC provider, the browser then opens `providerLogoutUrl`, from where it returns to the app.
       security:
         - session: []
       responses:
@@ -2723,7 +2723,7 @@ components:
     session:
       type: apiKey
       in: cookie
-      name: beekeeper_session
+      name: combnote_session
       description: Set by the OIDC login.
     apiToken:
       type: http
@@ -3072,7 +3072,7 @@ components:
           description: Name reported by the login provider. Used unless there is a `displayName`.
         displayName:
           type: string
-          description: Name chosen in Beekeeper. Absent if none was chosen.
+          description: Name chosen in CombNote. Absent if none was chosen.
         avatar:
           type: string
           description: Checksum of the profile image, which changes with the image. Absent without an image.

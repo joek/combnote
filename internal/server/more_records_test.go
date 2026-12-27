@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"beekeeper/internal/api"
+	"github.com/joek/combnote/internal/api"
 )
 
 func TestMoreRecordFields(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"beekeeper/internal/api"
+	"github.com/joek/combnote/internal/api"
 )
 
 func TestLogoutAtProvider(t *testing.T) {

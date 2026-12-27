@@ -14,7 +14,7 @@ func TestHandler(t *testing.T) {
 	script := strings.Repeat("console.log('bees');", 100)
 	h, err := New(fstest.MapFS{
 		".gitkeep":             {},
-		"index.html":           {Data: []byte("<!doctype html><title>Beekeeper</title>")},
+		"index.html":           {Data: []byte("<!doctype html><title>CombNote</title>")},
 		"sw.js":                {Data: []byte("//")},
 		"manifest.webmanifest": {Data: []byte("{}")},
 		"assets/app-1.js":      {Data: []byte(script)},

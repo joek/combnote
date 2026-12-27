@@ -113,4 +113,4 @@ export class Database extends Dexie {
   }
 }
 
-export const databaseName = (userId: string) => `beekeeper-${userId}`
+export const databaseName = (userId: string) => `combnote-${userId}`

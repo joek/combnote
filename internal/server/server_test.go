@@ -13,10 +13,10 @@ import (
 	"testing/fstest"
 	"time"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/blob"
-	"beekeeper/internal/config"
-	"beekeeper/internal/store"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/blob"
+	"github.com/joek/combnote/internal/config"
+	"github.com/joek/combnote/internal/store"
 )
 
 type testEnv struct {

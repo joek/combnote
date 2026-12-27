@@ -12,10 +12,10 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/oauth2"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/auth"
-	"beekeeper/internal/store"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/auth"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 const loginTTL = 10 * time.Minute
@@ -31,9 +31,9 @@ type loginState struct {
 
 func (s *Server) loginCookieName() string {
 	if s.config.SecureCookies() {
-		return "__Host-beekeeper_login" // cannot be set by other subdomains
+		return "__Host-combnote_login" // cannot be set by other subdomains
 	}
-	return "beekeeper_login"
+	return "combnote_login"
 }
 
 func (s *Server) cookie(name, value string, maxAge time.Duration) *http.Cookie {

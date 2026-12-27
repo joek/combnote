@@ -9,10 +9,10 @@ import (
 	"io/fs"
 	"net/http"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/auth"
-	"beekeeper/internal/photo"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/auth"
+	"github.com/joek/combnote/internal/photo"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 func avatarKey(userID string) string { return "avatars/" + userID }

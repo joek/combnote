@@ -10,7 +10,7 @@ export function useTheme(): [Theme, (theme: Theme) => void] {
     theme,
     (next) => {
       document.documentElement.dataset.theme = next
-      localStorage.setItem('beekeeper.theme', next)
+      localStorage.setItem('combnote.theme', next)
       setTheme(next)
     },
   ]

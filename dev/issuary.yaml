@@ -21,10 +21,10 @@ auth:
       enrollment_required: false
 
 clients:
-  - id: beekeeper
-    name: Beekeeper
-    client_id: beekeeper
-    client_secret: beekeeper-dev-secret
+  - id: combnote
+    name: CombNote
+    client_id: combnote
+    client_secret: combnote-dev-secret
     redirect_uris:
       - http://localhost:8080/auth/callback
     post_logout_redirect_uris:
@@ -37,9 +37,9 @@ clients:
 users:
   - sub: dev-admin
     email: admin@example.com
-    password: beekeeper
+    password: combnote
     role: user
   - sub: dev-owner
     email: owner@example.com
-    password: beekeeper
+    password: combnote
     role: user

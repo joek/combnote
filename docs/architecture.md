@@ -1,4 +1,4 @@
-# Beekeeper architecture
+# CombNote architecture
 
 Status: draft, 2026-12-24. Items marked **(proposed)** still need confirmation.
 
@@ -30,7 +30,7 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 - Order of work for every feature: spec, server, frontend.
 - The server checks every request against the spec before it reaches a handler: login, role (`x-required-role`), parameters and body. An operation without a declared role prevents the server from starting.
 - Base path `/api/v1`. Tenant data is under `/api/v1/tenants/{tenantId}/...`.
-- The server offers Swagger UI at `/api/docs`. It uses the normal login and can be turned off with `BEEKEEPER_API_DOCS=false`.
+- The server offers Swagger UI at `/api/docs`. It uses the normal login and can be turned off with `COMBNOTE_API_DOCS=false`.
 - Errors use RFC 9457 problem details. If a login fails in a browser, the server instead redirects to the app with the error code. Lists use cursor pagination.
 - Timestamps are UTC in RFC 3339 format.
 
@@ -73,9 +73,9 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 - Scopes are `openid profile email`. `offline_access` is not needed, because the server keeps its own session.
 - Users are identified by issuer and `sub`, never by email.
 - The cookie is `HttpOnly`, `Secure` and `SameSite=Lax`. State-changing requests also check the `Origin` header.
-- Logging out ends the session in Beekeeper, removes the local data of the device and then ends the login at the provider (`end_session_endpoint`). Otherwise the next login would need no password. `BEEKEEPER_OIDC_LOGOUT=false` turns the last step off, for providers that several applications share.
-- Users can choose a display name and a profile image in Beekeeper. A login does not overwrite them. The image is stored as a JPEG of up to 480 pixels at `blobs/avatars/{userId}`; so far, only the user can load it.
-- Disabling a user in Issuary does not end an existing Beekeeper session. Sessions therefore have a limited lifetime and can be revoked in Beekeeper.
+- Logging out ends the session in CombNote, removes the local data of the device and then ends the login at the provider (`end_session_endpoint`). Otherwise the next login would need no password. `COMBNOTE_OIDC_LOGOUT=false` turns the last step off, for providers that several applications share.
+- Users can choose a display name and a profile image in CombNote. A login does not overwrite them. The image is stored as a JPEG of up to 480 pixels at `blobs/avatars/{userId}`; so far, only the user can load it.
+- Disabling a user in Issuary does not end an existing CombNote session. Sessions therefore have a limited lifetime and can be revoked in CombNote.
 
 ### API tokens
 
@@ -91,7 +91,7 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 | Editor | Viewer, plus create, change and delete beekeeping data |
 | Owner | Editor, plus manage members, API tokens and tenant settings |
 
-- Memberships and roles are stored in Beekeeper, not in Issuary. A user can belong to several tenants.
+- Memberships and roles are stored in CombNote, not in Issuary. A user can belong to several tenants.
 - Every tenant has at least one owner.
 - Removing a member also deletes the API tokens that person created for the tenant.
 - Non-members receive 404, so tenant IDs are not revealed.
@@ -247,12 +247,14 @@ A hive that has treatments cannot be deleted, and neither can a product that tre
 ## Operations
 
 - One Docker image contains the server and the React build. The app is embedded in the server binary and kept in memory. A service worker stores it on the device for offline use; a new version is offered, not forced, so that no form is lost. The database and photos are on a mounted volume.
-- Configuration is through environment variables; see `.env.example`.
+- Configuration is through environment variables; see `.env.example`. The client secret is read from a file (`COMBNOTE_OIDC_CLIENT_SECRET_FILE`), which Docker Compose provides as a secret. The variable `COMBNOTE_OIDC_CLIENT_SECRET` is meant for development.
+- The container runs without root and with a read-only file system, apart from the data volume and `/tmp`.
+- A Git tag such as `v0.1.0` makes GitHub test the code and publish the image for amd64 and arm64 as `ghcr.io/joek/combnote`.
 - Migrations are applied when the server starts.
 - `/healthz`: the process is running; no dependency checks.
 - `/readyz`: the database is reachable and migrations are applied. Issuary is not checked, so its outage does not stop existing sessions.
 - `/metrics`: optional Prometheus metrics, not exposed publicly.
-- `beekeeper healthcheck` is a subcommand for Docker's `HEALTHCHECK`.
+- `combnote healthcheck` is a subcommand for Docker's `HEALTHCHECK`.
 
 ## Later
 

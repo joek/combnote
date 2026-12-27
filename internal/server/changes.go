@@ -7,8 +7,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 var (

@@ -6,9 +6,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/store"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 func (s *Server) ListHarvests(ctx context.Context, request api.ListHarvestsRequestObject) (api.ListHarvestsResponseObject, error) {

@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const server = process.env.BEEKEEPER_URL ?? 'http://localhost:8080' // started by "make dev"
+const server = process.env.COMBNOTE_URL ?? 'http://localhost:8080' // started by "make dev"
 
 export default defineConfig({
   plugins: [
@@ -12,8 +12,8 @@ export default defineConfig({
       injectRegister: false,
       manifest: {
         id: '/',
-        name: 'Beekeeper',
-        short_name: 'Beekeeper',
+        name: 'CombNote',
+        short_name: 'CombNote',
         description: 'Records for apiaries and hives',
         start_url: '/',
         display: 'standalone',

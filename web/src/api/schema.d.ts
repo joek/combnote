@@ -95,7 +95,7 @@ export interface paths {
         put?: never;
         /**
          * End the session
-         * @description Ends the session in Beekeeper. To also end the login at the OIDC provider, the browser then opens `providerLogoutUrl`, from where it returns to the app.
+         * @description Ends the session in CombNote. To also end the login at the OIDC provider, the browser then opens `providerLogoutUrl`, from where it returns to the app.
          */
         post: operations["logout"];
         delete?: never;
@@ -1090,7 +1090,7 @@ export interface components {
             user: components["schemas"]["User"];
             /** @description Name reported by the login provider. Used unless there is a `displayName`. */
             loginName: string;
-            /** @description Name chosen in Beekeeper. Absent if none was chosen. */
+            /** @description Name chosen in CombNote. Absent if none was chosen. */
             displayName?: string;
             /** @description Checksum of the profile image, which changes with the image. Absent without an image. */
             avatar?: string;

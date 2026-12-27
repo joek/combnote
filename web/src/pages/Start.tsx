@@ -16,7 +16,7 @@ export function Login() {
   return (
     <main className="center login">
       <img src="/icon.svg" alt="" width="88" height="88" />
-      <h1>Beekeeper</h1>
+      <h1>CombNote</h1>
       <p>{t(phase === 'unreachable' ? 'login.unreachable' : 'login.intro')}</p>
       {loginError && (
         <p className="field-error" role="alert">
@@ -51,7 +51,7 @@ export function Home() {
   const membership = currentTenant(me)
   if (membership) return <Navigate to={`/t/${membership.tenant.id}/hives`} replace />
   return (
-    <Page title="Beekeeper">
+    <Page title="CombNote">
       <div className="empty">
         <h2>{t('tenant.none')}</h2>
         <p>{me.superAdmin ? t('tenant.noneAdmin') : t('tenant.noneHelp', { email: me.user.email ?? me.user.name })}</p>

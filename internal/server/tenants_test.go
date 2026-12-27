@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"beekeeper/internal/api"
+	"github.com/joek/combnote/internal/api"
 )
 
 func mustURL(s string) *url.URL {
@@ -180,7 +180,7 @@ func TestApiTokens(t *testing.T) {
 	script.fails(http.StatusForbidden, "session_required", "GET", tenant+"/api-tokens", nil)
 	script.fails(http.StatusForbidden, "session_required", "POST", tenant+"/invitations", M{"email": "x@example.com", "role": "owner"})
 	script.fails(http.StatusNotFound, "not_found", "GET", other, nil)
-	e.script("bk_wrong").fails(http.StatusUnauthorized, "unauthorized", "GET", tenant, nil)
+	e.script("cn_wrong").fails(http.StatusUnauthorized, "unauthorized", "GET", tenant, nil)
 
 	var list []api.ApiToken
 	owner.expect(http.StatusOK, "GET", tenant+"/api-tokens", nil, &list)

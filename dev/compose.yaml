@@ -1,5 +1,5 @@
 # Login provider for local development; started by "make dev".
-name: beekeeper-dev
+name: combnote-dev
 services:
   issuary:
     image: ghcr.io/tinyrack-net/issuary:0.37.0

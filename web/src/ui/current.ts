@@ -1,6 +1,6 @@
 import type { Me } from '../data/session'
 
-const storageKey = 'beekeeper.tenant'
+const storageKey = 'combnote.tenant'
 
 /** The tenant that was used last on this device, or the first one. */
 export function currentTenant(me: Me) {

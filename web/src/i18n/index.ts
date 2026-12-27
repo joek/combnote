@@ -6,7 +6,7 @@ import { en } from './en'
 export const languages = { de: 'Deutsch', en: 'English' }
 export type Language = keyof typeof languages
 
-const storageKey = 'beekeeper.language'
+const storageKey = 'combnote.language'
 
 function initialLanguage(): Language {
   const chosen = localStorage.getItem(storageKey)

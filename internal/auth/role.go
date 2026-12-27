@@ -1,7 +1,7 @@
 // Package auth identifies users and API tokens and defines roles.
 package auth
 
-import "beekeeper/internal/api"
+import "github.com/joek/combnote/internal/api"
 
 var ranks = map[api.Role]int{api.Viewer: 1, api.Editor: 2, api.Owner: 3}
 

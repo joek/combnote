@@ -29,6 +29,6 @@ export function useRecords<T extends RecordType>(type: T): View<T>[] | undefined
 
 export function useTitle(title: string | undefined) {
   useEffect(() => {
-    document.title = title ? `${title} – Beekeeper` : 'Beekeeper'
+    document.title = title ? `${title} – CombNote` : 'CombNote'
   }, [title])
 }

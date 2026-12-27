@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"beekeeper/internal/api"
+	"github.com/joek/combnote/internal/api"
 )
 
 func testImage(t *testing.T, shade uint8) []byte {

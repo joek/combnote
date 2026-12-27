@@ -23,7 +23,7 @@ export function Layout() {
         <div className="header-inner">
           <Link className="brand" to="/">
             <img src="/icon.svg" alt="" width="32" height="32" />
-            <span>{membership?.tenant.name ?? 'Beekeeper'}</span>
+            <span>{membership?.tenant.name ?? 'CombNote'}</span>
           </Link>
           <nav>
             {base && (

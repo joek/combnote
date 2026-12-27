@@ -1,4 +1,4 @@
-// Command beekeeper runs the Beekeeper server.
+// Command combnote runs the CombNote server.
 package main
 
 import (
@@ -14,12 +14,15 @@ import (
 	"syscall"
 	"time"
 
-	"beekeeper/internal/blob"
-	"beekeeper/internal/config"
-	"beekeeper/internal/server"
-	"beekeeper/internal/store"
-	"beekeeper/web"
+	"github.com/joek/combnote/internal/blob"
+	"github.com/joek/combnote/internal/config"
+	"github.com/joek/combnote/internal/server"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/web"
 )
+
+// version is set when a release is built.
+var version = "dev"
 
 func main() {
 	command := "serve"
@@ -32,11 +35,13 @@ func main() {
 		err = serve()
 	case "healthcheck":
 		err = healthcheck()
+	case "version":
+		fmt.Println(version)
 	default:
-		err = fmt.Errorf("unknown command %q; use serve or healthcheck", command)
+		err = fmt.Errorf("unknown command %q; use serve, healthcheck or version", command)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "beekeeper:", err)
+		fmt.Fprintln(os.Stderr, "combnote:", err)
 		os.Exit(1)
 	}
 }
@@ -75,7 +80,7 @@ func serve() error {
 	}
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
-	slog.Info("server started", "listen", c.Listen, "publicURL", c.PublicURL)
+	slog.Info("server started", "version", version, "listen", c.Listen, "publicURL", c.PublicURL)
 
 	select {
 	case err := <-failed:

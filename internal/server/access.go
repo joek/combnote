@@ -19,14 +19,14 @@ import (
 	"github.com/getkin/kin-openapi/routers/gorillamux"
 	"github.com/google/uuid"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/auth"
-	"beekeeper/internal/store"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/auth"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 const (
-	sessionCookie   = "beekeeper_session"
+	sessionCookie   = "combnote_session"
 	schemeSession   = "session"
 	schemeToken     = "apiToken"
 	roleExtension   = "x-required-role"
@@ -184,7 +184,7 @@ func (a *access) authenticate(r *http.Request, security openapi3.SecurityRequire
 	// Browsers attach the cookie to requests from other sites, so changes must
 	// come from our own pages. Browsers send Origin with all of these methods.
 	if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Header.Get("Origin") != a.config.PublicURL {
-		return nil, newProblem(http.StatusForbidden, "wrong_origin", "The request does not come from the Beekeeper app.")
+		return nil, newProblem(http.StatusForbidden, "wrong_origin", "The request does not come from the CombNote app.")
 	}
 	return &principal{
 		user:        user,

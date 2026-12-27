@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strings"
 
-	"beekeeper/internal/api"
+	"github.com/joek/combnote/internal/api"
 )
 
 // problem is an error that is reported to the client.

@@ -16,7 +16,7 @@ import (
 	"github.com/pressly/goose/v3"
 	_ "modernc.org/sqlite"
 
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 //go:embed migrations/*.sql
@@ -35,7 +35,7 @@ func Open(ctx context.Context, dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, fmt.Errorf("create data directory: %w", err)
 	}
-	path := filepath.Join(dir, "beekeeper.db")
+	path := filepath.Join(dir, "combnote.db")
 	// Writing transactions take the lock at the start, so that a transaction that reads
 	// first and writes later cannot fail because of another writer.
 	conn, err := connect(path, url.Values{"_txlock": {"immediate"}})

@@ -19,7 +19,8 @@ export function Settings() {
   const { me } = useSession()
   const [theme, setTheme] = useTheme()
   if (!me) return null
-  const tenant = currentTenant(me)?.tenant
+  const membership = currentTenant(me)
+  const tenant = membership?.tenant
   return (
     <Page title={t('nav.settings')}>
       <section>
@@ -55,7 +56,9 @@ export function Settings() {
         <section>
           <h2>{tenant.name}</h2>
           <p className="links">
+            <Link to={`/t/${tenant.id}/operation`}>{t('operation.title')}</Link>
             <Link to={`/t/${tenant.id}/members`}>{t('member.list')}</Link>
+            {membership.role === 'owner' && <Link to={`/t/${tenant.id}/tokens`}>{t('token.list')}</Link>}
             <Link to={`/t/${tenant.id}/queens`}>{t('queen.list')}</Link>
             <Link to={`/t/${tenant.id}/products`}>{t('product.list')}</Link>
           </p>

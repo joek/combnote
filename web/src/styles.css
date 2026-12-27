@@ -241,6 +241,8 @@ input, select, textarea { width: 100%; min-height: var(--target); padding: 10px 
 .member-actions select { width: auto; }
 .members + section, section .card { margin-top: 16px; }
 
+.secret { padding: 10px 12px; border: 1px dashed var(--muted); border-radius: 8px; font-size: 1rem; overflow-wrap: anywhere; user-select: all; }
+
 /* Photos */
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .photo { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); text-align: center; font-size: .85rem; text-decoration: none; }

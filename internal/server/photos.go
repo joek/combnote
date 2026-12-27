@@ -14,10 +14,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/photo"
-	"beekeeper/internal/store"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/photo"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 // photoGracePeriod is how long the files of deleted photos are kept, so that they are

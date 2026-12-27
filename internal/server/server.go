@@ -13,13 +13,13 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/apidocs"
-	"beekeeper/internal/auth"
-	"beekeeper/internal/blob"
-	"beekeeper/internal/config"
-	"beekeeper/internal/store"
-	"beekeeper/internal/webapp"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/apidocs"
+	"github.com/joek/combnote/internal/auth"
+	"github.com/joek/combnote/internal/blob"
+	"github.com/joek/combnote/internal/config"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/webapp"
 )
 
 // Server implements api.StrictServerInterface.

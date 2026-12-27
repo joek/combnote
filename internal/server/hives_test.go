@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"beekeeper/internal/api"
+	"github.com/joek/combnote/internal/api"
 )
 
 func (c *client) apiary(tenant, name string) string {

@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/store"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 func (c *client) product(tenant, name string) api.TreatmentProduct {

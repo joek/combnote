@@ -1,14 +1,36 @@
+# Runs CombNote behind your own reverse proxy and login provider. See README.md.
+name: combnote
+
 services:
-  beekeeper:
+  combnote:
+    # Downloaded if it has been published, otherwise built from this folder.
+    image: ghcr.io/joek/combnote:latest
     build: .
-    image: beekeeper
     restart: unless-stopped
     env_file: .env
+    environment:
+      COMBNOTE_OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc_client_secret
+    secrets:
+      - oidc_client_secret
     ports:
-      # Put a reverse proxy with HTTPS in front of this port.
-      - "127.0.0.1:8080:8080"
+      # Only reachable from this machine. Put a reverse proxy with HTTPS in front of it.
+      - "127.0.0.1:${COMBNOTE_PORT:-8080}:8080"
     volumes:
-      - beekeeper-data:/data
+      - data:/data
+    # The server only writes to /data and, for temporary files, to /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  oidc_client_secret:
+    file: ./secrets/oidc_client_secret
 
 volumes:
-  beekeeper-data:
+  # The database and the photos. The fixed name keeps it independent of the name of this folder.
+  data:
+    name: combnote-data

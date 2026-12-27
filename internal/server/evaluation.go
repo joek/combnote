@@ -4,8 +4,8 @@ import (
 	"context"
 	"math"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 func (s *Server) GetTreatmentEvaluation(ctx context.Context, request api.GetTreatmentEvaluationRequestObject) (api.GetTreatmentEvaluationResponseObject, error) {

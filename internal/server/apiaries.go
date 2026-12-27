@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/store"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 var errApiaryInUse = newProblem(http.StatusConflict, "apiary_in_use", "Hives are or were placed in this apiary.")

@@ -10,10 +10,10 @@ import (
 	"github.com/google/uuid"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/auth"
-	"beekeeper/internal/store"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/auth"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 const defaultLimit = 100
@@ -263,7 +263,7 @@ func (s *Server) CreateApiToken(ctx context.Context, request api.CreateApiTokenR
 		ms := store.Millis(*t)
 		expiresAt = &ms
 	}
-	secret := "bk_" + auth.NewSecret()
+	secret := "cn_" + auth.NewSecret()
 	row, err := s.store.CreateApiToken(ctx, db.CreateApiTokenParams{
 		ID: newID(), TenantID: request.TenantId.String(), Name: name, Role: string(request.Body.Role),
 		TokenHash: auth.Hash(secret), CreatedBy: caller(ctx).user.ID, CreatedAt: store.Millis(now), ExpiresAt: expiresAt,

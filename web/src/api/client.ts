@@ -60,7 +60,7 @@ export const request: Request = async <T>(method: string, path: string, options:
   try {
     body = text === '' ? undefined : JSON.parse(text)
   } catch {
-    // Not from Beekeeper, for example the login page of a public Wi-Fi or the
+    // Not from CombNote, for example the login page of a public Wi-Fi or the
     // error page of a reverse proxy.
     throw new NetworkError('unexpected response')
   }

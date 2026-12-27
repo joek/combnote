@@ -10,9 +10,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"beekeeper/internal/api"
-	"beekeeper/internal/store"
-	"beekeeper/internal/store/db"
+	"github.com/joek/combnote/internal/api"
+	"github.com/joek/combnote/internal/store"
+	"github.com/joek/combnote/internal/store/db"
 )
 
 // treatmentContent is a treatment as stored, without the fields common to all records.

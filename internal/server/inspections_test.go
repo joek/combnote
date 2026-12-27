@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"beekeeper/internal/api"
+	"github.com/joek/combnote/internal/api"
 )
 
 func (c *client) inspect(tenant string, hive api.Hive, date string, fields M) api.Inspection {

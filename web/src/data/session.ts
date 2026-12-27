@@ -21,7 +21,7 @@ export interface Session {
 export const loginError = new URLSearchParams(location.search).get('loginError')
 if (loginError) history.replaceState(null, '', location.pathname)
 
-const storageKey = 'beekeeper.me'
+const storageKey = 'combnote.me'
 const interval = 2 * 60_000
 
 let state: Session = { phase: 'start', sync: 'idle' }
@@ -92,7 +92,7 @@ export function sync(): Promise<void> {
 
 /** Only one tab synchronises at a time. Browsers offer locks only with HTTPS and on localhost. */
 async function locked(run: () => Promise<void>): Promise<void> {
-  if ('locks' in navigator) await navigator.locks.request('beekeeper-sync', run)
+  if ('locks' in navigator) await navigator.locks.request('combnote-sync', run)
   else await run()
 }
 

@@ -153,11 +153,13 @@ export function focusFirstInvalid(form: HTMLFormElement) {
   requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid]')?.focus())
 }
 
-export function FormButtons({ back, onCancel }: { back: string; onCancel?: () => void }) {
+export function FormButtons({ back, busy, onCancel }: { back: string; busy?: boolean; onCancel?: () => void }) {
   const { t } = useTranslation()
   return (
     <div className="form-buttons">
-      <button className="button">{t('common.save')}</button>
+      <button className="button" disabled={busy}>
+        {t('common.save')}
+      </button>
       <Link className="button secondary" to={back} onClick={onCancel}>
         {t('common.cancel')}
       </Link>

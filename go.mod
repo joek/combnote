@@ -1,4 +1,4 @@
-module beekeeper
+module github.com/joek/combnote
 
 go 1.27.5
 
