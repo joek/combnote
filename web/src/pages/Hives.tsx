@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Schemas } from '../api/client'
 import { byTime } from '../data/hive'
+import { currentQueens } from '../data/queens'
 import { sync } from '../data/session'
 import { remove, update, type View } from '../data/store'
 import type { Input } from '../data/types'
@@ -16,6 +17,8 @@ import { HarvestList } from './Harvests'
 import { HiveList } from './HiveList'
 import { InspectionList } from './Inspections'
 import { PhotoSection } from './Photos'
+import { QueenList, QueenName } from './Queens'
+import { TagSection } from './Tags'
 import { TaskSection } from './Tasks'
 import { TreatmentList } from './Treatments'
 import { CountList } from './VarroaCounts'
@@ -98,7 +101,8 @@ export function Hive() {
   const apiaries = useRecords('apiary')
   const hives = useRecords('hive')
   const treatments = useRecords('treatment')
-  if (!apiaries || !hives || !treatments) return <Loading />
+  const queens = useRecords('queen')
+  if (!apiaries || !hives || !treatments || !queens) return <Loading />
   const hive = hives.find((h) => h.id === hiveId)
   if (!hive) return <NotFound />
 
@@ -167,6 +171,16 @@ export function Hive() {
               <dd>{t(`hive.kinds.${hive.kind}`)}</dd>
             </div>
           )}
+          {currentQueens(queens, hive.id).map((q) => (
+            <div key={q.id}>
+              <dt>{t('types.queen')}</dt>
+              <dd>
+                <Link to={`/t/${tenantId}/queens/${q.id}`}>
+                  <QueenName queen={q} />
+                </Link>
+              </dd>
+            </div>
+          ))}
           {hive.status !== 'active' && hive.statusChangedAt && (
             <div>
               <dt>{t(`hive.statusDate.${hive.status}`)}</dt>
@@ -188,6 +202,8 @@ export function Hive() {
       <TreatmentList hive={hive} />
       <FeedingList hive={hive} />
       <HarvestList hive={hive} />
+      <QueenList hive={hive} />
+      <TagSection hive={hive} />
       <PhotoSection ownerType="hive" ownerId={hive.id} />
       <section>
         <div className="section-head">

@@ -125,7 +125,8 @@ If the browser proves too limiting, or iOS is needed, the same React code can be
 
 - A tag identifies a hive and moves with the colony when it changes boxes. It can be released and assigned to another hive. The server stores the tag's type and value, unique within a tenant. NFC and RFID identifiers must be sent as upper-case hexadecimal without separators; the server rejects other forms instead of converting them. No beekeeping data is stored on the tag.
 - Tags are looked up in the local database, so scanning works offline.
-- All sources implement one `TagScanner` interface that emits a type and a value: manual entry, QR code, phone NFC, and later a Bluetooth scanner.
+- All sources implement one `TagScanner` interface that emits a type and a value: QR code, phone NFC, and later a Bluetooth scanner. A value can also be entered by hand; it then finds tags of any type.
+- Any QR code or NFC tag can be used, because the app only stores what identifies it. Removing a tag from a hive releases it, so the next scan offers to assign it again.
 - **(proposed)** Use NFC tags (13.56 MHz, for example NTAG213), because both a phone and a self-built scanner can read them.
 - The self-built scanner should use Bluetooth LE. It can act as a keyboard, which is simplest, or offer a custom GATT service, which also allows battery status and feedback.
 

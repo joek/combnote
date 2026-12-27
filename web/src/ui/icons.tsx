@@ -12,6 +12,7 @@ const icon = (children: ReactNode) =>
 export const HiveIcon = icon(<><path d="M4 6h16l-1-2.5H5z" /><rect x="5" y="6" width="14" height="6.5" /><rect x="5" y="12.5" width="14" height="6.5" /><path d="M10 16.5h4M3.5 21.5h17" /></>)
 export const PlaceIcon = icon(<><path d="M12 21.5s7-6.2 7-11.5a7 7 0 0 0-14 0c0 5.3 7 11.5 7 11.5z" /><circle cx="12" cy="10" r="2.5" /></>)
 export const TaskIcon = icon(<><path d="M3.5 6l1.5 1.5L8 4.5M3.5 13l1.5 1.5L8 11.5M3.5 20l1.5 1.5L8 18.5" /><path d="M12 6h8.5M12 13h8.5M12 20h8.5" /></>)
+export const ScanIcon = icon(<><path d="M3.5 8V3.5H8M16 3.5h4.5V8M20.5 16v4.5H16M8 20.5H3.5V16" /><path d="M8 8h3v3H8zM13.5 8H16M8 16h2.5M13.5 12v4H16" /></>)
 export const SettingsIcon = icon(<><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.5" /><circle cx="8" cy="17" r="2.5" /></>)
 export const LogoutIcon = icon(<><path d="M14 4H6v16h8" /><path d="M10.5 12H21M17 8l4 4-4 4" /></>)
 export const AdminIcon = icon(<><path d="M12 3l7.5 3v5.5c0 4.5-3 7.7-7.5 9.5-4.5-1.8-7.5-5-7.5-9.5V6z" /><path d="M9 12l2 2 4-4" /></>)

@@ -54,7 +54,10 @@ export function Settings() {
       {tenant && (
         <section>
           <h2>{tenant.name}</h2>
-          <Link to={`/t/${tenant.id}/products`}>{t('product.list')}</Link>
+          <p className="links">
+            <Link to={`/t/${tenant.id}/queens`}>{t('queen.list')}</Link>
+            <Link to={`/t/${tenant.id}/products`}>{t('product.list')}</Link>
+          </p>
         </section>
       )}
       <section>

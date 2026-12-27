@@ -13,9 +13,11 @@ import { Hive, Hives } from './pages/Hives'
 import { Inspection, InspectionEdit, InspectionNew } from './pages/Inspections'
 import { Photo } from './pages/Photos'
 import { Product, Products } from './pages/Products'
+import { Queen, QueenNew, Queens } from './pages/Queens'
 import { Settings } from './pages/Settings'
 import { EditorPages, Home, Login, TenantPages } from './pages/Start'
 import { SyncPage } from './pages/Sync'
+import { Scan } from './pages/Tags'
 import { Task, TaskNew, Tasks } from './pages/Tasks'
 import { TreatmentEdit, TreatmentNew, TreatmentStep } from './pages/TreatmentForms'
 import { Treatment } from './pages/Treatments'
@@ -46,6 +48,9 @@ const router = createBrowserRouter([
           { path: 'harvests/:harvestId', element: <Harvest /> },
           { path: 'tasks', element: <Tasks /> },
           { path: 'tasks/:taskId', element: <Task /> },
+          { path: 'scan', element: <Scan /> },
+          { path: 'queens', element: <Queens /> },
+          { path: 'queens/:queenId', element: <Queen /> },
           { path: 'products', element: <Products /> },
           { path: 'products/:productId', element: <Product /> },
           { path: 'photos/:photoId', element: <Photo /> },
@@ -67,6 +72,7 @@ const router = createBrowserRouter([
               { path: 'treatments/:treatmentId/removal', element: <TreatmentStep step="removal" /> },
               { path: 'feedings/new', element: <FeedingNew /> },
               { path: 'harvests/new', element: <HarvestNew /> },
+              { path: 'queens/new', element: <QueenNew /> },
               { path: 'tasks/new', element: <TaskNew /> },
               { path: 'apiaries/new', element: <ApiaryEdit /> },
               { path: 'apiaries/:apiaryId/edit', element: <ApiaryEdit /> },

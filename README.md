@@ -2,7 +2,7 @@
 
 A self-hosted beekeeping toolkit. Keep records of your apiaries and hives on your own server, and use them at the hive even without mobile reception.
 
-> **Status: early development.** The server handles login, tenants, members, API tokens, apiaries, hives, inspections, varroa counts, treatments, tags, queens, feedings, harvests, tasks, photos and synchronisation. The web app covers login, tenants, apiaries, hives, inspections, varroa counts, treatments, feedings, harvests, tasks and photos, also offline; queens, tags and member management follow.
+> **Status: early development.** The server handles login, tenants, members, API tokens, apiaries, hives, inspections, varroa counts, treatments, tags, queens, feedings, harvests, tasks, photos and synchronisation. The web app covers login, tenants, apiaries, hives, inspections, varroa counts, treatments, feedings, harvests, tasks, queens, tags and photos, also offline; member management follows.
 
 ## Planned features
 

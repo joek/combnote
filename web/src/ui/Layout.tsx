@@ -8,7 +8,7 @@ import { logIn, loginError, useSession } from '../data/session'
 import { countDue } from '../data/tasks'
 import { currentTenant } from './current'
 import { toDateField } from './format'
-import { AdminIcon, CheckIcon, HiveIcon, OfflineIcon, PlaceIcon, SyncIcon, TaskIcon, WarnIcon } from './icons'
+import { AdminIcon, CheckIcon, HiveIcon, OfflineIcon, PlaceIcon, ScanIcon, SyncIcon, TaskIcon, WarnIcon } from './icons'
 import { problemText } from './problem'
 import { ProfileMenu } from './ProfileMenu'
 
@@ -46,6 +46,11 @@ export function Layout() {
               </NavLink>
             )}
           </nav>
+          {base && (
+            <Link className="scan-button" to={`${base}/scan`} aria-label={t('tag.scan')} title={t('tag.scan')}>
+              <ScanIcon />
+            </Link>
+          )}
           <SyncButton />
           <ProfileMenu />
         </div>

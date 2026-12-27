@@ -52,6 +52,7 @@ nav a.active { color: #fff; font-weight: 700; border-color: var(--honey); }
 .due-count { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--honey); color: #2b1d02; font-size: .78rem; line-height: 20px; text-align: center; }
 nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .sync-button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--target); height: var(--target); padding: 0 10px; border-radius: var(--radius); color: #fff; text-decoration: none; }
+.scan-button { display: flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); margin-right: -8px; color: #fff; }
 .sync-button.warn { background: #fdece3; color: #a33a12; }
 .sync-button.running .icon { animation: turn 1.2s linear infinite; }
 /* Profile */
@@ -171,7 +172,7 @@ input, select, textarea { width: 100%; min-height: var(--target); padding: 10px 
 .choice-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .choice-options label { position: relative; font-weight: 500; }
 .choice-options input { position: absolute; inset: 0; opacity: 0; min-height: 0; height: 100%; cursor: pointer; }
-.choice-options span { display: flex; align-items: center; min-height: var(--target); padding: 0 16px; border: 1.5px solid var(--muted); border-radius: var(--radius); background: var(--surface); }
+.choice-options label > span { display: flex; align-items: center; min-height: var(--target); padding: 0 16px; border: 1.5px solid var(--muted); border-radius: var(--radius); background: var(--surface); }
 .choice-options input:checked + span { border-color: var(--green); background: var(--green); color: var(--on-green); }
 .choice-options input:focus-visible + span { outline: 3px solid var(--honey); outline-offset: 2px; }
 
@@ -219,6 +220,19 @@ input, select, textarea { width: 100%; min-height: var(--target); padding: 10px 
 .task-check input { width: 26px; min-height: 26px; margin: 0; accent-color: var(--green); }
 .task-done { color: var(--muted); text-decoration: line-through; }
 .done-tasks { margin-top: 12px; }
+
+/* Queens and tags */
+.mark { display: inline-block; flex: none; width: 16px; height: 16px; border: 1.5px solid #17231d; border-radius: 50%; vertical-align: -2px; }
+.mark-white { background: #ffffff; }
+.mark-yellow { background: #f7d117; }
+.mark-red { background: #d3302f; }
+.mark-green { background: #2e9e4f; }
+.mark-blue { background: #2f6fd0; }
+.queen-name .mark, .choice-options .mark { margin-right: 8px; }
+.choice-options input:checked + span .mark { border-color: #fff; outline: 1.5px solid #17231d; }
+.scanner { display: grid; justify-items: start; gap: 12px; }
+.camera { width: 100%; max-width: 420px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); background: #000; }
+.tag-value { overflow-wrap: anywhere; }
 
 /* Photos */
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
