@@ -2,48 +2,47 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import type { Change, Database, RecordRow } from '../data/db'
+import type { Change, Database, Key, RecordRow, Upload } from '../data/db'
 import { byTime, defaultFramesPerLayer } from '../data/hive'
+import { discardUpload, retryUpload, unsent } from '../data/photos'
 import { logIn, sync, useSession } from '../data/session'
 import { discard, keyOf, list, retry } from '../data/store'
-import type { Input, Stored } from '../data/types'
+import type { Input } from '../data/types'
 import { toInput } from '../data/types'
 import { formatDate, formatTime } from '../ui/format'
 import { Page } from '../ui/Page'
 import { problemText } from '../ui/problem'
 import { describeInspection } from './Inspections'
+import { describePhoto } from './Photos'
 
 export function SyncPage() {
   const { t } = useTranslation()
   const { db, me, sync: state, error } = useSession()
   const data = useLiveQuery(async () => {
     if (!db) return undefined
-    const changes = await db.changes.orderBy(':id').toArray()
+    const { changes, uploads, count } = await unsent(db)
     const rows = await db.records.bulkGet(changes.map(keyOf))
-    // An inspection is named after its hive.
-    const hives = new Map<string, string>()
-    for (const { tenantId, input } of changes) {
-      const hiveId = (input as Partial<Input<'inspection'>> | undefined)?.hiveId
-      if (hiveId && !hives.has(hiveId)) {
-        const change = await db.changes.get([tenantId, 'hive', hiveId])
-        const row = await db.records.get([tenantId, 'hive', hiveId])
-        hives.set(hiveId, (change && nameOf(change)) ?? (row?.data as Stored<'hive'> | undefined)?.name ?? '')
-      }
-    }
     const synced = (await db.tenants.toArray()).map((s) => s.syncedAt)
-    return { changes: changes.map((change, i) => ({ change, row: rows[i], name: nameOf(change, rows[i], hives) })), synced }
+    return {
+      changes: await Promise.all(changes.map(async (change, i) => ({ change, row: rows[i], name: await nameOf(db, keyOf(change)) }))),
+      uploads: await Promise.all(uploads.map(async (upload) => ({ upload, name: await nameOf(db, [upload.tenantId, 'photo', upload.id]) }))),
+      count,
+      synced,
+    }
   }, [db])
   // The oldest time, because the operations are synchronised one after the other.
   const last = data?.synced.length && data.synced.every((s) => s !== undefined) ? Math.min(...(data.synced as number[])) : undefined
   const problems = data?.changes.filter(({ change }) => change.problem) ?? []
   const waiting = data?.changes.filter(({ change }) => !change.problem) ?? []
+  const refused = data?.uploads.filter(({ upload }) => upload.problem) ?? []
+  const uploading = data?.uploads.filter(({ upload }) => !upload.problem) ?? []
   const several = (me?.memberships.length ?? 0) > 1
   const tenantName = (id: string) => (several ? me?.memberships.find((m) => m.tenant.id === id)?.tenant.name : undefined)
 
   return (
     <Page title={t('sync.title')} back="/">
       <p className="lead" role="status">
-        {state === 'idle' && data?.changes.length ? t('sync.unsent', { count: data.changes.length }) : t(`sync.${state}`, { reason: error && problemText(t, error) })}
+        {state === 'idle' && data?.count ? t('sync.unsent', { count: data.count }) : t(`sync.${state}`, { reason: error && problemText(t, error) })}
       </p>
       <p className="muted">{last ? t('sync.last', { when: formatTime(last) }) : t('sync.never')}</p>
       {state === 'expired' ? (
@@ -55,17 +54,20 @@ export function SyncPage() {
           {t('sync.now')}
         </button>
       )}
-      {problems.length > 0 && db && (
+      {problems.length + refused.length > 0 && db && (
         <section>
-          <h2>{t('sync.decide', { count: problems.length })}</h2>
+          <h2>{t('sync.decide', { count: problems.length + refused.length })}</h2>
           <ul className="cards">
             {problems.map(({ change, row, name }) => (
               <ProblemCard key={keyOf(change).join()} db={db} change={change} row={row} name={name ?? t(`types.${change.type}`)} tenant={tenantName(change.tenantId)} />
             ))}
+            {refused.map(({ upload, name }) => (
+              <UploadCard key={upload.id} db={db} upload={upload} name={name ?? t('types.photo')} tenant={tenantName(upload.tenantId)} />
+            ))}
           </ul>
         </section>
       )}
-      {waiting.length > 0 && (
+      {waiting.length + uploading.length > 0 && (
         <section>
           <h2>{t('sync.waiting')}</h2>
           <ul className="rows">
@@ -76,6 +78,15 @@ export function SyncPage() {
                   <span className="muted">{[t(`types.${change.type}`), tenantName(change.tenantId)].filter(Boolean).join(', ')}</span>
                 </span>
                 <span className="muted">{t(`sync.op.${change.op}`)}</span>
+              </li>
+            ))}
+            {uploading.map(({ upload, name }) => (
+              <li key={upload.id} className="row">
+                <span className="row-main">
+                  <strong>{name ?? t('types.photo')}</strong>
+                  <span className="muted">{[t('types.photo'), tenantName(upload.tenantId)].filter(Boolean).join(', ')}</span>
+                </span>
+                <span className="muted">{t('sync.op.create')}</span>
               </li>
             ))}
           </ul>
@@ -91,7 +102,7 @@ function ProblemCard({ db, change, row, name, tenant }: { db: Database; change: 
   const conflict = change.problem!.code === 'version_mismatch'
   const gone = ['not_found', 'id_deleted'].includes(change.problem!.code)
   const hiveId = (change.input as Partial<Input<'inspection'>> | undefined)?.hiveId
-  const path = type === 'hive' ? 'hives' : type === 'apiary' ? 'apiaries' : type === 'inspection' ? `hives/${hiveId}/inspections` : undefined
+  const path = type === 'hive' ? 'hives' : type === 'apiary' ? 'apiaries' : type === 'inspection' ? `hives/${hiveId}/inspections` : type === 'photo' ? 'photos' : undefined
 
   const onDiscard = async () => {
     if (!confirm(t('sync.confirmDiscard', { name }))) return
@@ -127,6 +138,38 @@ function ProblemCard({ db, change, row, name, tenant }: { db: Database; change: 
   )
 }
 
+/** A photo whose image the server did not accept. */
+function UploadCard({ db, upload, name, tenant }: { db: Database; upload: Upload; name: string; tenant?: string }) {
+  const { t } = useTranslation()
+  const onDiscard = async () => {
+    if (!confirm(t('photo.confirmDiscard'))) return
+    await discardUpload(db, upload)
+    void sync()
+  }
+  const onRetry = async () => {
+    await retryUpload(db, upload)
+    void sync()
+  }
+  return (
+    <li className="card">
+      <h3>{name}</h3>
+      <p className="muted">{[t('types.photo'), tenant].filter(Boolean).join(', ')}</p>
+      <p>{problemText(t, upload.problem!.code)}</p>
+      <div className="form-buttons">
+        <button className="button" onClick={() => void onRetry()}>
+          {t('common.retry')}
+        </button>
+        <button className="button secondary" onClick={() => void onDiscard()}>
+          {t('photo.discard')}
+        </button>
+        <Link className="button secondary" to={`/t/${upload.tenantId}/photos/${upload.id}`}>
+          {t('sync.open')}
+        </Link>
+      </div>
+    </li>
+  )
+}
+
 /** The fields in which my version differs from the one on the server. */
 function Differences({ db, change, row }: { db: Database; change: Change; row: RecordRow }) {
   const { t } = useTranslation()
@@ -135,7 +178,7 @@ function Differences({ db, change, row }: { db: Database; change: Change; row: R
     return new Map(places.map((p) => [p.id, p.name]))
   }, [db, change.tenantId])
   if (!names) return null
-  const describe = { hive: describeHive, apiary: describeApiary, inspection: describeInspection }[change.type as string]
+  const describe = { hive: describeHive, apiary: describeApiary, inspection: describeInspection, photo: describePhoto }[change.type as string]
   if (!describe) return null
   const mine = describe(t, change.input as never, names)
   const theirs = describe(t, toInput(change.type, row.data) as never, names)
@@ -192,8 +235,13 @@ function describeHive(t: TFunction, h: Input<'hive'>, names: Names): Described {
   ]
 }
 
-function nameOf(change: Change, row?: RecordRow, hives?: Map<string, string>): string | undefined {
-  const content = { ...row?.data, ...change.input } as { name?: string; title?: string; hiveId?: string; inspectedAt?: string }
-  if (content.inspectedAt && content.hiveId) return [hives?.get(content.hiveId), formatDate(content.inspectedAt)].filter(Boolean).join(', ')
+/** Names a record. Inspections and photos are named after what they belong to. */
+async function nameOf(db: Database, key: Key): Promise<string | undefined> {
+  const [tenantId] = key
+  const content = { ...(await db.records.get(key))?.data, ...(await db.changes.get(key))?.input } as Partial<
+    Input<'hive'> & Input<'task'> & Input<'inspection'> & Input<'photo'>
+  >
+  if (content.ownerType && content.ownerId) return nameOf(db, [tenantId, content.ownerType, content.ownerId])
+  if (content.inspectedAt && content.hiveId) return [await nameOf(db, [tenantId, 'hive', content.hiveId]), formatDate(content.inspectedAt)].filter(Boolean).join(', ')
   return content.name ?? content.title
 }

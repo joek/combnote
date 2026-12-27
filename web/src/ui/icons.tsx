@@ -21,3 +21,5 @@ export const SyncIcon = icon(<><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 13a8 8 0
 export const OfflineIcon = icon(<><path d="M7 18.5h10a4 4 0 0 0 1.5-7.7A6 6 0 0 0 9 7M6.2 9.6A4.5 4.5 0 0 0 7 18.5" /><path d="M4 4l16 16" /></>)
 export const WarnIcon = icon(<><path d="M12 4l9.5 16h-19z" /><path d="M12 10v4.5M12 17.2v.1" /></>)
 export const ClockIcon = icon(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>)
+export const CameraIcon = icon(<><path d="M3.5 8h4L9 5h6l1.5 3h4v11.5h-17z" /><circle cx="12" cy="13.5" r="3.5" /></>)
+export const ImageIcon = icon(<><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" /></>)

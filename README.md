@@ -2,7 +2,7 @@
 
 A self-hosted beekeeping toolkit. Keep records of your apiaries and hives on your own server, and use them at the hive even without mobile reception.
 
-> **Status: early development.** The server handles login, tenants, members, API tokens, apiaries, hives, inspections, varroa counts, treatments, tags, queens, feedings, harvests, tasks, photos and synchronisation. The web app covers login, tenants, apiaries, hives and inspections, also offline; the other records follow.
+> **Status: early development.** The server handles login, tenants, members, API tokens, apiaries, hives, inspections, varroa counts, treatments, tags, queens, feedings, harvests, tasks, photos and synchronisation. The web app covers login, tenants, apiaries, hives, inspections and photos, also offline; the other records follow.
 
 ## Planned features
 
@@ -45,7 +45,7 @@ docker compose up -d --build
 
 The container includes the web app. Open the address from `BEEKEEPER_PUBLIC_URL`, log in as a super admin and create the first operation under "Administration". On an Android phone, choose "Add to home screen" in Chrome to install it.
 
-Register the two redirect URIs from `.env.example` at the OpenID Connect provider. Beekeeper needs such a provider and a reverse proxy with HTTPS. Data is stored in the volume `beekeeper-data`.
+Register the two redirect URIs from `.env.example` at the OpenID Connect provider. Beekeeper needs such a provider and a reverse proxy with HTTPS. The proxy must accept requests of up to 20 MB, otherwise photos are refused (nginx: `client_max_body_size 20m`). Data is stored in the volume `beekeeper-data`.
 
 ## Development
 

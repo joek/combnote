@@ -49,6 +49,32 @@ export interface StoredImage {
   blob: Blob
 }
 
+/** An image that still has to be sent. */
+export interface Upload {
+  tenantId: string
+  id: string
+  image: Blob
+  /** The server refused the image, and the user has to decide. */
+  problem?: Problem
+}
+
+/** The small version of a photo, kept for offline use. */
+export interface Thumbnail {
+  tenantId: string
+  id: string
+  image: Blob
+}
+
+/** A photo for an inspection that is being entered. */
+export interface DraftPhoto {
+  tenantId: string
+  hiveId: string
+  id: string
+  image: Blob
+  thumbnail: Blob
+  takenAt: string
+}
+
 /** An inspection that is being entered. It survives if the phone closes the app meanwhile. */
 export interface Draft {
   tenantId: string
@@ -66,6 +92,9 @@ export class Database extends Dexie {
   tenants!: EntityTable<SyncState, 'tenantId'>
   images!: EntityTable<StoredImage, 'id'>
   drafts!: Table<Draft, [tenantId: string, hiveId: string]>
+  draftPhotos!: Table<DraftPhoto, [tenantId: string, hiveId: string, id: string]>
+  uploads!: Table<Upload, [tenantId: string, id: string]>
+  thumbnails!: Table<Thumbnail, [tenantId: string, id: string]>
 
   constructor(readonly userId: string) {
     super(databaseName(userId))
@@ -76,6 +105,11 @@ export class Database extends Dexie {
     })
     this.version(2).stores({ images: 'id' })
     this.version(3).stores({ drafts: '[tenantId+hiveId], tenantId' })
+    this.version(4).stores({
+      draftPhotos: '[tenantId+hiveId+id], [tenantId+hiveId], tenantId',
+      uploads: '[tenantId+id], tenantId',
+      thumbnails: '[tenantId+id], tenantId',
+    })
   }
 }
 

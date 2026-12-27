@@ -1,22 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
 import { useSession } from '../data/session'
+import { useObjectUrl } from './useObjectUrl'
 
 /** The image of the user, or their initials. */
 export function Avatar({ large }: { large?: boolean }) {
   const { me, db } = useSession()
   const image = useLiveQuery(async () => (await db?.images.get('avatar'))?.blob, [db])
-  const [url, setUrl] = useState<string>()
-  useEffect(() => {
-    if (!image) return
-    const created = URL.createObjectURL(image)
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address must be released again
-    setUrl(created)
-    return () => {
-      setUrl(undefined)
-      URL.revokeObjectURL(created)
-    }
-  }, [image])
+  const url = useObjectUrl(image)
   const className = `avatar${large ? ' avatar-large' : ''}`
   if (me?.avatar && url) return <img className={className} src={url} alt="" />
   return (

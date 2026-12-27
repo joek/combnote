@@ -10,6 +10,7 @@ import { byName, optional, parseNumber } from '../ui/format'
 import { PlusIcon } from '../ui/icons'
 import { Loading, NotFound, Page, Pending } from '../ui/Page'
 import { HiveList } from './HiveList'
+import { PhotoSection } from './Photos'
 
 export function Apiaries() {
   const { t } = useTranslation()
@@ -115,6 +116,7 @@ export function Apiary() {
         </div>
         {here.length === 0 ? <p className="muted">{t('apiary.noHives')}</p> : <HiveList hives={here} />}
       </section>
+      <PhotoSection ownerType="apiary" ownerId={apiary.id} />
       {canEdit && (
         <section className="danger">
           {inUse ? (

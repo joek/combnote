@@ -31,6 +31,8 @@ export interface RequestOptions {
 export type Request = <T>(method: string, path: string, options?: RequestOptions) => Promise<Response<T>>
 
 const timeout = 30_000
+/** Images take long with poor reception. */
+const imageTimeout = 5 * 60_000
 
 export const request: Request = async <T>(method: string, path: string, options: RequestOptions = {}) => {
   const headers: Record<string, string> = { Accept: 'application/json' }
@@ -45,13 +47,15 @@ export const request: Request = async <T>(method: string, path: string, options:
       method,
       headers,
       body: content === undefined || content instanceof Blob ? content : JSON.stringify(content),
-      signal: AbortSignal.timeout(timeout),
+      signal: AbortSignal.timeout(content instanceof Blob ? imageTimeout : timeout),
     })
     ;({ status, ok } = response)
     text = await response.text()
   } catch (error) {
     throw new NetworkError('the server could not be reached', { cause: error })
   }
+  // Can also come from a reverse proxy with a lower limit, without details.
+  if (status === 413) throw new ApiError(status, 'too_large')
   let body: unknown
   try {
     body = text === '' ? undefined : JSON.parse(text)

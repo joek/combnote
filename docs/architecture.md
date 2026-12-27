@@ -49,7 +49,9 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 - File access sits behind the `blob.Store` interface, so S3-compatible storage can be added later. It becomes necessary if several server instances are needed.
 - Files never change after upload; replacing a photo creates a new one. The server writes to a temporary file, renames it, and only then marks the photo as uploaded.
 - Upload has two steps: create the metadata, then `PUT` the image. Both can be repeated safely. The app sends records first and photos afterwards, so a slow photo does not hold up inspection data.
-- The app scales photos down before storing them locally. The server accepts JPEG, PNG and WebP up to 20 MiB and 50 megapixels, checks the actual file type and creates a thumbnail.
+- The app scales photos down to 2,560 pixels on the longer side before storing them locally, and creates its own thumbnail. Images are sent while the app is open, after the records of all tenants; new entries go before the next image.
+- Photos of an unfinished inspection are part of its draft. They become records when the inspection is saved.
+- The server accepts JPEG, PNG and WebP up to 20 MiB and 50 megapixels, checks the actual file type and creates a thumbnail.
 - The server keeps only those parts of an image file that are needed to show the picture. This removes the location, other embedded data, and anything appended to the file. The picture is not compressed again. JPEG images keep their orientation.
 - Images are processed one at a time, because decoding a large one takes a lot of memory.
 - An upload changes the state of a photo, but not its version, because nobody edited the photo.

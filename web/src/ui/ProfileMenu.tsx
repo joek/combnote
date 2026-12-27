@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { unsent } from '../data/photos'
 import { logOut, useSession } from '../data/session'
 import { Avatar } from './Avatar'
 import { LogoutIcon, SettingsIcon } from './icons'
@@ -11,11 +12,11 @@ export function ProfileMenu() {
   const { me, db } = useSession()
   const menu = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'ready' | 'busy' | 'failed'>('ready')
-  const unsent = useLiveQuery(async () => db?.changes.count(), [db]) ?? 0
+  const waiting = useLiveQuery(async () => db && (await unsent(db)).count, [db]) ?? 0
   if (!me) return null
 
   const onLogout = async () => {
-    if (unsent > 0 && !confirm(t('profile.logoutUnsent'))) return
+    if (waiting > 0 && !confirm(t('profile.logoutUnsent'))) return
     setState('busy')
     try {
       await logOut()

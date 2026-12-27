@@ -86,8 +86,17 @@ export async function remove(db: Database, tenantId: string, type: RecordType, i
     const change = await db.changes.get(key)
     if (change?.op === 'create' && change.sent.length === 0) {
       await db.changes.delete(key)
-      // Nothing about this record has been sent either.
-      await db.changes.where({ tenantId }).filter((c) => (c.input as { hiveId?: string } | undefined)?.hiveId === id).delete()
+      // What belongs to this record has not been sent either: first its inspections and
+      // the like, then the photos of all of them.
+      const gone = new Set([id])
+      for (const field of ['hiveId', 'ownerId'] as const) {
+        const parts = await db.changes
+          .where({ tenantId })
+          .filter((c) => gone.has((c.input as Partial<Record<typeof field, string>> | undefined)?.[field] ?? ''))
+          .toArray()
+        for (const part of parts) gone.add(part.id)
+        await db.changes.bulkDelete(parts.map(keyOf))
+      }
       return
     }
     const row = await db.records.get(key)

@@ -19,8 +19,9 @@ export async function syncTenant(db: Database, request: Request, tenantId: strin
 
 /** Removes the local data of tenants the user no longer belongs to. */
 export async function forgetTenants(db: Database, keep: string[]): Promise<void> {
-  await db.transaction('rw', db.records, db.changes, db.tenants, db.drafts, async () => {
-    for (const table of [db.records, db.changes, db.tenants, db.drafts]) await table.where('tenantId').noneOf(keep).delete()
+  const tables = [db.records, db.changes, db.tenants, db.drafts, db.draftPhotos, db.uploads, db.thumbnails]
+  await db.transaction('rw', tables, async () => {
+    for (const table of tables) await table.where('tenantId').noneOf(keep).delete()
   })
 }
 
@@ -205,7 +206,10 @@ async function rebase(db: Database, request: Request, change: Change): Promise<b
 }
 
 async function refuse(db: Database, change: Change, error: ApiError): Promise<void> {
-  const problem = { code: error.code, fields: error.fields.map((f) => f.pointer) }
+  const fields = error.fields.map((f) => f.pointer)
+  // The record that a photo belongs to has been deleted.
+  const orphaned = change.type === 'photo' && fields.includes('/ownerId')
+  const problem = { code: orphaned ? 'not_found' : error.code, fields }
   await db.transaction('rw', db.changes, async () => {
     // Content edited during the transfer has not been refused.
     const current = await db.changes.get(keyOf(change))

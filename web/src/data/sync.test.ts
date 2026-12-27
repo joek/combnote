@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { ApiError, NetworkError } from '../api/client'
 import type { Request, Schemas } from '../api/client'
 import { Database } from './db'
+import { addDraftPhoto, addPhoto, discardUpload, finishDraft, retryUpload, syncPhotos, unsent } from './photos'
 import { create, discard, keyOf, list, remove, retry, update } from './store'
 import { forgetTenants, syncTenant } from './sync'
 import type { Input, RecordType, Stored } from './types'
@@ -21,11 +22,23 @@ class FakeServer {
   /** Called before a writing request is answered. */
   during?: () => Promise<unknown>
   offline = false
+  images = new Map<string, unknown>()
+  /** Answer to the next upload. */
+  refuseImage?: ApiError
 
   request: Request = async (method, path, options = {}) => {
     if (this.offline) throw new NetworkError('offline')
     const url = new URL(path, 'http://server')
-    const [name, id] = url.pathname.split('/').slice(5)
+    const [name, id, part] = url.pathname.split('/').slice(5)
+    if (part === 'content') {
+      this.log.push('PUT image')
+      if (this.refuseImage) throw this.refuseImage
+      const photo = this.records.get(id!)
+      if (!photo?.data) throw new ApiError(404, 'not_found')
+      this.images.set(id!, options.body)
+      Object.assign(photo, { data: { ...photo.data, state: 'uploaded' }, seq: ++this.seq })
+      return this.reply(200, photo.data)
+    }
     if (name === 'changes') return this.reply(200, this.changes(url.searchParams))
     const type = typeOrder.find((t) => recordTypes[t].path === name)!
     if (method !== 'GET') this.log.push(`${method} ${type}`)
@@ -312,6 +325,74 @@ test('data of tenants without membership is removed', async () => {
   await forgetTenants(db, ['other'])
   expect(await db.records.count()).toBe(0)
   expect(await db.changes.count()).toBe(1)
+})
+
+const picture = () => ({ image: new Blob(['full']), thumbnail: new Blob(['small']), takenAt: '2026-05-01T10:00:00.000Z' })
+const loaded: string[] = []
+const syncAll = async () => {
+  await sync()
+  await syncPhotos(db, server.request, async (path) => {
+    loaded.push(path)
+    return new Blob(['thumbnail'])
+  }, tenant, () => false)
+}
+
+test('photos of an unfinished inspection are sent after it', async () => {
+  const place = await create(db, tenant, 'apiary', { name: 'Garden' })
+  const hiveId = await create(db, tenant, 'hive', hiveIn(place))
+  await db.drafts.put({ tenantId: tenant, hiveId, form: {} })
+  await addDraftPhoto(db, tenant, hiveId, picture())
+  await syncAll()
+  expect(server.log).toEqual(['POST apiary', 'POST hive'])
+  const id = await finishDraft(db, tenant, { hiveId, inspectedAt: '2026-05-01T10:00:00Z' })
+  expect(await db.drafts.count() + (await db.draftPhotos.count())).toBe(0)
+  expect((await unsent(db)).count).toBe(2) // the image is not counted separately
+  await syncAll()
+  expect(server.log.slice(2)).toEqual(['POST inspection', 'POST photo', 'PUT image'])
+  const photo = (await list(db, tenant, 'photo'))[0]!
+  expect(photo).toMatchObject({ ownerType: 'inspection', ownerId: id, pending: false })
+  expect(server.images.has(photo.id)).toBe(true)
+  expect((await unsent(db)).count).toBe(0)
+  await syncAll()
+  expect(server.log).toHaveLength(5)
+  expect(loaded).toEqual([]) // the own thumbnail is still there
+})
+
+test('thumbnails from other devices are loaded and removed with the photo', async () => {
+  const [pending, ready] = [newId(), newId()]
+  server.put('photo', pending, { ownerType: 'hive', ownerId: 'h', state: 'pending' }, 1)
+  server.put('photo', ready, { ownerType: 'hive', ownerId: 'h', state: 'uploaded' }, 1)
+  await syncAll()
+  expect((await db.thumbnails.toArray()).map((x) => x.id)).toEqual([ready])
+  server.records.set(ready, { type: 'photo', seq: ++server.seq })
+  await syncAll()
+  expect(await db.thumbnails.count()).toBe(0)
+})
+
+test('a refused image waits for a decision', async () => {
+  server.put('apiary', 'a', { name: 'Garden' }, 1)
+  await addPhoto(db, tenant, { ownerType: 'apiary', ownerId: 'a' }, picture())
+  server.refuseImage = new ApiError(413, 'too_large')
+  await syncAll()
+  await syncAll()
+  expect(server.log).toEqual(['POST photo', 'PUT image'])
+  expect(await unsent(db)).toMatchObject({ count: 1, problems: 1 })
+  await retryUpload(db, (await db.uploads.toArray())[0]!)
+  await syncAll()
+  await discardUpload(db, (await db.uploads.toArray())[0]!)
+  await syncAll()
+  expect(server.log.slice(2)).toEqual(['PUT image', 'DELETE photo'])
+  expect((await db.uploads.count()) + (await db.thumbnails.count())).toBe(0)
+})
+
+test('deleting an unsent hive drops the photos of its inspections', async () => {
+  const hive = await create(db, tenant, 'hive', hiveIn('a'))
+  const inspection = await create(db, tenant, 'inspection', { hiveId: hive, inspectedAt: '2026-05-01T10:00:00Z' })
+  await addPhoto(db, tenant, { ownerType: 'inspection', ownerId: inspection }, picture())
+  await remove(db, tenant, 'hive', hive, {})
+  await syncAll()
+  expect(server.log).toEqual([])
+  expect((await db.uploads.count()) + (await db.thumbnails.count())).toBe(0)
 })
 
 test('new IDs are valid and sortable', () => {

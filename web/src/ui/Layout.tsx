@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { unsent } from '../data/photos'
 import type { Session } from '../data/session'
 import { logIn, loginError, useSession } from '../data/session'
 import { currentTenant } from './current'
@@ -71,18 +72,15 @@ const icons: Record<Session['sync'], () => React.JSX.Element> = {
 function SyncButton() {
   const { t } = useTranslation()
   const { db, sync, error } = useSession()
-  const counts = useLiveQuery(async () => {
-    const changes = (await db?.changes.toArray()) ?? []
-    return { all: changes.length, problems: changes.filter((c) => c.problem).length }
-  }, [db]) ?? { all: 0, problems: 0 }
+  const counts = useLiveQuery(async () => (db ? unsent(db) : undefined), [db]) ?? { count: 0, problems: 0 }
   const Icon = counts.problems > 0 ? WarnIcon : icons[sync]
   const state = t(`sync.${sync}`, { reason: error && problemText(t, error) })
-  const label = counts.problems > 0 ? t('sync.decide', { count: counts.problems }) : counts.all > 0 ? t('sync.unsent', { count: counts.all }) : state
+  const label = counts.problems > 0 ? t('sync.decide', { count: counts.problems }) : counts.count > 0 ? t('sync.unsent', { count: counts.count }) : state
   const warn = counts.problems > 0 || sync === 'failed' || sync === 'expired'
   return (
     <Link className={`sync-button${warn ? ' warn' : ''}${sync === 'running' ? ' running' : ''}`} to="/sync" aria-label={label} title={label}>
       <Icon />
-      {counts.all > 0 && <span className="count">{counts.all}</span>}
+      {counts.count > 0 && <span className="count">{counts.count}</span>}
     </Link>
   )
 }

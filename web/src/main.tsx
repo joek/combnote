@@ -9,6 +9,7 @@ import { Apiaries, Apiary, ApiaryEdit } from './pages/Apiaries'
 import { HiveEdit, HiveMove } from './pages/HiveForms'
 import { Hive, Hives } from './pages/Hives'
 import { Inspection, InspectionEdit, InspectionNew } from './pages/Inspections'
+import { Photo } from './pages/Photos'
 import { Settings } from './pages/Settings'
 import { EditorPages, Home, Login, TenantPages } from './pages/Start'
 import { SyncPage } from './pages/Sync'
@@ -32,6 +33,7 @@ const router = createBrowserRouter([
           { path: 'hives', element: <Hives /> },
           { path: 'hives/:hiveId', element: <Hive /> },
           { path: 'hives/:hiveId/inspections/:inspectionId', element: <Inspection /> },
+          { path: 'photos/:photoId', element: <Photo /> },
           { path: 'apiaries', element: <Apiaries /> },
           { path: 'apiaries/:apiaryId', element: <Apiary /> },
           {

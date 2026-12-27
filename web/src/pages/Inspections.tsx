@@ -1,19 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { TFunction } from 'i18next'
 import type { FormEvent } from 'react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Schemas } from '../api/client'
 import { questionAbout, sectionsWith } from '../data/frames'
+import type { DraftPhoto } from '../data/db'
+import { addDraftPhoto, dropDraft, finishDraft } from '../data/photos'
 import { sync } from '../data/session'
-import { create, remove, update, type View } from '../data/store'
+import { remove, update, type View } from '../data/store'
 import type { Input } from '../data/types'
 import { useRecords, useTenant } from '../ui/context'
 import { Choice, FormButtons, NotesField, RatingField, Stepper, TextField } from '../ui/forms'
 import { formatDate, formatNumber, formatTime, fromTimeField, optional, parseNumber, signed, toNumberField, toTimeField } from '../ui/format'
 import { PlusIcon } from '../ui/icons'
 import { Loading, NotFound, Page, Pending } from '../ui/Page'
+import { DraftPhotos, PhotoSection, usePhotoAdder } from './Photos'
 
 type Hive = View<'hive'>
 type InspectionView = View<'inspection'>
@@ -27,9 +30,14 @@ export function InspectionList({ hive }: { hive: Hive }) {
   const { t } = useTranslation()
   const { id: tenantId, canEdit } = useTenant()
   const all = useRecords('inspection')
+  const photos = useRecords('photo')
   const [expanded, setExpanded] = useState(false)
   const inspections = all?.filter((i) => i.hiveId === hive.id).sort(newestFirst)
   const base = `/t/${tenantId}/hives/${hive.id}/inspections`
+  const describe = (i: InspectionView) => {
+    const count = photos?.filter((p) => p.ownerId === i.id).length ?? 0
+    return [count > 0 && t('photo.count', { count }), summary(t, i)].filter(Boolean).join(', ')
+  }
   return (
     <section>
       <div className="section-head">
@@ -48,7 +56,7 @@ export function InspectionList({ hive }: { hive: Hive }) {
               <Link className="row" to={`${base}/${i.id}`}>
                 <span className="row-main">
                   <strong>{formatDate(i.inspectedAt)}</strong>
-                  <span className="muted">{summary(t, i)}</span>
+                  <span className="muted">{describe(i)}</span>
                 </span>
               </Link>
               <Pending view={i} />
@@ -165,6 +173,7 @@ export function Inspection() {
           ))}
       </dl>
       {inspection.notes && <p className="notes">{inspection.notes}</p>}
+      <PhotoSection ownerType="inspection" ownerId={inspection.id} />
       {canEdit && (
         <section className="danger">
           <button className="button danger-button" onClick={() => void onDelete()}>
@@ -266,11 +275,12 @@ export function InspectionNew() {
   const data = useInspections()
   const hiveId = data?.hive?.id
   const draft = useLiveQuery(async () => (hiveId ? ((await db.drafts.get([tenantId, hiveId])) ?? null) : undefined), [db, tenantId, hiveId])
+  const photos = useLiveQuery(async () => (hiveId ? db.draftPhotos.where({ tenantId, hiveId }).sortBy('id') : undefined), [db, tenantId, hiveId])
   if (!data) return <Loading />
   if (!data.hive) return <NotFound />
-  if (draft === undefined) return <Loading />
+  if (draft === undefined || !photos) return <Loading />
   const others = data.all.filter((i) => i.hiveId === hiveId)
-  return <InspectionForm key={hiveId} hive={data.hive} others={others} fresh={{ ...toForm(), ...sameWeather(data.hives, data.all, data.hive) }} draft={draft?.form as Form | undefined} />
+  return <InspectionForm key={hiveId} hive={data.hive} others={others} fresh={{ ...toForm(), ...sameWeather(data.hives, data.all, data.hive) }} draft={draft?.form as Form | undefined} photos={photos} />
 }
 
 /** Several hives are usually inspected one after the other, in the same weather. */
@@ -296,9 +306,11 @@ interface FormProps {
   inspection?: InspectionView
   fresh: Form
   draft?: Form
+  /** Photos of a new inspection. Those of an existing one are on its page. */
+  photos?: DraftPhoto[]
 }
 
-function InspectionForm({ hive, others, inspection: current, fresh, draft }: FormProps) {
+function InspectionForm({ hive, others, inspection: current, fresh, draft, photos }: FormProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { id: tenantId, db } = useTenant()
@@ -313,7 +325,13 @@ function InspectionForm({ hive, others, inspection: current, fresh, draft }: For
     setForm(next)
     if (!inspection) void db.drafts.put({ tenantId, hiveId: hive.id, form: next })
   }
-  const dropDraft = () => (inspection ? undefined : db.drafts.delete([tenantId, hive.id]))
+  const adder = usePhotoAdder((picture) => addDraftPhoto(db, tenantId, hive.id, picture))
+  const saving = useRef(false)
+  const abandon = async () => {
+    if (inspection) return
+    await adder.settled()
+    await dropDraft(db, tenantId, hive.id)
+  }
 
   const input = toInspection(form, hive.id, inspection)
   const before = sectionsWith(hive, others)
@@ -350,9 +368,15 @@ function InspectionForm({ hive, others, inspection: current, fresh, draft }: For
       return c.touched ? toSection(form[name], c.question && optional(c.reason)) : undefined
     }
     const complete = { ...input, broodSection: sectionOf('brood'), honeySection: sectionOf('honey') }
-    if (inspection) await update(db, tenantId, 'inspection', inspection.id, complete, inspection.basis)
-    else await create(db, tenantId, 'inspection', complete)
-    await dropDraft()
+    if (saving.current) return // pressed twice while a picture was being prepared
+    saving.current = true
+    try {
+      await adder.settled()
+      if (inspection) await update(db, tenantId, 'inspection', inspection.id, complete, inspection.basis)
+      else await finishDraft(db, tenantId, complete)
+    } finally {
+      saving.current = false
+    }
     void sync()
     await navigate(back, { replace: true })
   }
@@ -374,7 +398,7 @@ function InspectionForm({ hive, others, inspection: current, fresh, draft }: For
               type="button"
               className="button secondary"
               onClick={() => {
-                void dropDraft()
+                void abandon()
                 setForm(fresh)
                 setRestored(false)
               }}
@@ -459,7 +483,19 @@ function InspectionForm({ hive, others, inspection: current, fresh, draft }: For
           </div>
           <NotesField value={form.notes} onChange={(notes) => change({ notes })} />
         </div>
-        <FormButtons back={back} onCancel={() => void dropDraft()} />
+        {photos && (
+          <DraftPhotos
+            photos={photos}
+            adder={{
+              ...adder,
+              add: (files) => {
+                change({}) // a photo alone also makes a draft
+                adder.add(files)
+              },
+            }}
+          />
+        )}
+        <FormButtons back={back} onCancel={() => void abandon()} />
       </form>
     </Page>
   )

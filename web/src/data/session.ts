@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Schemas } from '../api/client'
 import { ApiError, NetworkError, get, getImage, request } from '../api/client'
 import { Database } from './db'
+import { syncPhotos } from './photos'
 import { forgetTenants, syncTenant } from './sync'
 
 export type Me = Schemas['Me']
@@ -106,6 +107,7 @@ async function run() {
     await forgetTenants(state.db!, tenants)
     await loadAvatar(state.db!, me)
     for (const id of tenants) await syncTenant(state.db!, request, id)
+    for (const id of tenants) await syncPhotos(state.db!, request, getImage, id, () => again)
     set({ sync: 'idle', error: undefined })
   } catch (error) {
     if (error instanceof NetworkError) {
