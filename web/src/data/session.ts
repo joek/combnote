@@ -131,6 +131,11 @@ async function loadAvatar(db: Database, me: Me) {
   if (blob) await db.images.put({ id: 'avatar', checksum: me.avatar, blob })
 }
 
+/** Loads the user's memberships and roles after they were changed on this device. */
+export async function refreshMe(): Promise<void> {
+  open(await get<Me>('/api/v1/me'))
+}
+
 /** Changes the user's own profile. This needs a connection. */
 export async function changeProfile(method: 'PUT' | 'DELETE', path: '' | '/avatar', body?: unknown): Promise<void> {
   await request(method, `/api/v1/me${path}`, { body })

@@ -11,6 +11,7 @@ import { Harvest, HarvestNew } from './pages/Harvests'
 import { HiveEdit, HiveMove } from './pages/HiveForms'
 import { Hive, Hives } from './pages/Hives'
 import { Inspection, InspectionEdit, InspectionNew } from './pages/Inspections'
+import { Members } from './pages/Members'
 import { Photo } from './pages/Photos'
 import { Product, Products } from './pages/Products'
 import { Queen, QueenNew, Queens } from './pages/Queens'
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
           { path: 'harvests/:harvestId', element: <Harvest /> },
           { path: 'tasks', element: <Tasks /> },
           { path: 'tasks/:taskId', element: <Task /> },
+          { path: 'members', element: <Members /> },
           { path: 'scan', element: <Scan /> },
           { path: 'queens', element: <Queens /> },
           { path: 'queens/:queenId', element: <Queen /> },

@@ -234,6 +234,13 @@ input, select, textarea { width: 100%; min-height: var(--target); padding: 10px 
 .camera { width: 100%; max-width: 420px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); background: #000; }
 .tag-value { overflow-wrap: anywhere; }
 
+/* Members */
+.members .row { flex-wrap: wrap; }
+.members .row-main { flex: 1 1 180px; }
+.member-actions { display: flex; align-items: center; gap: 10px; }
+.member-actions select { width: auto; }
+.members + section, section .card { margin-top: 16px; }
+
 /* Photos */
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .photo { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); text-align: center; font-size: .85rem; text-decoration: none; }
