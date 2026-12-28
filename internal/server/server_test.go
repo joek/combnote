@@ -48,7 +48,7 @@ func newEnv(t *testing.T) *testEnv {
 	e.url = srv.URL
 	e.app = New(config.Config{
 		PublicURL: srv.URL, OIDCIssuer: e.provider.URL, OIDCClientID: "client", OIDCClientSecret: "secret",
-		SuperAdmins: []string{"admin"}, SessionTTL: time.Hour, APIDocs: true, OIDCLogout: true,
+		SuperAdmins: []string{"admin"}, SessionTTL: time.Hour, APIDocs: true, MCP: true, OIDCLogout: true,
 	}, db, blobs, fstest.MapFS{})
 	if e.handler, err = e.app.Handler(); err != nil {
 		t.Fatal(err)

@@ -8,7 +8,7 @@ Status: draft, 2026-12-24. Items marked **(proposed)** still need confirmation.
 - Run as a single self-hosted container.
 - Offer one documented API for the web app, scripts and devices.
 
-Not in the first version: AI features, audio uploads, iOS, PostgreSQL, sharing single apiaries, equipment tracking.
+Not in the first version: AI features inside the app, audio uploads, iOS, PostgreSQL, sharing single apiaries, equipment tracking.
 
 ## Overview
 
@@ -33,6 +33,16 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 - The server offers Swagger UI at `/api/docs`. It uses the normal login and can be turned off with `COMBNOTE_API_DOCS=false`.
 - Errors use RFC 9457 problem details. If a login fails in a browser, the server instead redirects to the app with the error code. Lists use cursor pagination.
 - Timestamps are UTC in RFC 3339 format.
+
+## AI tools (MCP)
+
+- AI tools connect at `/mcp` with the Model Context Protocol (streamable HTTP, without sessions). `COMBNOTE_MCP=false` turns it off. Users find the setup in [mcp.md](mcp.md).
+- The MCP server (`internal/mcpserver`) is a client of the API within the same process. Every tool sends requests with the caller's API token to the handler that also serves other clients, so login, roles, validation and rules exist only once. The session cookie is not accepted.
+- The schemas of the tools come from the API spec. A new field or filter becomes available without a change in the MCP server; a new type of record needs an entry in `allTypes`.
+- There are no tools for deleting, because a deleted hive takes its history with it. A viewer token gets only the reading tools.
+- When creating records, the AI chooses an `importKey`, and the server derives the record ID from it. Repeating an import therefore creates no duplicates.
+- Fields that the API does not know are refused, not ignored as in the API. Otherwise the AI would believe that they had been saved.
+- ChatGPT accepts only OAuth. That would make CombNote an authorization server with a consent page, short-lived tokens and Client ID Metadata Documents. The tools would not change.
 
 ## Persistence
 
@@ -258,4 +268,4 @@ A hive that has treatments cannot be deleted, and neither can a product that tre
 
 ## Later
 
-AI is planned as a separate, self-hosted feature. It should use the public API like any other client, so nothing needs to be prepared for it now.
+AI features inside the app are planned as a separate, self-hosted service. It should use the public API or MCP like any other client, so nothing needs to be prepared for it now.

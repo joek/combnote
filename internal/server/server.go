@@ -18,6 +18,7 @@ import (
 	"github.com/joek/combnote/internal/auth"
 	"github.com/joek/combnote/internal/blob"
 	"github.com/joek/combnote/internal/config"
+	"github.com/joek/combnote/internal/mcpserver"
 	"github.com/joek/combnote/internal/store"
 	"github.com/joek/combnote/internal/webapp"
 )
@@ -31,7 +32,8 @@ type Server struct {
 	blobs  blob.Store
 	// uploads limits the number of images processed at the same time.
 	uploads chan struct{}
-	app     fs.FS // the built web app
+	app     fs.FS  // the built web app
+	Version string // reported to AI tools; set it before calling Handler
 }
 
 var _ api.StrictServerInterface = (*Server)(nil)
@@ -87,12 +89,19 @@ func (s *Server) Handler() (http.Handler, error) {
 		}
 		mux.Handle(apidocs.Path, apidocs.Handler(data)) // also redirects from the path without a slash
 	}
+	if s.config.MCP {
+		handler, err := mcpserver.New(checked, spec, s.Version)
+		if err != nil {
+			return nil, fmt.Errorf("prepare MCP server: %w", err)
+		}
+		mux.Handle(mcpserver.Path, handler)
+	}
 	return logRequests(mux), nil
 }
 
 // isServerPath reports whether a path belongs to the API and not to the web app.
 func isServerPath(path string) bool {
-	return path == "/healthz" || path == "/readyz" || path == "/api" || strings.HasPrefix(path, "/api/") || strings.HasPrefix(path, "/auth/")
+	return path == "/healthz" || path == "/readyz" || path == "/api" || path == mcpserver.Path || strings.HasPrefix(path, "/api/") || strings.HasPrefix(path, "/auth/")
 }
 
 // CleanUp removes expired sessions and the files of deleted photos until ctx ends.

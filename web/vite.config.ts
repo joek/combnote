@@ -29,7 +29,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png}'],
         navigateFallback: '/index.html',
         // These belong to the server, not to the app.
-        navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/healthz$/, /^\/readyz$/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/mcp$/, /^\/healthz$/, /^\/readyz$/],
       },
     }),
   ],

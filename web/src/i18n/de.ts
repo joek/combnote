@@ -451,6 +451,8 @@ export const de: Translation = {
     once: 'Kopiere das Token jetzt. Es kann nicht noch einmal angezeigt werden.',
     copy: 'Kopieren',
     copied: 'Kopiert',
+    copyAddress: 'Adresse kopieren',
+    aiTools: 'KI-Werkzeuge verbinden sich mit dieser Adresse und derselben Kopfzeile:',
     usage: 'Sende es bei jeder Anfrage als',
     createdBy: 'angelegt von {{name}} am {{date}}',
     lastUsed: 'Zuletzt verwendet am {{date}}',

@@ -22,6 +22,7 @@ type Config struct {
 	SessionTTL       time.Duration
 	OIDCLogout       bool // logging out also ends the login at the provider
 	APIDocs          bool // serve Swagger UI
+	MCP              bool // let AI tools connect
 }
 
 // SecureCookies reports whether cookies may only be sent over HTTPS.
@@ -76,6 +77,10 @@ func load(getenv func(string) string, readFile func(string) ([]byte, error)) (Co
 	c.APIDocs, err = strconv.ParseBool(withDefault(getenv("COMBNOTE_API_DOCS"), "true"))
 	if err != nil {
 		errs = append(errs, errors.New("COMBNOTE_API_DOCS must be true or false"))
+	}
+	c.MCP, err = strconv.ParseBool(withDefault(getenv("COMBNOTE_MCP"), "true"))
+	if err != nil {
+		errs = append(errs, errors.New("COMBNOTE_MCP must be true or false"))
 	}
 	c.OIDCLogout, err = strconv.ParseBool(withDefault(getenv("COMBNOTE_OIDC_LOGOUT"), "true"))
 	if err != nil {

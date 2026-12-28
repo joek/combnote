@@ -449,6 +449,8 @@ export const en = {
     once: 'Copy the token now. It cannot be shown again.',
     copy: 'Copy',
     copied: 'Copied',
+    copyAddress: 'Copy address',
+    aiTools: 'AI tools connect to this address with the same header:',
     usage: 'Send it with every request as',
     createdBy: 'created by {{name}} on {{date}}',
     lastUsed: 'Last used on {{date}}',

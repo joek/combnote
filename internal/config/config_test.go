@@ -18,7 +18,7 @@ func TestLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.PublicURL != "https://bees.example.com" || len(c.SuperAdmins) != 2 || !c.SecureCookies() || !c.APIDocs || !c.OIDCLogout {
+	if c.PublicURL != "https://bees.example.com" || len(c.SuperAdmins) != 2 || !c.SecureCookies() || !c.APIDocs || !c.MCP || !c.OIDCLogout {
 		t.Errorf("unexpected config: %+v", c)
 	}
 
@@ -27,6 +27,7 @@ func TestLoad(t *testing.T) {
 		"COMBNOTE_OIDC_CLIENT_ID": "",
 		"COMBNOTE_SESSION_TTL":    "-1h",
 		"COMBNOTE_API_DOCS":       "maybe",
+		"COMBNOTE_MCP":            "maybe",
 	} {
 		_, err := load(func(k string) string {
 			if k == key {

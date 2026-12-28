@@ -120,23 +120,33 @@ function TokenList() {
 /** The token itself. The server cannot show it again. */
 function Secret({ token }: { token: Schemas['ApiTokenCreated'] }) {
   const { t } = useTranslation()
-  const [copied, setCopied] = useState(false)
+  const address = `${location.origin}/mcp`
   return (
     <section>
       <div className="card" role="status">
         <h3>{t('token.created', { name: token.name })}</h3>
         <p>{t('token.once')}</p>
         <code className="secret">{token.secret}</code>
-        {'clipboard' in navigator && (
-          <button className="button secondary" onClick={() => void navigator.clipboard.writeText(token.secret).then(() => setCopied(true))}>
-            {t(copied ? 'token.copied' : 'token.copy')}
-          </button>
-        )}
+        <CopyButton label={t('token.copy')} value={token.secret} />
         <p className="muted">
           {t('token.usage')} <code>Authorization: Bearer …</code>
         </p>
+        <p className="muted">{t('token.aiTools')}</p>
+        <code className="secret">{address}</code>
+        <CopyButton label={t('token.copyAddress')} value={address} />
       </div>
     </section>
+  )
+}
+
+function CopyButton({ label, value }: { label: string; value: string }) {
+  const { t } = useTranslation()
+  const [copied, setCopied] = useState(false)
+  if (!('clipboard' in navigator)) return null // only available over HTTPS
+  return (
+    <button className="button secondary" onClick={() => void navigator.clipboard.writeText(value).then(() => setCopied(true))}>
+      {copied ? t('token.copied') : label}
+    </button>
   )
 }
 

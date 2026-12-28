@@ -21,9 +21,10 @@ A self-hosted beekeeping toolkit. Keep records of your apiaries and hives on you
 - **Tags:** open a hive by scanning its NFC tag or QR code
 - **Shared access:** several beekeeping operations on one server, with the roles owner, editor and viewer
 - **API:** everything the app can do is also available to scripts and devices, with an API token
+- **AI tools:** import data, add records and ask questions with claude.ai, Hermes and other tools that support MCP
 - **German and English**
 
-Planned: PDF export of the treatment register, food store estimates, a Bluetooth tag scanner and self-hosted AI features.
+Planned: PDF export of the treatment register, food store estimates, a Bluetooth tag scanner and AI features inside the app.
 
 ## Installation
 
@@ -152,6 +153,10 @@ curl -H "Authorization: Bearer $TOKEN" https://bees.example.com/api/v1/tenants/$
 ```
 
 The tenant ID is the first ID in the address of every page: `/t/<tenant ID>/hives`.
+
+## AI tools
+
+AI tools connect to `https://bees.example.com/mcp` with an API token. They can read, add and change records, but not delete them. Nothing is sent to an AI provider unless you connect a tool. See [Using CombNote with AI tools](docs/mcp.md) for the setup and for importing existing data.
 
 ## Development
 

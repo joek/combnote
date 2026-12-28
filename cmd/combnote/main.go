@@ -68,6 +68,7 @@ func serve() error {
 	defer blobs.Close()
 
 	app := server.New(c, db, blobs, web.Files())
+	app.Version = version
 	handler, err := app.Handler()
 	if err != nil {
 		return err
