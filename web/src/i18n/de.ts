@@ -444,6 +444,13 @@ export const de: Translation = {
       editor: 'Kann Einträge auch anlegen, ändern und löschen.',
       owner: 'Kann außerdem die Angaben zur Imkerei ändern. Mitglieder und Tokens lassen sich mit einem Token nicht verwalten.',
     },
+    access: 'Verwendung',
+    accessName: { mcp: 'Nur KI-Werkzeuge', api: 'Skripte, Geräte und KI-Werkzeuge' },
+    accessHelp: {
+      mcp: 'Funktioniert nur für KI-Werkzeuge, die sich über MCP verbinden. Sie können nichts löschen.',
+      api: 'Funktioniert für die gesamte API.',
+    },
+    mcpRoleHelp: { viewer: 'Die KI kann alle Einträge lesen.', editor: 'Die KI kann Einträge auch anlegen und ändern.' },
     until: 'Gültig bis',
     untilHelp: 'Leer lassen für ein Token ohne Ablauf.',
     create: 'Token anlegen',

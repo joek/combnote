@@ -442,6 +442,13 @@ export const en = {
       editor: 'Can also add, change and delete records.',
       owner: 'Can also change the operation details. Members and tokens cannot be managed with a token.',
     },
+    access: 'Use',
+    accessName: { mcp: 'AI tools only', api: 'Scripts, devices and AI tools' },
+    accessHelp: {
+      mcp: 'Works only for AI tools that connect through MCP. They cannot delete anything.',
+      api: 'Works for the whole API.',
+    },
+    mcpRoleHelp: { viewer: 'The AI can read all records.', editor: 'The AI can also add and change records.' },
     until: 'Valid until',
     untilHelp: 'Leave empty for a token without an end.',
     create: 'Create token',

@@ -11,8 +11,11 @@ import { errorText } from '../ui/problem'
 
 type Token = Schemas['ApiToken']
 type Role = Schemas['Role']
+type Access = Schemas['ApiTokenAccess']
 
-const roles: Role[] = ['viewer', 'editor', 'owner']
+const accesses: Access[] = ['api', 'mcp']
+/** For AI tools, an owner's token could do no more than an editor's. */
+const roles: Record<Access, Role[]> = { api: ['viewer', 'editor', 'owner'], mcp: ['viewer', 'editor'] }
 
 /** API tokens for scripts and devices. Only owners see them, and only with a connection. */
 export function Tokens() {
@@ -56,6 +59,7 @@ function TokenList() {
   }
   const details = (x: Token) => [
     [t(`role.${x.role}`), t('token.createdBy', { name: data?.names.get(x.createdBy) ?? t('common.unknown'), date: formatDate(x.createdAt) })].join(', '),
+    t(`token.accessName.${x.access}`),
     x.lastUsedAt ? t('token.lastUsed', { date: formatDate(x.lastUsedAt) }) : t('token.neverUsed'),
   ]
   const expired = (x: Token) => x.expiresAt !== undefined && Date.parse(x.expiresAt) <= data!.loadedAt
@@ -153,13 +157,14 @@ function CopyButton({ label, value }: { label: string; value: string }) {
 function TokenForm({ path, onCreated }: { path: string; onCreated: (token: Schemas['ApiTokenCreated']) => Promise<void> }) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
+  const [access, setAccess] = useState<Access>('api')
   const [role, setRole] = useState<Role>('viewer')
   const [until, setUntil] = useState('')
   const [state, setState] = useState<{ busy?: boolean; error?: unknown }>({})
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()
     setState({ busy: true })
-    const body: Schemas['ApiTokenCreate'] = { name: name.trim(), role, expiresAt: until ? new Date(`${until}T23:59:59`).toISOString() : undefined }
+    const body: Schemas['ApiTokenCreate'] = { name: name.trim(), access, role, expiresAt: until ? new Date(`${until}T23:59:59`).toISOString() : undefined }
     try {
       const { body: token } = await request<Schemas['ApiTokenCreated']>('POST', path, { body })
       setName('')
@@ -175,7 +180,17 @@ function TokenForm({ path, onCreated }: { path: string; onCreated: (token: Schem
       <h2>{t('token.new')}</h2>
       <form onSubmit={(e) => void onSubmit(e)}>
         <TextField label={t('common.name')} required pattern=".*\S.*" maxLength={200} help={t('token.nameHelp')} value={name} onChange={setName} />
-        <SelectField label={t('member.role')} help={t(`token.roleHelp.${role}`)} value={role} onChange={(value) => setRole(value as Role)} options={roles.map((value) => ({ value, label: t(`role.${value}`) }))} />
+        <SelectField
+          label={t('token.access')}
+          help={t(`token.accessHelp.${access}`)}
+          value={access}
+          onChange={(value) => {
+            setAccess(value as Access)
+            if (value === 'mcp' && role === 'owner') setRole('editor')
+          }}
+          options={accesses.map((value) => ({ value, label: t(`token.accessName.${value}`) }))}
+        />
+        <SelectField label={t('member.role')} help={t(access === 'mcp' && role !== 'owner' ? `token.mcpRoleHelp.${role}` : `token.roleHelp.${role}`)} value={role} onChange={(value) => setRole(value as Role)} options={roles[access].map((value) => ({ value, label: t(`role.${value}`) }))} />
         <TextField label={t('token.until')} optional type="date" min={toDateField()} help={t('token.untilHelp')} value={until} onChange={setUntil} />
         {state.error !== undefined && (
           <p className="field-error" role="alert">

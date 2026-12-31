@@ -50,7 +50,10 @@ func (r *response) SetWriteDeadline(time.Time) error { return nil }
 func (r *response) ok() bool { return r.status >= 200 && r.status < 300 }
 
 // apiError is a refusal by the API that the AI can read and react to.
-type apiError struct{ api.Problem }
+type apiError struct {
+	api.Problem
+	retryAfter string
+}
 
 func (e *apiError) Error() string {
 	var text strings.Builder
@@ -67,7 +70,7 @@ func (e *apiError) Error() string {
 }
 
 func (r *response) problem() error {
-	e := &apiError{}
+	e := &apiError{retryAfter: r.header.Get("Retry-After")}
 	if err := json.Unmarshal(r.body.Bytes(), &e.Problem); err != nil || e.Code == "" {
 		return fmt.Errorf("the server answered with status %d", r.status)
 	}

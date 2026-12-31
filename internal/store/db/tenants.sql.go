@@ -43,8 +43,8 @@ func (q *Queries) CountOtherOwners(ctx context.Context, arg CountOtherOwnersPara
 }
 
 const createApiToken = `-- name: CreateApiToken :one
-INSERT INTO api_tokens (id, tenant_id, name, role, token_hash, created_by, created_at, expires_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, tenant_id, name, role, token_hash, created_by, created_at, expires_at, last_used_at
+INSERT INTO api_tokens (id, tenant_id, name, role, access, token_hash, created_by, created_at, expires_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, tenant_id, name, role, token_hash, created_by, created_at, expires_at, last_used_at, access
 `
 
 type CreateApiTokenParams struct {
@@ -52,6 +52,7 @@ type CreateApiTokenParams struct {
 	TenantID  string
 	Name      string
 	Role      string
+	Access    string
 	TokenHash string
 	CreatedBy string
 	CreatedAt int64
@@ -64,6 +65,7 @@ func (q *Queries) CreateApiToken(ctx context.Context, arg CreateApiTokenParams) 
 		arg.TenantID,
 		arg.Name,
 		arg.Role,
+		arg.Access,
 		arg.TokenHash,
 		arg.CreatedBy,
 		arg.CreatedAt,
@@ -80,6 +82,7 @@ func (q *Queries) CreateApiToken(ctx context.Context, arg CreateApiTokenParams) 
 		&i.CreatedAt,
 		&i.ExpiresAt,
 		&i.LastUsedAt,
+		&i.Access,
 	)
 	return i, err
 }
@@ -209,7 +212,7 @@ func (q *Queries) DeleteMembership(ctx context.Context, arg DeleteMembershipPara
 }
 
 const getApiTokenByHash = `-- name: GetApiTokenByHash :one
-SELECT api_tokens.id, api_tokens.tenant_id, api_tokens.name, api_tokens.role, api_tokens.token_hash, api_tokens.created_by, api_tokens.created_at, api_tokens.expires_at, api_tokens.last_used_at, users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at, users.display_name, users.avatar
+SELECT api_tokens.id, api_tokens.tenant_id, api_tokens.name, api_tokens.role, api_tokens.token_hash, api_tokens.created_by, api_tokens.created_at, api_tokens.expires_at, api_tokens.last_used_at, api_tokens.access, users.id, users.issuer, users.subject, users.name, users.email, users.email_verified, users.created_at, users.last_login_at, users.display_name, users.avatar
 FROM api_tokens JOIN users ON users.id = api_tokens.created_by
 WHERE api_tokens.token_hash = ?1
   AND (api_tokens.expires_at IS NULL OR api_tokens.expires_at > ?2)
@@ -238,6 +241,7 @@ func (q *Queries) GetApiTokenByHash(ctx context.Context, arg GetApiTokenByHashPa
 		&i.ApiToken.CreatedAt,
 		&i.ApiToken.ExpiresAt,
 		&i.ApiToken.LastUsedAt,
+		&i.ApiToken.Access,
 		&i.User.ID,
 		&i.User.Issuer,
 		&i.User.Subject,
@@ -326,7 +330,7 @@ func (q *Queries) GetTenant(ctx context.Context, id string) (Tenant, error) {
 }
 
 const listApiTokens = `-- name: ListApiTokens :many
-SELECT id, tenant_id, name, role, token_hash, created_by, created_at, expires_at, last_used_at FROM api_tokens WHERE tenant_id = ? ORDER BY id
+SELECT id, tenant_id, name, role, token_hash, created_by, created_at, expires_at, last_used_at, access FROM api_tokens WHERE tenant_id = ? ORDER BY id
 `
 
 func (q *Queries) ListApiTokens(ctx context.Context, tenantID string) ([]ApiToken, error) {
@@ -348,6 +352,7 @@ func (q *Queries) ListApiTokens(ctx context.Context, tenantID string) ([]ApiToke
 			&i.CreatedAt,
 			&i.ExpiresAt,
 			&i.LastUsedAt,
+			&i.Access,
 		); err != nil {
 			return nil, err
 		}

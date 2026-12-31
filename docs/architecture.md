@@ -91,6 +91,8 @@ Android phone / desktop browser        Scripts, Home Assistant, sensors
 
 - Shown once and stored only as a hash.
 - Revocable, with an optional expiry.
+- Usable for the API and MCP, or only for MCP. The second kind can delete nothing even if it is stolen, because the MCP server has no tools for that. The API refuses it with `mcp_only`.
+- After 20 requests per minute with invalid tokens, a client gets 429 instead of 401, and the log contains one warning with its address. Valid tokens are never refused, because clients can share an address. The address comes from the last entry of `X-Forwarded-For` if the connection comes from a private address, otherwise from the connection.
 - Bound to one tenant and one role. The effective role is the lower of the token's role and its creator's current role.
 
 ## Authorization

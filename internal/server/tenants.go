@@ -263,9 +263,13 @@ func (s *Server) CreateApiToken(ctx context.Context, request api.CreateApiTokenR
 		ms := store.Millis(*t)
 		expiresAt = &ms
 	}
+	access := api.Api
+	if request.Body.Access != nil {
+		access = *request.Body.Access
+	}
 	secret := "cn_" + auth.NewSecret()
 	row, err := s.store.CreateApiToken(ctx, db.CreateApiTokenParams{
-		ID: newID(), TenantID: request.TenantId.String(), Name: name, Role: string(request.Body.Role),
+		ID: newID(), TenantID: request.TenantId.String(), Name: name, Role: string(request.Body.Role), Access: string(access),
 		TokenHash: auth.Hash(secret), CreatedBy: caller(ctx).user.ID, CreatedAt: store.Millis(now), ExpiresAt: expiresAt,
 	})
 	if err != nil {
@@ -273,7 +277,7 @@ func (s *Server) CreateApiToken(ctx context.Context, request api.CreateApiTokenR
 	}
 	t := toAPIToken(row)
 	return api.CreateApiToken201JSONResponse{
-		Id: t.Id, Name: t.Name, Role: t.Role, CreatedBy: t.CreatedBy, CreatedAt: t.CreatedAt, ExpiresAt: t.ExpiresAt, Secret: secret,
+		Id: t.Id, Name: t.Name, Role: t.Role, Access: t.Access, CreatedBy: t.CreatedBy, CreatedAt: t.CreatedAt, ExpiresAt: t.ExpiresAt, Secret: secret,
 	}, nil
 }
 
@@ -337,7 +341,7 @@ func toInvitation(i db.Invitation) api.Invitation {
 
 func toAPIToken(t db.ApiToken) api.ApiToken {
 	return api.ApiToken{
-		Id: uuid.MustParse(t.ID), Name: t.Name, Role: api.Role(t.Role), CreatedBy: uuid.MustParse(t.CreatedBy),
+		Id: uuid.MustParse(t.ID), Name: t.Name, Role: api.Role(t.Role), Access: api.ApiTokenAccess(t.Access), CreatedBy: uuid.MustParse(t.CreatedBy),
 		CreatedAt: store.Time(t.CreatedAt), ExpiresAt: store.OptionalTime(t.ExpiresAt), LastUsedAt: store.OptionalTime(t.LastUsedAt),
 	}
 }

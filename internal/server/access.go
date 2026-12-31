@@ -53,6 +53,8 @@ type contextKey struct{ name string }
 var (
 	principalKey = contextKey{"principal"}
 	requestKey   = contextKey{"request"}
+	clientKey    = contextKey{"client"} // address, for failed attempts
+	mcpKey       = contextKey{"mcp"}    // set if the request comes from the MCP server
 )
 
 // caller returns the principal. It must only be used in operations that require authentication.
@@ -152,10 +154,17 @@ func (a *access) authenticate(r *http.Request, security openapi3.SecurityRequire
 		nowMillis := store.Millis(now)
 		row, err := a.store.GetApiTokenByHash(ctx, db.GetApiTokenByHashParams{TokenHash: auth.Hash(strings.TrimSpace(secret)), Now: &nowMillis})
 		if errors.Is(err, sql.ErrNoRows) {
+			client, _ := ctx.Value(clientKey).(string)
+			if wait := a.failures.add(ctx, client, now); wait > 0 {
+				return nil, &tooManyAttempts{wait}
+			}
 			return nil, errUnauthorized
 		}
 		if err != nil {
 			return nil, err
+		}
+		if row.ApiToken.Access == string(api.Mcp) && ctx.Value(mcpKey) == nil {
+			return nil, newProblem(http.StatusForbidden, "mcp_only", "This token can only be used by AI tools at /mcp.")
 		}
 		if !accepts(schemeToken) {
 			return nil, newProblem(http.StatusForbidden, "session_required", "This operation cannot be used with an API token.")

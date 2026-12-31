@@ -1170,9 +1170,17 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        /**
+         * @description - `api`: the token works for the API and for AI tools (MCP).
+         *     - `mcp`: the token works only for AI tools at `/mcp`, which offers no deleting.
+         * @enum {string}
+         */
+        ApiTokenAccess: "api" | "mcp";
         ApiTokenCreate: {
             name: string;
             role: components["schemas"]["Role"];
+            /** @description Where the token can be used. `api` if omitted. */
+            access?: components["schemas"]["ApiTokenAccess"];
             /**
              * Format: date-time
              * @description Omit for a token without expiry.
@@ -1185,6 +1193,7 @@ export interface components {
             id: string;
             name: string;
             role: components["schemas"]["Role"];
+            access: components["schemas"]["ApiTokenAccess"];
             /** Format: uuid */
             createdBy: string;
             /** Format: date-time */

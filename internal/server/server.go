@@ -31,9 +31,10 @@ type Server struct {
 	now    func() time.Time
 	blobs  blob.Store
 	// uploads limits the number of images processed at the same time.
-	uploads chan struct{}
-	app     fs.FS  // the built web app
-	Version string // reported to AI tools; set it before calling Handler
+	uploads  chan struct{}
+	failures failures
+	app      fs.FS  // the built web app
+	Version  string // reported to AI tools; set it before calling Handler
 }
 
 var _ api.StrictServerInterface = (*Server)(nil)
@@ -90,7 +91,9 @@ func (s *Server) Handler() (http.Handler, error) {
 		mux.Handle(apidocs.Path, apidocs.Handler(data)) // also redirects from the path without a slash
 	}
 	if s.config.MCP {
-		handler, err := mcpserver.New(checked, spec, s.Version)
+		handler, err := mcpserver.New(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			checked.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), mcpKey, true)))
+		}), spec, s.Version)
 		if err != nil {
 			return nil, fmt.Errorf("prepare MCP server: %w", err)
 		}
@@ -165,6 +168,6 @@ func logRequests(next http.Handler) http.Handler {
 		}()
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		next.ServeHTTP(rec, r)
+		next.ServeHTTP(rec, r.WithContext(context.WithValue(r.Context(), clientKey, clientAddress(r))))
 	})
 }

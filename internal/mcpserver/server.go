@@ -71,6 +71,11 @@ func (s *server) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Send a valid CombNote API token as Authorization: Bearer ...", http.StatusUnauthorized)
 			return
 		}
+		if refused != nil && refused.Status == http.StatusTooManyRequests {
+			w.Header().Set("Retry-After", refused.retryAfter)
+			http.Error(w, refused.Error(), http.StatusTooManyRequests)
+			return
+		}
 		slog.ErrorContext(r.Context(), "could not identify the user of an MCP request", "error", err)
 		http.Error(w, "An unexpected error occurred.", http.StatusInternalServerError)
 		return

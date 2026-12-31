@@ -2728,7 +2728,10 @@ components:
     apiToken:
       type: http
       scheme: bearer
-      description: API token created in the app. Bound to one tenant.
+      description: |-
+        API token created in the app. Bound to one tenant. Tokens with the access `mcp` are refused with 403 (`mcp_only`).
+
+        After too many requests with invalid tokens, the server answers 429 (`too_many_attempts`) instead of 401, with `Retry-After`.
   parameters:
     TenantId:
       name: tenantId
@@ -3236,6 +3239,14 @@ components:
         createdAt:
           type: string
           format: date-time
+    ApiTokenAccess:
+      type: string
+      description: |-
+        - `api`: the token works for the API and for AI tools (MCP).
+        - `mcp`: the token works only for AI tools at `/mcp`, which offers no deleting.
+      enum:
+        - api
+        - mcp
     ApiTokenCreate:
       type: object
       required:
@@ -3248,6 +3259,10 @@ components:
           maxLength: 200
         role:
           $ref: '#/components/schemas/Role'
+        access:
+          allOf:
+            - $ref: '#/components/schemas/ApiTokenAccess'
+          description: Where the token can be used. `api` if omitted.
         expiresAt:
           type: string
           description: Omit for a token without expiry.
@@ -3259,6 +3274,7 @@ components:
         - id
         - name
         - role
+        - access
         - createdBy
         - createdAt
       properties:
@@ -3271,6 +3287,8 @@ components:
           maxLength: 200
         role:
           $ref: '#/components/schemas/Role'
+        access:
+          $ref: '#/components/schemas/ApiTokenAccess'
         createdBy:
           type: string
           format: uuid

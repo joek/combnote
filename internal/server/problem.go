@@ -4,9 +4,12 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"math"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/joek/combnote/internal/api"
 )
@@ -35,10 +38,19 @@ var (
 	errForbidden    = newProblem(http.StatusForbidden, "forbidden", "Your role does not allow this.")
 )
 
+// tooManyAttempts replaces errUnauthorized for clients that keep sending invalid tokens.
+type tooManyAttempts struct{ wait time.Duration }
+
+func (*tooManyAttempts) Error() string { return "too many attempts" }
+
 // writeError reports err. Errors other than problems are logged and hidden from the client.
 func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	var p *problem
-	if !errors.As(err, &p) {
+	var attempts *tooManyAttempts
+	if errors.As(err, &attempts) {
+		w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(attempts.wait.Seconds()))))
+		p = newProblem(http.StatusTooManyRequests, "too_many_attempts", "Too many requests with invalid API tokens. Check the token and try again later.")
+	} else if !errors.As(err, &p) {
 		slog.ErrorContext(r.Context(), "request failed", "method", r.Method, "path", r.URL.Path, "error", err)
 		p = newProblem(http.StatusInternalServerError, "internal", "An unexpected error occurred.")
 	}

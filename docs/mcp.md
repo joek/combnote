@@ -14,6 +14,7 @@ AI tools that support the Model Context Protocol (MCP) can work with your record
 
 You must be an owner of the operation. Open the settings, then "API tokens":
 
+- **Use:** choose "AI tools only". Even if somebody steals such a token, it cannot delete anything.
 - **Role:** "Viewer" is enough for questions. Choose "Editor" for importing and adding records.
 - **Valid until:** set a date, for example a week ahead for an import.
 
@@ -76,6 +77,7 @@ Check treatment records especially carefully if the source is a photo or a scree
 | Problem | Reason |
 |---|---|
 | Status 401 | The token is missing, wrong, expired or revoked, or the word `Bearer` before it is missing. |
+| Status 429 | The tool keeps trying with a wrong token. Correct the token; a valid one works immediately. |
 | Status 404 | The address does not end in `/mcp`, or `COMBNOTE_MCP=false` is set. |
 | The AI finds no tools for writing | The token has the role "Viewer", or the person who created it is only a viewer now. |
 | "a record with this importKey was deleted in the app" | You deleted a record that was imported before. Tell the AI to use a new key if you want it back. |

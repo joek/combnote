@@ -348,3 +348,28 @@ func TestMCPPhoto(t *testing.T) {
 	}
 	ai.fails("get_photo", M{"photoId": id, "size": "huge"}, "variant")
 }
+
+func TestMCPOnlyToken(t *testing.T) {
+	e := newEnv(t)
+	tenant, owner := e.tenant("Bees", "olga")
+	apiary := tenant + "/apiaries/" + owner.apiary(tenant, "Garden")
+	secret := owner.newToken(tenant, M{"name": "AI", "role": "editor", "access": "mcp"})
+	owner.newToken(tenant, M{"name": "Scale", "role": "editor"})
+	owner.fails(http.StatusUnprocessableEntity, "invalid", "POST", tenant+"/api-tokens", M{"name": "x", "role": "editor", "access": "all"})
+	var tokens []api.ApiToken
+	owner.expect(http.StatusOK, "GET", tenant+"/api-tokens", nil, &tokens)
+	if len(tokens) != 2 || tokens[0].Access != api.Mcp || tokens[1].Access != api.Api {
+		t.Errorf("unexpected tokens: %+v", tokens)
+	}
+
+	stolen := e.script(secret)
+	stolen.at("1").fails(http.StatusForbidden, "mcp_only", "DELETE", apiary, nil)
+	stolen.fails(http.StatusForbidden, "mcp_only", "GET", apiary, nil)
+	stolen.fails(http.StatusForbidden, "mcp_only", "GET", "/api/v1/me", nil)
+	stolen.fails(http.StatusForbidden, "mcp_only", "GET", tenant+"/api-tokens", nil)
+
+	ai := e.aiTool(secret)
+	if r := ai.create("apiaries", M{"importKey": "a", "name": "Forest"}); r.statuses() != "created" {
+		t.Errorf("unexpected result: %+v", r)
+	}
+}

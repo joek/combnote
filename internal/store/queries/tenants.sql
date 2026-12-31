@@ -53,8 +53,8 @@ DELETE FROM invitations WHERE tenant_id = ? AND id = ?;
 DELETE FROM invitations WHERE email = ? RETURNING *;
 
 -- name: CreateApiToken :one
-INSERT INTO api_tokens (id, tenant_id, name, role, token_hash, created_by, created_at, expires_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *;
+INSERT INTO api_tokens (id, tenant_id, name, role, access, token_hash, created_by, created_at, expires_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *;
 
 -- name: ListApiTokens :many
 SELECT * FROM api_tokens WHERE tenant_id = ? ORDER BY id;

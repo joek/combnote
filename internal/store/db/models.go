@@ -14,6 +14,7 @@ type ApiToken struct {
 	CreatedAt  int64
 	ExpiresAt  *int64
 	LastUsedAt *int64
+	Access     string
 }
 
 type Apiary struct {
